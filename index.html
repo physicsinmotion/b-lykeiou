@@ -546,7 +546,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v21";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v22";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2040,15 +2040,15 @@ function review(items,back){
   $$("bk").onclick=back;
 }
 
-/* ---- Challenge εβδομάδας: ίδιες 10 ερωτήσεις για όλους, κατάταξη με ψευδώνυμα, νέο σετ κάθε Δευτέρα ---- */
+/* ---- Challenge μήνα: ίδιες 10 ερωτήσεις για όλους, κατάταξη με ψευδώνυμα, νέο σετ κάθε μήνα ---- */
 const CHAL_TRIES=5,CHAL_T=30,CHAL_Q={bol:4,okk:3,krou:3}/* κεφάλαια ανοιχτά στην τάξη (τα υπόλοιπα φαίνονται κλειδωμένα). Πρόσθεσε aer όταν μπει το Κεφ. 4 */;
 const MONTHS_GR=["Ιανουάριος","Φεβρουάριος","Μάρτιος","Απρίλιος","Μάιος","Ιούνιος","Ιούλιος","Αύγουστος","Σεπτέμβριος","Οκτώβριος","Νοέμβριος","Δεκέμβριος"];
-/* κλειδί εβδομάδας κατά ISO (Δευτέρα–Κυριακή), π.χ. 2026-W48 */
-const chM=d=>{d=new Date(d||new Date());d.setHours(12,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const y=d.getFullYear(),j4=new Date(y,0,4,12);const w=1+Math.round(((d-j4)/864e5-3+(j4.getDay()+6)%7)/7);return y+"-W"+String(w).padStart(2,"0")};
-const chMon=m=>{const y=+m.slice(0,4),w=+m.slice(6),j4=new Date(y,0,4,12),d=new Date(j4);d.setDate(j4.getDate()-(j4.getDay()+6)%7+(w-1)*7);d.setHours(0,0,0,0);return d};
-const chDM=d=>d.getDate()+"/"+(d.getMonth()+1);
-const chPrev=()=>{const d=new Date();d.setDate(d.getDate()-7);return chM(d)};
-const chName=m=>{const a=chMon(m),b=new Date(a);b.setDate(a.getDate()+6);return "εβδομάδας "+chDM(a)+"–"+chDM(b)};
+/* κλειδί μήνα, π.χ. 2026-12 */
+const chM=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+
+
+const chPrev=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return chM(d)};
+const chName=m=>MONTHS_GR[+m.slice(5)-1]+" "+m.slice(0,4);
 const chH=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))|0;x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;return x>>>0};
 const chMed=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
 const chFmt=s=>Math.floor(s/60)+"′"+String(s%60).padStart(2,"0")+"″";
@@ -2059,9 +2059,9 @@ function chQs(m,att){att=att||0;const out=[];LEVELS.forEach(l=>{const n=CHAL_Q[l
 const cpt=()=>{S.pts=(S.pts||0)+100+Math.round(50*Math.max(S.left||0,0)/(S.tl||1))};
 const chRec=m=>st.get("chal:"+P.code+":"+m,{tries:0,best:null});
 const MONTHS_GEN=["Ιανουαρίου","Φεβρουαρίου","Μαρτίου","Απριλίου","Μαΐου","Ιουνίου","Ιουλίου","Αυγούστου","Σεπτεμβρίου","Οκτωβρίου","Νοεμβρίου","Δεκεμβρίου"];
-const CHAL_START="2026-W49"/* πρώτη επίσημη εβδομάδα (Δευτέρα 30/11). Για δοκιμή από τον καθηγητή: άνοιξε την εφαρμογή με #test στο τέλος του link */,chOpen=()=>chM()>=CHAL_START||/test/.test(location.hash);
-function chalSoon(){setBg("okk");const n=new Date(),t=chMon(CHAL_START),days=Math.max(1,Math.ceil((t-n)/864e5));
-  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🏆</span></div><h1>Challenge</h1><p>Το πρώτο εβδομαδιαίο Challenge ξεκινά τη <b>Δευτέρα ${chDM(chMon(CHAL_START))}</b> (σε ${days} ${days===1?"ημέρα":"ημέρες"}).</p><p>Θα έχει 10 ερωτήσεις με χρονόμετρο, 5 προσπάθειες και κατάταξη με ψευδώνυμο. Μέχρι τότε εξασκήσου στις Αποστολές και τις Κάρτες!</p>`;$$("bk").onclick=home}
+const CHAL_START="2026-12"/* πρώτος επίσημος μήνας. Για δοκιμή από τον καθηγητή: άνοιξε την εφαρμογή με #test στο τέλος του link */,chOpen=()=>chM()>=CHAL_START||/test/.test(location.hash);
+function chalSoon(){setBg("okk");const n=new Date(),t=new Date(+CHAL_START.slice(0,4),+CHAL_START.slice(5)-1,1),days=Math.max(1,Math.ceil((t-n)/864e5));
+  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🏆</span></div><h1>Challenge</h1><p>Το πρώτο μηνιαίο Challenge ξεκινά την <b>1η ${MONTHS_GEN[+CHAL_START.slice(5)-1]}</b> (σε ${days} ${days===1?"ημέρα":"ημέρες"}).</p><p>Θα έχει 10 ερωτήσεις με χρονόμετρο, 5 προσπάθειες και κατάταξη με ψευδώνυμο. Μέχρι τότε εξασκήσου στις Αποστολές και τις Κάρτες!</p>`;$$("bk").onclick=home}
 
 /* ---- νέα αρχική: ένα κύριο κουμπί + 2 μικρές κάρτες ---- */
 function homeMain(nx){const x=dget(),t=x.last===ymd(),b=nqFind(),l=nx>=0?LEVELS[nx]:null,r=l?prog()[l.id]:null;
@@ -2070,7 +2070,7 @@ function homeMain(nx){const x=dget(),t=x.last===ymd(),b=nqFind(),l=nx>=0?LEVELS[
   const mg=$$("mgo");if(mg)mg.onclick=()=>l?enter(mg,UG(l.id),()=>SUBS[l.id]?kinMenu(l.id):start(l,null)):dailyRound()},60);
  return `<div class="hmm">${b?`<span class="hmn"><b id="nqg">🆕 ${b.k} ${b.k===1?"νέα ερώτηση":"νέες ερωτήσεις"} ▶</b><i id="nqx" aria-label="Κλείσιμο">✕</i></span>`:""}<small>${l?(r?"ΣΥΝΕΧΙΖΟΥΜΕ ΑΠΟ ΕΔΩ":"ΞΕΚΙΝΑ ΕΔΩ"):"ΤΑ ΕΚΑΝΕΣ ΟΛΑ"}</small><h2>${l?esc(l.title):"Πήρες όλα τα αστέρια! 🌟"}</h2><p>${l?(r?"★".repeat(r.stars)+"☆".repeat(3-r.stars)+" · καλύτερο "+r.best+"/20":"Νέα ενότητα"):"Παίξε τον ημερήσιο στόχο για περισσότερα XP."}</p><button class="hmg" id="mgo">${l?(r?"▶ Συνέχισε":"▶ Ξεκίνα"):"▶ Ημερήσιος στόχος"}</button><div class="hmc"><button class="hmk" id="dr">🔥 ${dailyAlive(x)} Strike · ${t?"✅ έγινε σήμερα":"ξεκίνα σήμερα"}</button><span class="hmk">🛡️ ${x.pass} πάσο</span><span class="hmk">🔁 ${dueCount()} επαν.</span></div></div><button class="btn rjb" id="rj" style="text-align:center;display:none">🏁 Ο καθηγητής άνοιξε αγώνα · μπες με κωδικό</button>`}
 function homeTwo(){const m=chM(),r=chRec(m),left=CHAL_TRIES-r.tries;
- const c=chOpen()?`<button class="hm2c hch" id="ch"><span>🏆</span><b>Challenge</b><small>${r.best?r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"τέλος προσπαθειών"}</small></button>`:`<button class="hm2c hch lk" id="ch"><span>🏆</span><b>Challenge</b><small>Ξεκινά ${chDM(chMon(CHAL_START))}</small></button>`;
+ const c=chOpen()?`<button class="hm2c hch" id="ch"><span>🏆</span><b>Challenge</b><small>${r.best?r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"τέλος προσπαθειών"}</small></button>`:`<button class="hm2c hch lk" id="ch"><span>🏆</span><b>Challenge</b><small>Ξεκινά 1 ${MONTHS_GEN[+CHAL_START.slice(5)-1]}</small></button>`;
  return `<div class="hm2">${c}<button class="hm2c hlb" id="ms2"><span>🎯</span><b>Λάθη μου</b><small>${mlist().length?mlist().length+" για επανάληψη":"κανένα ακόμη"}</small></button></div>`}
 const TOUR=()=>[
  {t:"Καλώς ήρθες στο Physics in Motion Β΄ 🚀",x:"Θα σου δείξω σε λίγα βήματα τι κάνει κάθε κουμπί. Πάτα «Επόμενο» για να προχωράς, ή «Παράλειψη» αν βιάζεσαι."},
@@ -2082,7 +2082,7 @@ const TOUR=()=>[
  {s:"#pf",t:"Προφίλ 🎨",x:"Φτιάξε το όχημά σου σε 3D: χρώμα, μοντέλο, αξεσουάρ, συνοδηγό και τον τυχερό σου αριθμό. Εκεί βρίσκεις και τις ρυθμίσεις."},
  {s:"#pg",t:"Πρόοδος 📊",x:"Δες πώς τα πας σε κάθε ενότητα και πόσα XP έχεις κερδίσει."},
  {s:"#fr",t:"Φίλοι 🤝",x:"Πρόσθεσε φίλους με τον κωδικό τους. Όταν παίζετε και οι δύο την ίδια μέρα χτίζετε κοινό Strike, και με ειδοποίηση μαθαίνεις πότε παίζει φίλος σου. Την ειδοποίηση την ανοίγεις ή κλείνεις από τις Ρυθμίσεις."},
- {s:"#ch",t:"Challenge 🏆",x:"Κάθε Δευτέρα νέο σετ 10 ερωτήσεων, ίδιο για όλους, με χρονόμετρο και 5 προσπάθειες. Στην κατάταξη φαίνεται μόνο το ψευδώνυμό σου."},
+ {s:"#ch",t:"Challenge 🏆",x:"Κάθε μήνα νέο σετ 10 ερωτήσεων, ίδιο για όλους, με χρονόμετρο και 5 προσπάθειες. Στην κατάταξη φαίνεται μόνο το ψευδώνυμό σου."},
  {s:"#ms2",t:"Λάθη μου 🎯",x:"Εδώ εξασκείσαι ξανά στις ερωτήσεις που έκανες λάθος, μέχρι να τις μάθεις."},
  {s:"#sn",t:"Ήχοι και δόνηση",x:"Ανοίγεις ή κλείνεις τους ήχους και τη δόνηση του κινητού."},
  {s:"#out",t:"Αλλαγή χρήστη 👤",x:"Αν παίζει κάποιος άλλος από το ίδιο κινητό, αλλάζεις χρήστη από εδώ. Ο κωδικός σου είναι προσωπικός, μην τον δίνεις σε άλλους."},
@@ -2109,8 +2109,8 @@ function showTour(){if($$("tour"))return;if(!document.querySelector(".tgrid")){h
  $$("tnx").onclick=()=>go(i+1);$$("tbk").onclick=()=>go(Math.max(0,i-1));$$("tsk").onclick=end;window.addEventListener("resize",place);go(0)}
 function showWelcome(){showTour()}
 function chBanner(){const m=chM(),r=chRec(m),left=CHAL_TRIES-r.tries;
-  if(!chOpen())return `<button class="chb lk" id="ch"><span>🏆</span><div><b>Challenge · σύντομα</b><small>Ξεκινά Δευτέρα ${chDM(chMon(CHAL_START))}</small></div></button>`;
-  return `<button class="chb" id="ch"><span>🏆</span><div><b>Challenge της εβδομάδας</b><small>${r.best?"Καλύτερό σου: "+r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"Ολοκλήρωσες τις προσπάθειες"}</small></div></button>`}
+  if(!chOpen())return `<button class="chb lk" id="ch"><span>🏆</span><div><b>Challenge · σύντομα</b><small>Ξεκινά την 1η ${MONTHS_GEN[+CHAL_START.slice(5)-1]}</small></div></button>`;
+  return `<button class="chb" id="ch"><span>🏆</span><div><b>Challenge του μήνα</b><small>${r.best?"Καλύτερό σου: "+r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"Ολοκλήρωσες τις προσπάθειες"}</small></div></button>`}
 function chFetch(m){if(!RESULTS_URL)return Promise.resolve(null);
   const u=RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=board&month="+m+"&code="+encodeURIComponent(P.code);
   return Promise.race([fetch(u).then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]).catch(()=>null)}
@@ -2130,13 +2130,13 @@ function chTitleHtml(){const t=chTitle();return t?`<div class="ttl r${t.r}"><spa
 let CHW={};
 function chPrevCheck(cb){if(!RESULTS_URL||!chOpen())return;const m=chM();if(st.get("chbchk:"+P.code,"")===m)return;const pm=chPrev();chFetch(pm).then(d=>{if(!d||!d.top)return;st.set("chbchk:"+P.code,m);if(d.me&&d.me.rank>=1&&d.me.rank<=3){const b=st.get("chb:"+P.code,{});b[pm]=d.me.rank;st.set("chb:"+P.code,b)}if(cb)cb()})}
 function chBadges(){const b=st.get("chb:"+P.code,{}),ks=Object.keys(b).sort();return ks.length?ks.map(k=>chMed(b[k]-1)+" "+chName(k)).join(" · "):""}
-function chalScreen(){setBg("okk");const m=chM(),pp=pget(),r=chRec(m),left=CHAL_TRIES-r.tries,n=new Date(),days=Math.max(1,Math.ceil((chMon(m).getTime()+7*864e5-n)/864e5));
+function chalScreen(){setBg("okk");const m=chM(),pp=pget(),r=chRec(m),left=CHAL_TRIES-r.tries,n=new Date(),days=Math.ceil((new Date(n.getFullYear(),n.getMonth()+1,1)-n)/864e5);
   if(!pp.nick)return chNick();
   $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🏆</span></div><h1>Challenge ${chName(m)}</h1>
-   <p>Κάθε προσπάθεια έχει 10 διαφορετικές ερωτήσεις (ίδιες για όλους στην ίδια προσπάθεια), ${CHAL_T}″ ανά ερώτηση. Αν βγεις από την εφαρμογή την ώρα που τρέχει ερώτηση, η ερώτηση μετράει λάθος. Κάθε σωστή με την πρώτη δίνει 100 πόντους και μέχρι 50 μπόνους ταχύτητας. Έχεις ${CHAL_TRIES} προσπάθειες και μετράει η καλύτερη. Νέο σετ κάθε Δευτέρα (σε ${days} ${days===1?"ημέρα":"ημέρες"}).</p>
+   <p>Κάθε προσπάθεια έχει 10 διαφορετικές ερωτήσεις (ίδιες για όλους στην ίδια προσπάθεια), ${CHAL_T}″ ανά ερώτηση. Αν βγεις από την εφαρμογή την ώρα που τρέχει ερώτηση, η ερώτηση μετράει λάθος. Κάθε σωστή με την πρώτη δίνει 100 πόντους και μέχρι 50 μπόνους ταχύτητας. Έχεις ${CHAL_TRIES} προσπάθειες και μετράει η καλύτερη. Νέο σετ κάθε μήνα (σε ${days} ${days===1?"ημέρα":"ημέρες"}).</p>
    <div class="card">Το ψευδώνυμό σου: <b>${esc(pp.nick)}</b> <button class="ex" id="nk">Αλλαγή</button>${r.best?`<br><small>Καλύτερό σου: ${r.best.pts} πόντοι · ${r.best.ok}/10 · ${chFmt(r.best.secs)}</small>`:""}<div id="bgs" style="margin-top:6px">${chBadges()}</div></div>
    <button class="btn primary" id="cp" ${left<=0?"disabled":""}>${left>0?"▶ Παίξε ("+left+(left===1?" προσπάθεια":" προσπάθειες")+")":"Ολοκλήρωσες τις προσπάθειές σου"}</button>
-   <h3>Κατάταξη εβδομάδας</h3><div id="bd"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
+   <h3>Κατάταξη μήνα</h3><div id="bd"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
   $$("bk").onclick=home;$$("nk").onclick=chNick;if(left>0)$$("cp").onclick=chalStart;
   {const pm=chPrev();Promise.all([chFetch(m),CHWP||(CHWP=chFetch(pm))]).then(([d,w])=>{CHW={};if(w&&w.top)w.top.slice(0,3).forEach((x,i)=>CHW[x[0]]=i+1);chBoard(d)})}
   chPrevCheck(()=>{const e=$$("bgs");if(e)e.innerHTML=chBadges()})}
@@ -2154,7 +2154,7 @@ function chalFinish(){clearTimer();clearTimeout(S.fto);const c=S.chal,n=S.qs.len
   if(S.csecs==null){S.csecs=Math.round((Date.now()-c.t0)/1000);const b=r.best;S.cbet=!b||S.pts>b.pts||(S.pts===b.pts&&S.csecs<b.secs);if(S.cbet){r.best={pts:S.pts,ok:S.ok,secs:S.csecs};st.set(k,r)}
     S.crep=report({type:"challenge",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,nick:pget().nick||"",month:c.m,pts:S.pts,ok:S.ok,n:n,secs:S.csecs,v:APPV});sfx.done(S.ok/n>=.9?3:S.ok/n>=.7?2:S.ok/n>=.4?1:0)}
   const best=r.best||{pts:S.pts};
-  $.innerHTML=`<h1>Τέλος, ${esc(voc(P.name))}!</h1><div class="big">${S.pts}<small style="font-size:22px;color:var(--mute)"> πόντοι</small></div><p>${S.ok} σωστές από ${n} · ${chFmt(S.csecs)}</p>${S.cbet?`<p class="good">Νέο προσωπικό ρεκόρ της εβδομάδας!</p>`:`<p>Το καλύτερό σου: ${best.pts} πόντοι</p>`}${S.crep?`<p style="color:var(--mute);font-size:14px">${S.crep.replace("στάλθηκε στον καθηγητή","μπήκε στην κατάταξη")}</p>`:""}
+  $.innerHTML=`<h1>Τέλος, ${esc(voc(P.name))}!</h1><div class="big">${S.pts}<small style="font-size:22px;color:var(--mute)"> πόντοι</small></div><p>${S.ok} σωστές από ${n} · ${chFmt(S.csecs)}</p>${S.cbet?`<p class="good">Νέο προσωπικό ρεκόρ του μήνα!</p>`:`<p>Το καλύτερό σου: ${best.pts} πόντοι</p>`}${S.crep?`<p style="color:var(--mute);font-size:14px">${S.crep.replace("στάλθηκε στον καθηγητή","μπήκε στην κατάταξη")}</p>`:""}
    <button class="btn primary" id="bd2">🏆 Δες την κατάταξη</button>${S.wrong.length?`<button class="btn" id="rv">Δες τα λάθη μου (${S.wrong.length})</button>`:""}<button class="btn ghost" id="hm">Αρχική</button>`;
   $$("bd2").onclick=()=>setTimeout(chalScreen,0);if($$("rv"))$$("rv").onclick=()=>review(S.wrong,chalFinish);$$("hm").onclick=home}
 
@@ -2180,7 +2180,7 @@ const lrpc=(fn,body)=>{try{return fetch(LIVE_URL+fn,{method:"POST",headers:{"api
 function lping(isNew){try{if(!uOn()||!navigator.onLine||document.visibilityState!=="visible")return;lrpc("ping_app",{p_app:"b",p_sid:"b"+U.sid,p_state:U.q?"quiz":"online",p_new:!!isNew})}catch(e){}}
 setInterval(()=>lping(false),30000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lping(false)});
-function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"📝 "+c.tests_today+" τεστ σήμερα";return""}
+function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"✅ Σήμερα λύθηκαν "+c.tests_today+" τεστ";return""}
 function liveShow(){try{if(!uOn()||!navigator.onLine)return;lping(false);lrpc("live_counts_app",{p_app:"b"}).then(c=>{const e=document.getElementById("live"),t=liveText(c);if(e&&t){e.textContent=t;e.style.display="inline-block"}})}catch(e){}}
 /* ---- Live αγώνας: ο καθηγητής ανοίγει δωμάτιο με κωδικό, οι μαθητές μπαίνουν από το κινητό ---- */
 const RQM=()=>{if(!RQM.m){RQM.m={};LEVELS.forEach(l=>l.qs.forEach(q=>{if(!q.num)RQM.m[hq(q)]=q}))}return RQM.m};
