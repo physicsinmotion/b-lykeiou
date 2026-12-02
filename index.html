@@ -546,7 +546,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v20";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v21";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1931,7 +1931,11 @@ function loseLife(){if(S.hearts!=null){S.hearts--;if(S.hearts<=0){S.failed=1;cle
 function timeUp(why){clearTimer();const q=S.qs[S.i];
   if(!S.missed){S.missed=true;S.streak=0;mist(q,1);S.wrong.push({q:q.orig,mine:why==="leave"?"🚪 Βγήκες από την εφαρμογή":"⏱ Δεν πρόλαβες",right:q.opts[q.ans]});loseLife()}
   S.nv="";S.state="time";quiz();sfx.wrong();const d=$$("dot");if(d)d.classList.add("miss")}
-function NUMUI(q,right,wr,tm){const dis=right||wr||tm;return `<div class="nin${right?" ok":wr?" no":""}"><input id="ni" type="text" inputmode="none" readonly autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Αριθμός" aria-label="Η απάντησή σου" value="${dis?esc(S.nv||""):""}" ${dis?"disabled":""}><b>${esc(q.unit||"")}</b>${dis?"":'<button class="btn primary" id="ck">Έλεγχος</button>'}</div>${dis?"":`<div class="kp" id="kp">${["7","8","9","4","5","6","1","2","3",",","0","−"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}<button data-k="C" class="kc">C</button><button data-k="B" class="kdel" style="grid-column:span 2">⌫ Σβήσιμο</button></div>`}`}
+/* ανάγνωση αριθμού: δέχεται 6,28 ή 2π ή π ή 2π/3 ή 5/2 */
+function NP(raw){const t=raw.replace("−","-").replace(/\s+/g,"").replace(/,/g,".");let m=/^(-?\d*\.?\d*)(π)?(?:\/(\d+\.?\d*))?$/.exec(t);
+ if(m&&(m[1]!==""&&m[1]!=="-"||m[2])){let c=m[1]===""?1:m[1]==="-"?-1:parseFloat(m[1]);if(m[2])c*=Math.PI;if(m[3]){const d=parseFloat(m[3]);if(!d)return NaN;c/=d}return c}
+ m=/^(-?\d+(?:\.\d+)?)/.exec(t);return m?parseFloat(m[1]):NaN}
+function NUMUI(q,right,wr,tm){const dis=right||wr||tm;return `<div class="nin${right?" ok":wr?" no":""}"><input id="ni" type="text" inputmode="none" readonly autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Αριθμός" aria-label="Η απάντησή σου" value="${dis?esc(S.nv||""):""}" ${dis?"disabled":""}><b>${esc(q.unit||"")}</b>${dis?"":'<button class="btn primary" id="ck">Έλεγχος</button>'}</div>${dis?"":`<div class="kp" id="kp">${["7","8","9","4","5","6","1","2","3",",","0","−"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}<button data-k="C" class="kc">C</button>${q.pi?`<button data-k="π">π</button><button data-k="B" class="kdel">⌫</button>`:`<button data-k="B" class="kdel" style="grid-column:span 2">⌫ Σβήσιμο</button>`}</div>`}`}
 /* αποθήκευση τρέχοντος τεστ ώστε να συνεχίζει μετά από ανανέωση/κλείδωμα οθόνης (όχι για το Challenge) */
 function saveS(){try{if(!P||!S||S.chal||S.failed)return;localStorage.setItem(SKP+"sess:"+P.code,JSON.stringify({t:Date.now(),S:S},(k,v)=>v instanceof Set?{__set:Array.from(v)}:v))}catch(e){}}
 function clearS(){try{if(P)localStorage.removeItem(SKP+"sess:"+P.code)}catch(e){}}
@@ -1958,12 +1962,12 @@ function quiz(){
     if(k===q.ans){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;mist(q,0,S.lv&&S.lv.id==="mist")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
     else{if(!S.missed){S.missed=true;S.streak=0;mist(q,1);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
       S.dis.add(k);S.state="wrong";quiz();$$("dot").classList.add("miss");sfx.wrong()}});
-  if(q.num&&$$("ck")){const go=()=>{const raw=$$("ni").value.trim(),m=raw.replace("−","-").match(/^(-?\d+(?:[.,]\d+)?)/);if(!raw)return;S.nv=raw;const v=m?parseFloat(m[1].replace(",",".")):NaN;
-    if(!isNaN(v)&&Math.abs(v-q.ansv)<=Math.max(1e-6,Math.abs(q.ansv)*.01)){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
+  if(q.num&&$$("ck")){const go=()=>{const raw=$$("ni").value.trim();if(!raw)return;S.nv=raw;const v=NP(raw);
+    if(!isNaN(v)&&Math.abs(v-q.ansv)<=Math.max(q.pi?.051:1e-6,Math.abs(q.ansv)*.01)){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
     else{if(!S.missed){S.missed=true;S.streak=0;S.wrong.push({q:q.orig,mine:raw+" "+(q.unit||""),right:q.opts[q.ans]});loseLife()}S.state="wrong";quiz();const d=$$("dot");if(d)d.classList.add("miss");sfx.wrong()}};
-   $$("ck").onclick=go;{const ni=$$("ni"),kp=(k)=>{let v=ni.value;if(k==="C")v="";else if(k==="B")v=v.slice(0,-1);else if(k==="−"||k==="-"){v=v.charAt(0)==="−"?v.slice(1):"−"+v}else if(k===","||k==="."){if(v.indexOf(",")<0&&v.length<12)v+=v===""||v==="−"?"0,":","}else if(v.length<12)v+=k;ni.value=v;try{buzz(8)}catch(e){}};
+   $$("ck").onclick=go;{const ni=$$("ni"),kp=(k)=>{let v=ni.value;if(k==="C")v="";else if(k==="B")v=v.slice(0,-1);else if(k==="−"||k==="-"){v=v.charAt(0)==="−"?v.slice(1):"−"+v}else if(k===","||k==="."){if(v.indexOf(",")<0&&v.length<12)v+=v===""||v==="−"?"0,":","}else if(k==="π"){if(v.indexOf("π")<0&&v.length<12)v+="π"}else if(v.length<12)v+=k;ni.value=v;try{buzz(8)}catch(e){}};
    $$("kp").querySelectorAll("button").forEach(b=>b.onclick=()=>kp(b.dataset.k));
-   ni.onkeydown=e=>{if(e.key==="Enter"){go();return}if(e.ctrlKey||e.metaKey)return;if(e.key==="Backspace")kp("B");else if(/^[0-9,.\-]$/.test(e.key))kp(e.key);else return;e.preventDefault()}}}
+   ni.onkeydown=e=>{if(e.key==="Enter"){go();return}if(e.ctrlKey||e.metaKey)return;if(e.key==="Backspace")kp("B");else if(/^[0-9,.\-π]$/.test(e.key))kp(e.key);else return;e.preventDefault()}}}
   if($$("rt"))$$("rt").onclick=()=>{S.state=null;quiz()};
   if($$("hn")){if((S.hn||0)>=2)$$("hn").remove();else $$("hn").onclick=()=>{const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k)&&!S.hid.has(k));if(!w.length)return;S.hid.add(w[Math.floor(Math.random()*w.length)]);S.hn=(S.hn||0)+1;S.xp=Math.max(0,S.xp-5);try{buzz(20)}catch(e){}quiz()}}
   if($$("vp"))$$("vp").onclick=()=>{S.vpu=1;if(!q.tf&&q.opts.length>=3){const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k)&&!S.hid.has(k));shuffle(w).slice(0,Math.max(0,q.opts.length-2-S.hid.size)).forEach(k=>S.hid.add(k))}else S.vpq=S.i;try{buzz(20);sfx.streak()}catch(e){}quiz()};

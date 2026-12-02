@@ -436,8 +436,8 @@ window.LEVELS=[
     ()=>{const N=pk([4,5,8,10,20]),t=pk([2,4,5,10]);return T(1,`Σώμα σε ομαλή κυκλική κίνηση κάνει ${N} περιφορές σε ${t} s. Πόση είναι η περίοδος;`,t/N,"s","T = t / N",`T = t / N = ${t}/${N} = ${f(t/N)} s.`)},
     ()=>{const N=pk([6,10,12,20,30]),t=pk([2,3,5]);return T(1,`Σώμα σε ομαλή κυκλική κίνηση κάνει ${N} περιφορές σε ${t} s. Πόση είναι η συχνότητα;`,N/t,"Hz","f = N / t",`f = N / t = ${N}/${t} = ${f(N/t)} Hz.`)},
     ()=>{const w=r(2,10),R=pk([0.2,0.5,1,2,3]);return T(1,`Σώμα κινείται σε κύκλο ακτίνας ${f(R)} m με γωνιακή ταχύτητα ${w} rad/s. Πόσο είναι το μέτρο της γραμμικής ταχύτητας;`,w*R,"m/s","u = ω·r",`u = ω·r = ${w}·${f(R)} = ${f(w*R)} m/s.`)},
-    ()=>{const T0=pk([0.5,1,2,4]);return T(2,`Η περίοδος μιας ομαλής κυκλικής κίνησης είναι ${f(T0)} s. Πόση είναι η γωνιακή ταχύτητα; (Γράψε μόνο τον αριθμό που πολλαπλασιάζει το π)`,2/T0,"π rad/s","ω = 2π / T",`ω = 2π / T = 2π / ${f(T0)} = ${f(2/T0)}·π rad/s.`)},
-    ()=>{const deg=pk([30,60,90,120,180,360]),R=pk([1,2,3,4,6]);const th=deg/180;return T(2,`Η επιβατική ακτίνα σώματος σε κύκλο ακτίνας ${R} m διαγράφει γωνία ${deg}°. Πόσο είναι το μήκος του τόξου; (Γράψε μόνο τον αριθμό που πολλαπλασιάζει το π)`,th*R,"π m","Μετατροπή σε rad: θ = (μοίρες)·π/180, και s = θ·r",`θ = ${deg}·π/180 rad, s = θ·r = ${f(th*R)}·π m.`)}],
+    ()=>{const T0=pk([0.5,1,2,4]),k=2/T0,P=k===1?"π":f(k)+"π";return {...T(2,`Η περίοδος μιας ομαλής κυκλικής κίνησης είναι ${f(T0)} s. Πόση είναι η γωνιακή ταχύτητα; (Γράψε την απάντηση με π, π.χ. 2π, ή βάλε π ≈ 3,14)`,k*Math.PI,"rad/s","ω = 2π / T",`ω = 2π / T = 2π / ${f(T0)} = ${P} rad/s ≈ ${f(k*Math.PI)} rad/s.`),pi:1,pk:k,disp:P}},
+    ()=>{const deg=pk([30,45,60,90,120,180,360]),R=pk([1,2,3,4,6]),k=deg/180*R,P=k===1?"π":f(k)+"π";return {...T(2,`Η επιβατική ακτίνα σώματος σε κύκλο ακτίνας ${R} m διαγράφει γωνία ${deg}°. Πόσο είναι το μήκος του τόξου; (Γράψε την απάντηση με π, π.χ. 2π, ή βάλε π ≈ 3,14)`,k*Math.PI,"m","Μετατροπή σε rad: θ = (μοίρες)·π/180, και s = θ·r",`θ = ${deg}·π/180 rad, s = θ·r = ${P} m ≈ ${f(k*Math.PI)} m.`),pi:1,pk:k,disp:P}}],
    okk_ak:[
     ()=>{const u=pk([2,4,5,6,10]),R=pk([1,2,4,5]);return T(2,`Σώμα κινείται με ταχύτητα σταθερού μέτρου ${u} m/s σε κύκλο ακτίνας ${R} m. Πόσο είναι το μέτρο της κεντρομόλου επιτάχυνσης;`,u*u/R,"m/s²","α_{κ} = u² / r",`α_{κ} = u²/r = ${u}²/${R} = ${f(u*u/R)} m/s².`)},
     ()=>{const w=r(2,6),R=pk([0.5,1,2]);return T(2,`Σημείο περιστρεφόμενου δίσκου απέχει ${f(R)} m από τον άξονα και ο δίσκος έχει ω = ${w} rad/s. Πόση είναι η κεντρομόλος επιτάχυνση του σημείου;`,w*w*R,"m/s²","α_{κ} = ω²·r",`α_{κ} = ω²·r = ${w}²·${f(R)} = ${f(w*w*R)} m/s².`)},
@@ -455,14 +455,14 @@ window.LEVELS=[
     ()=>{const m1=pk([1,2,3]),m2=pk([1,2,3]),u1=r(4,10),u2=r(1,3);const V=(m1*u1-m2*u2)/(m1+m2);if(V<=0)return NUM.krou_kr[0]();return T(3,`Σώμα μάζας ${m1} kg με ταχύτητα ${u1} m/s συγκρούεται μετωπικά και πλαστικά με σώμα μάζας ${m2} kg που κινείται αντίθετα με ${u2} m/s. Πόσο είναι το μέτρο της ταχύτητας του συσσωματώματος;`,V,"m/s","Πρόσημα! m₁·u₁ − m₂·u₂ = (m₁ + m₂)·V",`V = (${m1}·${u1} − ${m2}·${u2}) / ${m1+m2} = ${f(V)} m/s, στη φορά του πρώτου.`)}]
   };
   /* καθαροί αριθμοί: ξαναγυρνάμε τυχαίους αριθμούς μέχρι η απάντηση να έχει το πολύ 1 δεκαδικό (όχι 6,67 κλπ.) */
-  Object.keys(NUM).forEach(k=>{NUM[k]=NUM[k].map(fn=>()=>{let t;for(let i=0;i<300;i++){t=fn();const a=t.ans;if(Math.abs(a*10-Math.round(a*10))<1e-9)return t}return t})});
+  Object.keys(NUM).forEach(k=>{NUM[k]=NUM[k].map(fn=>()=>{let t;for(let i=0;i<300;i++){t=fn();const a=t.pi?t.pk:t.ans;if(Math.abs(a*10-Math.round(a*10))<1e-9)return t}return t})});
   NUM.bol=NUM.bol_th.concat(NUM.bol_cmp);NUM.okk=NUM.okk_th.concat(NUM.okk_ak);NUM.krou=NUM.krou_orm.concat(NUM.krou_kr);
   NUM.bol_all=NUM.bol;NUM.okk_all=NUM.okk;NUM.krou_all=NUM.krou;
   window.NUMQ=(id,n,k)=>{const all=NUM[id]||[];if(!all.length)return[];
     let g=all.map(fn=>fn()).map(t=>({t,x:Math.random()})).sort((p,q)=>p.x-q.x).map(p=>p.t);
     if(k>=2)g=g.filter(t=>t.d===3).concat(g.filter(t=>t.d<3));else g=g.filter(t=>t.d<3);
     const sc=/^bol/.test(id)?"proj":/^okk/.test(id)?"circ":"coll";
-    return g.slice(0,n).map(t=>({q:t.q,o:[f(t.ans)+" "+t.unit],a:0,why:t.why,tip:t.tip,num:1,ansv:t.ans,unit:t.unit,diff:t.d,gen:1,sc}))};
+    return g.slice(0,n).map(t=>({q:t.q,o:[(t.disp||f(t.ans))+" "+t.unit],a:0,why:t.why,tip:t.tip,num:1,ansv:t.ans,unit:t.unit,diff:t.d,gen:1,sc,...(t.pi?{pi:1}:{})}))};
 })();
 
 // ---- Βοήθεια ανά θέμα (στο «Προσπάθησε ξανά» όταν η ερώτηση δεν έχει δική της) ----
