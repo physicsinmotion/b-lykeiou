@@ -520,6 +520,18 @@ h1{text-shadow:0 0 18px rgba(34,211,238,.35)}
 .xpb{height:16px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0 6px}.xpb i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ff8a3d,#ffd86b);box-shadow:0 0 12px rgba(255,200,87,.7);transition:width 1.7s cubic-bezier(.3,.7,.2,1)}
 .xpl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.xpl b{color:#ffd86b;font-size:15px;margin:0 auto}
 .hcf{position:fixed;inset:0;z-index:99;background:rgba(5,10,25,.7);display:flex;align-items:center;justify-content:center;padding:20px}.hcc{background:#17223c;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:22px;max-width:340px;width:100%;text-align:center}.hcc p{margin:6px 0 14px}.hcc .btn{margin:6px 0 0}.htb{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.3);margin:8px 0 14px}.htb button{flex:1;padding:11px 8px;border:0;border-radius:12px;background:transparent;color:#cfd9f2;font:700 14px system-ui;cursor:pointer}.htb button.on{background:linear-gradient(135deg,#ffd86b,#ff9a3d);color:#1a1400;box-shadow:0 4px 12px -4px rgba(255,170,60,.7)}.usc{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.usc::-webkit-scrollbar{display:none}.usc button{flex:none;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;font:600 13px system-ui;cursor:pointer;white-space:nowrap}.usc button.on{background:#ffd86b;color:#1a1400;border-color:#ffd86b}.uit{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:8px 0 0;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}.uit.on{border-color:#3ddc97;background:rgba(61,220,151,.13)}.uit[disabled]{opacity:.7;cursor:default}.uit.sb{margin:6px 0 0 22px;width:calc(100% - 22px);padding:10px 12px;border-radius:13px}.uit .ui{font-size:22px;flex:none}.uit.sb .ui{font-size:18px}.uit .ut{flex:1;min-width:0}.uit .ut b{display:block;font-size:15px}.uit .ut small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.uit .sw{flex:none;width:46px;height:26px;border-radius:13px;background:#55607f;position:relative;transition:background .15s}.uit.on .sw{background:#3ddc97}.uit .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.uit.on .sw i{left:23px}.usum{display:grid;gap:6px;font-size:13px}.usum div{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
+.clr{border:2px solid;border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.04)}.clr span{font-size:13px;opacity:.85}
+.inst{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 10px 10px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(76,217,160,.22),rgba(47,111,220,.22));box-shadow:inset 0 0 0 1.5px rgba(76,217,160,.55)}.inst>span{font-size:26px}.inst>div{flex:1;min-width:0}.inst b{display:block;font-size:14px}.inst small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.inst .ib{border:0;border-radius:99px;padding:8px 12px;background:#2fb67e;color:#fff;font:700 13px system-ui;cursor:pointer;white-space:nowrap}.inst .ix{border:0;background:none;color:var(--mute);font-size:16px;padding:4px;cursor:pointer}
+.hero.gh{height:182px;background:linear-gradient(#050a16,#0a1530 70%,#0e2250);box-shadow:inset 0 0 0 1px rgba(34,211,238,.35),0 0 22px rgba(34,211,238,.14);touch-action:none}
+.hero.gh:before{display:none}
+.hero.gh canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.hero.gh .car.hbk{left:0;bottom:12px;transition:none;will-change:transform;pointer-events:none;z-index:2}
+.hero.gh .car.fly{bottom:12px}
+.hero.gh .hsw{position:absolute;top:44px;left:6px;display:flex;gap:4px;z-index:3}
+.hero.gh .hsw button,.hero.gh .hbt button{border:1px solid rgba(34,211,238,.45);background:rgba(0,0,0,.42);color:#e8fbff;border-radius:10px;padding:4px 8px;font:600 12px system-ui;min-height:28px}
+.hero.gh .hsw button.on{border-color:var(--glow);background:rgba(34,211,238,.22)}
+.hero.gh .hbt{position:absolute;right:6px;top:44px;display:flex;gap:4px;z-index:3}
+.hero.gh .hrd{position:absolute;left:8px;top:6px;right:8px;font:600 11px/1.4 system-ui;color:#d9f6ff;z-index:3;text-shadow:0 1px 2px #000;pointer-events:none}
 </style></head><body><main id="app"></main>
 <footer class="cr"><span>Created &amp; developed by <b>Spiros Voikopoulos</b> · 2026</span></footer>
 <link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
@@ -529,7 +541,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v13";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v15";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -569,6 +581,7 @@ function login(){setBg("bol");document.body.classList.add("sg");
   <p class="lgh">Διάλεξε τον κωδικό που θες και θυμήσου τον: τον ξαναγράφεις αν μπεις από άλλη συσκευή. Χωρίς εγγραφή.</p></div>
   <div class="lgt"><span>🎯 Κεφ. 1</span><span>🌀 Κεφ. 2</span><span>💥 Κεφ. 3</span><span>🎈 Κεφ. 4</span></div></div>`;
   if(RESULTS_URL)Promise.race([fetch(RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=schools").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,3000))]).then(d=>{const dl=$$("scl");if(dl&&d&&d.schools)dl.innerHTML=SCHOOLS.concat(d.schools).map(s=>`<option value="${esc(s)}">`).join("")}).catch(()=>{});
+  try{const m=/^#pim=([^|]*)\|(.*)$/.exec(location.hash);if(m){$$("c").value=decodeURIComponent(m[1]).toUpperCase();$$("n").value=decodeURIComponent(m[2]);history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
   $$("go").onclick=async()=>{const name=$$("n").value.trim().slice(0,40),code=$$("c").value.trim().toUpperCase(),sch=$$("sc")?schClean($$("sc").value):((P&&P.school)||""),e=$$("lge"),g=$$("go");e.textContent="";
     if(!name||!code){e.textContent="Συμπλήρωσε όνομα και κωδικό.";return}
     if(!/^[\p{L}\p{N}_-]{3,16}$/u.test(code)){e.textContent="Ο κωδικός πρέπει να έχει 3 έως 16 γράμματα ή αριθμούς (χωρίς κενά).";return}
@@ -770,33 +783,59 @@ function mascotBind(){const f=document.getElementById("dvf"),dv=document.getElem
   if(!f.classList.contains("off"))mascotSay(MS.lines[0]);
   MS.iv=setInterval(()=>{if(!document.body.contains(dv)){clearInterval(MS.iv);return}if(!dv.classList.contains("talk")&&!dv.classList.contains("hop")&&!f.classList.contains("drag")&&!f.classList.contains("peek")){dv.classList.add("hop");setTimeout(()=>dv.classList.remove("hop"),700)}},11000)}
 const HS={u:0,a:0,x:0,go:0,br:0,raf:0,kd:null,ku:null};
-function heroInit(){const h=document.getElementById("hero");if(!h)return;cancelAnimationFrame(HS.raf);HS.u=0;HS.a=0;HS.x=0;HS.go=0;HS.br=0;
-  const car=$$("hcar"),rd=$$("rd"),nd=$$("ndl"),dn=$$("dn"),UM=40,A=4,B=6;
-  const bind=(el,k)=>{el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(z){}if(k==="go"&&HS.u===0){try{sfx.rev()}catch(z){}}HS[k]=1};const off=()=>{HS[k]=0};el.onpointerup=off;el.onpointercancel=off;el.oncontextmenu=e=>e.preventDefault()};
-  bind($$("tbt"),"go");bind($$("tbk"),"br");
-  if(HS.kd){document.removeEventListener("keydown",HS.kd);document.removeEventListener("keyup",HS.ku)}
-  const kmap=e=>e.code==="Space"||e.code==="ArrowUp"||e.key==="w"?"go":(e.code==="ArrowDown"||e.key==="s")?"br":"";
-  const ok=e=>document.body.contains(h)&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||"")&&!document.getElementById("pov");
-  HS.kd=e=>{const k=kmap(e);if(k&&ok(e)){e.preventDefault();if(k==="go"&&HS.u===0&&!HS.go){try{sfx.rev()}catch(z){}}HS[k]=1}};HS.ku=e=>{const k=kmap(e);if(k)HS[k]=0};
-  document.addEventListener("keydown",HS.kd);document.addEventListener("keyup",HS.ku);
-  let last=performance.now(),acc=0;
-  const tick=n=>{if(!document.body.contains(h))return;const dt=Math.min(.05,(n-last)/1e3);last=n;
-    let a=0;if(HS.br)a=HS.u>0?-B:0;else if(HS.go&&HS.u<UM)a=A;
-    HS.u=Math.max(0,Math.min(UM,HS.u+a*dt));HS.a=a;HS.x+=HS.u*dt;
-    rd.style.setProperty("--dx",(-(HS.x*14)%30)+"px");
-    car.style.setProperty("--ws",HS.u>.2?(2.4/(1+HS.u/4))+"s":"99s");
-    car.classList.toggle("fl",a>0);car.style.transform=a>0?"rotate(-2.5deg)":a<0?"rotate(2.5deg)":"none";
-    nd.style.transform="rotate("+(-120+HS.u/UM*240)+"deg)";acc+=dt;if(acc>.1){acc=0;dn.textContent=Math.round(HS.u)}
-    HS.raf=requestAnimationFrame(tick)};
-  HS.raf=requestAnimationFrame(tick)}
+const HMODES=[["krou","💥","Κρούση"]];
+function heroInit(){const h=document.getElementById("hero");if(!h||!h.classList.contains("gh"))return;cancelAnimationFrame(HS.raf);
+ const cv=$$("hcv"),car=$$("hcar"),rd=$$("hrd"),sw=$$("hsw"),bt=$$("hbt"),g=cv.getContext("2d");
+ const modes=HMODES.filter(m=>{try{return unitOpen(m[0])}catch(e){return false}});if(!modes.length)modes.push(HMODES[0]);
+ let md=st.get("herom","");if(!modes.some(m=>m[0]===md))md=modes[modes.length-1][0];
+ {const cur=modes.find(m=>m[0]===md),nx=modes[(modes.indexOf(cur)+1)%modes.length];
+ sw.innerHTML=`<button id="hmd" class="on" aria-label="Επόμενο σκηνικό: ${nx[2]}">${cur[1]} ${cur[2]}${modes.length>1?" ›":""}</button>`;
+ if(modes.length>1)$$("hmd").onclick=e=>{e.stopPropagation();st.set("herom",nx[0]);heroInit()}}
+ let W=0,H=0;const fit=()=>{const d=Math.min(2,window.devicePixelRatio||1);W=h.clientWidth;H=h.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};fit();
+ cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;
+ const CW=()=>car.getBoundingClientRect().width||68,GY=()=>H-12,col=getComputedStyle(document.body).getPropertyValue("--glow").trim()||"#22D3EE";
+ const f2=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace(".",","),f1=v=>(+v).toFixed(1).replace(".",",");
+ const place=(px,tilt)=>{car.style.transform=`translateX(${px}px)${tilt?` rotate(${tilt}deg)`:""}`};
+ const spin=s=>car.style.setProperty("--ws",s>.05?(1.2/(s+.2))+"s":"99s");
+ const ground=()=>{g.strokeStyle="rgba(255,255,255,.25)";g.lineWidth=2;g.beginPath();g.moveTo(0,GY()+1);g.lineTo(W,GY()+1);g.stroke()};
+ const arrow=(x,y,dx,dy,c,lw)=>{const L=Math.hypot(dx,dy);if(L<2)return;const ux=dx/L,uy=dy/L;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=lw||2.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y+dy);g.stroke();g.beginPath();g.moveTo(x+dx,y+dy);g.lineTo(x+dx-ux*7-uy*4,y+dy-uy*7+ux*4);g.lineTo(x+dx-ux*7+uy*4,y+dy-uy*7-ux*4);g.fill()};
+ const txt=(s,x,y,c,font,al)=>{g.fillStyle=c||"rgba(255,255,255,.7)";g.font=font||"600 10px system-ui";g.textAlign=al||"start";g.fillText(s,x,y);g.textAlign="start"};
+ const cyc=(id,key,arr,lab,cb,df)=>{const b=$$(id);b.onclick=e=>{e.stopPropagation();const i=(st.get(key,df||0)+1)%arr.length;st.set(key,i);b.innerHTML=lab(arr[i]);cb&&cb()}};
+ let last=performance.now(),t=0,frame=null;
+ const loop=n=>{if(!document.body.contains(h))return;const dt=Math.min(.05,(n-last)/1e3);last=n;t+=dt;g.clearRect(0,0,W,H);frame(dt);HS.raf=requestAnimationFrame(loop)};
+
+/* ---------------- Κρούση: ελαστική ή πλαστική (με το αμάξι σου) ---------------- */
+{
+  const MS=[1,2,3];let typ=st.get("hert","el"),mi=st.get("herm",1)%MS.length,ph="idle",x1=0,v1=0,x2=0,v2=0,tt=0,fl=0,res="",u0=+st.get("herou",1)||1,pull=false,sx=0;
+  const S=()=>W*.32,BW=44,BH=26,reset=()=>{ph="idle";x1=W*.06;x2=W*.55;v1=0;v2=0;fl=0;res=""};reset();
+  const lbl=()=>`<button id="hty">${typ==="el"?"Ελαστική":"Πλαστική"}</button><button id="hms">m<sub>2</sub> = ${MS[mi]===1?"":MS[mi]}m<sub>1</sub></button><button id="hgo">▶</button>`;
+  const bind=()=>{bt.innerHTML=lbl();$$("hty").onclick=e=>{e.stopPropagation();typ=typ==="el"?"pl":"el";st.set("hert",typ);reset();bind()};$$("hms").onclick=e=>{e.stopPropagation();mi=(mi+1)%MS.length;st.set("herm",mi);reset();bind()};$$("hgo").onclick=e=>{e.stopPropagation();go()}};
+  const go=()=>{reset();ph="run";v1=u0;tt=0};bind();
+  cv.onpointerdown=e=>{if(ph==="run")return;try{cv.setPointerCapture(e.pointerId)}catch(z){}pull=true;sx=e.clientX;reset()};
+  cv.onpointermove=e=>{if(pull)u0=Math.max(.5,Math.min(2.5,+(.5+(sx-e.clientX)/60).toFixed(1)))};
+  cv.onpointerup=()=>{if(!pull)return;pull=false;st.set("herou",u0);go()};cv.onpointercancel=()=>{pull=false};
+  frame=dt=>{const m1=1,m2=MS[mi],cw=CW();
+   if(ph!=="idle"){x1+=v1*S()*dt;x2+=v2*S()*dt;tt+=dt}
+   if(ph==="run"&&x1+cw-6>=x2){x1=x2-cw+6;ph="after";fl=1;try{sfx&&sfx.hit&&sfx.hit()}catch(z){}
+    if(typ==="el"){v2=2*m1*u0/(m1+m2);v1=(m1-m2)*u0/(m1+m2)}else{v1=v2=m1*u0/(m1+m2)}
+    const Kb=.5*m1*u0*u0,Ka=.5*m1*v1*v1+.5*m2*v2*v2;res=typ==="el"?"K: διατηρείται":`K: χάνεται ${Math.round((1-Ka/Kb)*100)}%`;tt=0}
+   if(ph==="after"&&tt>2.6)reset();
+   fl=Math.max(0,fl-dt*3);place(x1-(pull?Math.min(14,(u0-.5)*7):0),ph==="after"&&fl>0?-3*fl:0);spin(Math.abs(v1));ground();const gy=GY();
+   g.fillStyle="#5b6474";g.fillRect(x2,gy-BH-6,BW,BH);g.fillStyle="#2a2f3a";[x2+9,x2+BW-9].forEach(cx=>{g.beginPath();g.arc(cx,gy-5,5,0,7);g.fill()});
+   txt("m₂",x2+BW/2,gy-BH+9,"#fff","700 11px system-ui","center");
+   if(fl>0){g.fillStyle=`rgba(255,220,120,${fl})`;g.beginPath();g.arc(x2,gy-20,14+20*(1-fl),0,7);g.fill()}
+   if(pull){arrow(x1+cw/2,gy-50,u0*30,0,col,3);txt(`u₁ = ${f1(u0)} m/s`,x1+cw/2+u0*30+6,gy-46,col,"700 11px system-ui")}
+   if(ph==="idle"&&!pull)txt("↞ Τράβα το αμάξι προς τα πίσω και άφησέ το",W*.5,gy-62,"rgba(255,255,255,.85)","700 11px system-ui","center");
+   else if(ph!=="idle"){arrow(x1+cw/2,gy-50,v1*30,0,col);arrow(x2+BW/2,gy-BH-14,v2*30,0,"#9fd3ff")}
+   rd.innerHTML=ph==="after"?`<b>${typ==="el"?"Ελαστική":"Πλαστική"} κρούση</b> · ${res}<br>u<sub>1</sub>′ = ${f2(v1)} m/s · u<sub>2</sub>′ = ${f2(v2)} m/s`:`<b>Κρούση</b> · m<sub>1</sub>: το αμάξι σου<br>${ph==="run"?`u<sub>1</sub> = ${f1(u0)} m/s · u<sub>2</sub> = 0`:pull?`u<sub>1</sub> = ${f1(u0)} m/s · άφησέ το για εκτόξευση`:`u<sub>1</sub> = ${f1(u0)} m/s · πάτα ▶ για επανάληψη`}`}}
+ HS.raf=requestAnimationFrame(loop)}
 function mascotReact(ok){try{if(document.querySelector(".hero")||typeof S!=="object"||!S||!S.qs)return;let e=document.getElementById("msc");if(e)e.remove();e=document.createElement("div");e.id="msc";e.className="msc "+(ok?"ok":"bad");e.innerHTML=drvFace(null,ok?"ok":"bad")+`<b>${ok?["✓","⚡","🔥","👏"][Math.floor(Math.random()*4)]:"💭"}</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}catch(x){}}
 const applyFs=()=>{try{document.body.classList.toggle("fbig",!!st.get("fsz",0))}catch(e){}};
 function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rstop();{const c=consGet();if(!c||(c.a&&c.v<CONS_V))return consentScreen()}setBg(pget().bg||"bol");document.body.classList.add("sg");
   const pr=prog(),mc=mlist().length,xp=Object.values(pr).reduce((s,l)=>s+(l.xp||0),0)+bonusXP(),tot=LEVELS.filter(l=>unitOpen(l.id)).length*3,got=LEVELS.filter(l=>unitOpen(l.id)).reduce((s,l)=>s+(pr[l.id]?pr[l.id].stars:0),0);
   const pp=pget(),newb=!got&&xp===0&&!dget().last,rk=RANKS.filter(r=>xp>=r[0]).pop()[1],nx=LEVELS.findIndex(l=>unitOpen(l.id)&&(!pr[l.id]||pr[l.id].stars<3));
-  $.innerHTML=`<div class="livewrap"><div id="live" class="livebar" style="display:none"></div></div><div class="hero" id="hero"><div class="sun"></div><div class="orb" aria-hidden="true"><i></i></div><div class="rd"></div>
-    <span class="car svgc hc1">${CAR(carC(),1)}</span><span class="hc2" aria-hidden="true"><svg viewBox="0 0 60 40"><rect x="3" y="6" width="54" height="24" rx="4" fill="rgba(251,146,60,.25)" stroke="#FB923C" stroke-width="2.5"/><path d="M12 13h36M12 22h36" stroke="#FB923C" stroke-width="1.5" opacity=".6"/><circle cx="15" cy="33" r="5" fill="#0B0F1A" stroke="#E8F1FF" stroke-width="2"/><circle cx="45" cy="33" r="5" fill="#0B0F1A" stroke="#E8F1FF" stroke-width="2"/></svg></span><span class="boom" aria-hidden="true"></span></div>${mascotBubble(newb,nx)}
-   <div class="brand">Physics in Motion <span>· Β΄ Λυκείου</span></div><div class="top"><h1>Γεια, ${esc(voc(P.name))}!</h1><div class="xpg"><div class="xp">${xp} XP</div><button class="gb" id="mn" aria-label="Μενού">⋯${mc?"<i></i>":""}</button></div></div>${chTitleHtml()}
+  $.innerHTML=`<div class="livewrap"><div id="live" class="livebar" style="display:none"></div></div><div class="hero gh" id="hero"><canvas id="hcv"></canvas><span class="car svgc hbk${carSel().a.indexOf("wings")>=0?" fly":""}" id="hcar">${CAR(carC(),1)}</span><div class="hsw" id="hsw"></div><div class="hrd" id="hrd"></div><div class="hbt" id="hbt"></div></div>${mascotBubble(newb,nx)}
+   <div class="brand">Physics in Motion <span>· Β΄ Λυκείου</span></div><div class="top"><h1>Γεια, ${esc(voc(P.name))}!</h1><div class="xpg"><div class="xp">${xp} XP</div><button class="gb" id="mn" aria-label="Μενού">⋯${mc?"<i></i>":""}</button></div></div>${chTitleHtml()}${instCard()}
    ${newb?"":`<div class="rank"><span>${rk}</span><div class="pbar"><i style="width:${got/tot*100}%"></i></div><small>${got}/${tot} ★</small></div>`}${newb?firstCard()+dailyPanel():homeMain(nx)}${newb?"":(nqFind()?"":pushBanner())}`+
   (newb?"":homeTwo()+`<div class="hms">Ενότητες</div>`)+
   `<div class="tgrid${newb?"":" hsl"}">`+LEVELS.map((l,i)=>{const r=pr[l.id],lk=!unitOpen(l.id);return `<button class="tile${PHOTOS.includes(l.id)?" pho":""}${i===nx?" nx":""}${lk?" lkd":""}" ${lk?"disabled":`data-i="${i}"`} style="--g:linear-gradient(135deg,${WORLDS[l.id].g});--i:${i};--p:url(img/${l.id}.webp)"><span class="tw">${ICONS[l.id]}</span><span class="ts">${lk?"🔒":stars(r?r.stars:0)}</span><span class="tb"><b>${esc(l.title)}</b><small>${lk?"Σύντομα":i===nx?"▶ "+(got?"Συνέχισε":"Ξεκίνα"):(r?"Καλύτερο "+r.best+"/20":"Νέο")}</small></span></button>`}).join("")+`</div>`+
@@ -805,12 +844,12 @@ function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rs
   $.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const l=LEVELS[+b.dataset.i];enter(b,UG(l.id),()=>SUBS[l.id]?kinMenu(l.id):start(l,null))});
   if($$("go"))$$("go").onclick=()=>enter($$("go"),UG(LEVELS[nx].id),()=>SUBS[LEVELS[nx].id]?kinMenu(LEVELS[nx].id):start(LEVELS[nx],null));
   if($$("ms"))$$("ms").onclick=practice;if($$("dr"))$$("dr").onclick=dailyRound;if($$("ft"))$$("ft").onclick=firstTest;if($$("pf"))$$("pf").onclick=profile;if($$("pg"))$$("pg").onclick=progressScreen;if($$("sgx"))$$("sgx").onclick=suggest;if($$("qm"))$$("qm").onclick=()=>enter($$("qm"),"linear-gradient(135deg,#2a1b5a,#7a3da8)",quest);if($$("cd"))$$("cd").onclick=()=>enter($$("cd"),"linear-gradient(135deg,#4a2c8a,#c9a227)",cards);
-  pushBind();pushTouch();frBind();
+  pushBind();pushTouch();frBind();instBind();
   chPrevCheck(()=>{const t=document.querySelector(".top");if(t&&!document.querySelector(".ttl")&&document.querySelector(".brand")&&chTitle())t.insertAdjacentHTML("afterend",chTitleHtml())});
   {const wl=()=>{if(P&&!st.get("tour:"+P.code,0))showWelcome()};
    if((isIos()&&!isStd()&&!st.get("ios:seen",0))||location.hash==="#ios")showIosHint(0,wl);else wl()}
-  if($$("ch"))$$("ch").onclick=()=>enter($$("ch"),"linear-gradient(135deg,#7a3da8,#e0679a)",chOpen()?chalScreen:chalSoon);
-  if($$("mn"))$$("mn").onclick=moreSheet;mascotBind();
+  if($$("ch"))$$("ch").onclick=()=>enter($$("ch"),"linear-gradient(135deg,#7a3da8,#e0679a)",chOpen()?chalScreen:chalSoon);if($$("ms2"))$$("ms2").onclick=()=>enter($$("ms2"),"linear-gradient(135deg,#0f6b8a,#27c4a8)",practice);
+  if($$("mn"))$$("mn").onclick=moreSheet;mascotBind();heroInit();
   if($$("cmg"))$$("cmg").onclick=()=>{const a=$$("cmg").dataset.a;if(a==="dv"){AVT="dr";avatarSheet(home)}else if(a==="dr")dailyRound();else if(a==="ms")practice();else if(a==="go")$$("go")?$$("go").click():enter($$("cmg"),UG(LEVELS[nx].id),()=>SUBS[LEVELS[nx].id]?kinMenu(LEVELS[nx].id):start(LEVELS[nx],null))};
 }
 
@@ -1778,11 +1817,38 @@ function g3Mount(){g3Into($$("pv3"))}
 function profile(){const p=pget();setBg(p.bg);
  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🎨</span></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p><div style="text-align:center">${chTitleHtml()}</div>
  <button class="chb" id="pgb" style="background:linear-gradient(135deg,#2f6fdc,#4cd9a0)"><span>📊</span><div><b>Η πρόοδός μου</b><small>Αστέρια, XP, αδύναμα σημεία</small></div></button>
+ <button class="chb" id="pcl" style="background:linear-gradient(135deg,#7c3aed,#22d3ee)"><span>🏫</span><div><b>Οι τάξεις μου</b><small>Α΄, Β΄, Γ΄ Λυκείου με τον ίδιο κωδικό</small></div></button>
  <button class="chb" id="pa"><span>🚗</span><div><b>Το όχημά μου</b><small>Χρώμα, όχημα, αξεσουάρ, σκηνικό</small></div></button>
  <button class="chb" id="ps"><span>⚙️</span><div><b>Ρυθμίσεις</b><small>Χρονόμετρο, ανώνυμα δεδομένα, σχολείο</small></div></button>
  <button class="chb" id="pp"><span>📱</span><div><b>Η εφαρμογή</b><small>Οδηγίες, δημιουργός, επικοινωνία</small></div></button>`;
- $$("pgb").onclick=progressScreen;$$("pa").onclick=avatarSheet;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;$$("bk").onclick=home;g3Mount()}
+ $$("pgb").onclick=progressScreen;$$("pcl").onclick=classesSheet;$$("pa").onclick=avatarSheet;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;$$("bk").onclick=home;g3Mount()}
+const CLS=[["a-lykeiou","Α΄ Λυκείου","https://physicsinmotion.github.io/a-lykeiou/","#2f6fdc"],["g-lykeiou","Γ΄ Λυκείου","https://physicsinmotion.github.io/g-lykeiou/","#f59e0b"]];
+let CLD=null;
+function clsStat(d){if(!d||typeof d!=="object")return null;const pr=d.prog||{};let xp=0,stars=0;Object.values(pr).forEach(l=>{if(l){xp+=l.xp||0;stars+=l.stars||0}});xp+=(+d.bonus||0);const dl=d.daily||{};return{xp,stars,streak:dl.streak||0}}
+function clsGo(u){location.href=u+"#pim="+encodeURIComponent(P.code)+"|"+encodeURIComponent(P.name)}
+function classesSheet(){
+ const body=()=>{const me=`<div class="clr" style="border-color:#22d3ee"><b>Β΄ Λυκείου <em>(εδώ)</em></b><span>${totXP()} XP</span></div>`;
+  const rows=CLS.map(c=>{const r=CLD&&CLD[c[0]];let t;if(!CLD)t="<span>Φόρτωση…</span>";else if(r==="net")t="<span>Δεν φορτώθηκε</span>";else if(r==="name")t="<span>Ο κωδικός ανήκει σε άλλο όνομα</span>";else if(!r)t="<span>Δεν έχεις παίξει ακόμα</span>";else t=`<span>${r.xp} XP · ⭐${r.stars}${r.streak?` · 🔥${r.streak}`:""}</span>`;
+   return `<div class="clr" style="border-color:${c[3]}"><b>${c[1]}</b>${t}<button class="btn" data-go="${c[2]}" style="margin-top:6px">Άνοιγμα ›</button></div>`}).join("");
+  let tot=totXP();if(CLD)CLS.forEach(c=>{const r=CLD[c[0]];if(r&&r.xp)tot+=r.xp});
+  return `<p style="font-size:14px;opacity:.85">Ο ίδιος κωδικός και το ίδιο όνομα δουλεύουν σε όλες τις τάξεις. Το «Άνοιγμα» σε πάει στην εφαρμογή με συμπληρωμένα τα στοιχεία σου.</p>${me}${rows}<p style="text-align:center;margin-top:10px"><b>Σύνολο: ${tot} XP</b></p>`};
+ const bind=d=>{d.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>clsGo(b.dataset.go))};
+ sheet("🏫 Οι τάξεις μου",body,bind);
+ if(CLD)return;
+ Promise.all(CLS.map(c=>lrpc("progress_load",{p_app:c[0],p_code:P.code,p_name:P.name}).then(r=>[c[0],!r?"net":r.ok===false?"name":clsStat(r.data)]))).then(a=>{CLD={};a.forEach(x=>CLD[x[0]]=x[1]);if($$("pov"))sheet("🏫 Οι τάξεις μου",body,bind)})}
 const isIos=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let DIP=null;
+const inApp=()=>/Viber|FBAN|FBAV|Instagram|Messenger|; wv\)/i.test(navigator.userAgent);
+function instKind(){if(isStd()||st.get("inst:done",0))return"";if(inApp())return"app";if(isIos())return"ios";if(DIP)return"and";return/Android/.test(navigator.userAgent)?"andm":""}
+const INST={app:["Άνοιξες το link μέσα από άλλη εφαρμογή (π.χ. Viber)","Οδηγίες"],ios:["Εικονίδιο στην αρχική οθόνη, πλήρης οθόνη, χωρίς browser","Πώς γίνεται"],and:["Εικονίδιο στην αρχική οθόνη και πλήρης οθόνη, με ένα πάτημα","Εγκατάσταση"],andm:["Εικονίδιο στην αρχική οθόνη και πλήρης οθόνη","Πώς γίνεται"]};
+function instCard(){const k=instKind();if(!k||Date.now()-st.get("inst:x",0)<2592e5)return"";return `<div class="inst"><span>📲</span><div><b>Βάλε την εφαρμογή στο κινητό σου</b><small>${INST[k][0]}</small></div><button class="ib" id="ib">${INST[k][1]}</button><button class="ix" id="ix" aria-label="Κλείσιμο">✕</button></div>`}
+function instGo(){const k=instKind();if(k==="and"&&DIP){DIP.prompt();DIP.userChoice.then(r=>{DIP=null;if(r&&r.outcome==="accepted")st.set("inst:done",1);document.querySelectorAll(".inst").forEach(x=>x.remove())}).catch(()=>{});return}
+ if(k==="ios"&&!inApp()){showIosHint(1);return}
+ const t=k==="app"?`<p>Η εγκατάσταση δεν γίνεται μέσα από άλλη εφαρμογή. Κάνε αυτό:</p><p><b>1.</b> Πάτα τις <b>τρεις τελείες</b> (⋮ ή ⋯) πάνω ή κάτω δεξιά.<br><b>2.</b> Διάλεξε <b>«Άνοιγμα στο Chrome»</b> (Android) ή <b>«Άνοιγμα στο Safari»</b> (iPhone). Μετά, στο Safari, ακολούθησε τα βήματα της κάρτας «Πώς γίνεται».<br><b>3.</b> Εκεί θα σου ξαναβγεί αυτό το κουμπί.</p>`:`<p><b>1.</b> Πάτα τις <b>τρεις τελείες</b> (⋮) του browser πάνω δεξιά.<br><b>2.</b> Διάλεξε <b>«Εγκατάσταση εφαρμογής»</b> ή <b>«Προσθήκη στην αρχική οθόνη»</b>.<br><b>3.</b> Πάτα «Εγκατάσταση».</p>`;
+ sheet("📲 Εγκατάσταση",()=>t,()=>{},()=>{})}
+function instBind(){const b=$$("ib");if(b)b.onclick=instGo;const x=$$("ix");if(x)x.onclick=()=>{st.set("inst:x",Date.now());const c=document.querySelector(".inst");if(c)c.remove()}}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();DIP=e;if(document.querySelector(".brand")&&!document.querySelector(".inst")){const t=document.querySelector(".top"),h=instCard();if(t&&h){t.insertAdjacentHTML("afterend",h);instBind()}}});
+addEventListener("appinstalled",()=>{DIP=null;st.set("inst:done",1);document.querySelectorAll(".inst").forEach(x=>x.remove())});
 const isStd=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 function showIosHint(force,next){if($$("wov"))return;const d=document.createElement("div");d.className="wov";d.id="wov";
  d.innerHTML=`<div class="wc"><button class="wx" id="wx" aria-label="Κλείσιμο">✕</button><h2>📲 Βάλε την εφαρμογή στο iPhone σου</h2><p>Για να ανοίγει σαν κανονική εφαρμογή, με δικό της εικονίδιο και σε πλήρη οθόνη:</p><p><b>1.</b> Άνοιξε το link στο <b>Safari</b>.<br><b>2.</b> Πάτα το κουμπί <b>Κοινοποίηση</b> (τετράγωνο με βέλος προς τα πάνω) <span style="font-size:20px">⬆️</span> στο κάτω μέρος.<br><b>3.</b> Κύλησε και διάλεξε <b>«Προσθήκη στην αρχική οθόνη»</b>.<br><b>4.</b> Πάτα <b>«Προσθήκη»</b>.</p><p style="color:var(--mute);font-size:13px">Αν δεν βλέπεις την επιλογή, βεβαιώσου ότι είσαι στο Safari και όχι μέσα σε άλλη εφαρμογή (Instagram, Messenger κ.λπ.).</p><button class="btn primary" id="wok">Εντάξει</button></div>`;
@@ -1811,6 +1877,7 @@ function tone(f,t0,d,ty,v,f2){const a=ac();if(!a)return;try{const o=a.createOsci
 ["touchstart","pointerdown","click"].forEach(ev=>document.addEventListener(ev,()=>{try{if(sndOn()){const a=ac();if(a&&!window.__au){window.__au=1;const b=a.createBuffer(1,1,22050),n=a.createBufferSource();n.buffer=b;n.connect(a.destination);n.start(0)}}}catch(e){}},{passive:true}));
 const buzz=p=>{if(sndOn()&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 const sfx={
+ hit(){tone(130,0,.2,"square",.09,50);tone(520,0,.06,"triangle",.07);buzz(35)},
  right(s){const m=Math.pow(2,Math.min(s||0,7)/12);tone(660*m,0,.14,"sine",.13);tone(880*m,.08,.3,"sine",.13);tone(1760*m,.08,.2,"triangle",.035);buzz(25)},
  wrong(){tone(320,0,.16,"sine",.12,230);tone(230,.13,.3,"sine",.11,150);buzz([50,40,50])},
  done(s){const n=[523,659,784,1047];if(!s){tone(392,0,.22,"sine",.11);tone(330,.18,.4,"sine",.1,300)}else{n.slice(0,1+s).forEach((f,i)=>{tone(f,i*.12,.3,"sine",.12);tone(f*2,i*.12,.22,"triangle",.03)});if(s===3){[523,659,784,1047].forEach(f=>tone(f,.5,.9,"sine",.06))}}buzz(s?[40,30,40,30,90]:60)},
@@ -1995,7 +2062,7 @@ function homeMain(nx){const x=dget(),t=x.last===ymd(),b=nqFind(),l=nx>=0?LEVELS[
  return `<div class="hmm">${b?`<span class="hmn"><b id="nqg">🆕 ${b.k} ${b.k===1?"νέα ερώτηση":"νέες ερωτήσεις"} ▶</b><i id="nqx" aria-label="Κλείσιμο">✕</i></span>`:""}<small>${l?(r?"ΣΥΝΕΧΙΖΟΥΜΕ ΑΠΟ ΕΔΩ":"ΞΕΚΙΝΑ ΕΔΩ"):"ΤΑ ΕΚΑΝΕΣ ΟΛΑ"}</small><h2>${l?esc(l.title):"Πήρες όλα τα αστέρια! 🌟"}</h2><p>${l?(r?"★".repeat(r.stars)+"☆".repeat(3-r.stars)+" · καλύτερο "+r.best+"/20":"Νέα ενότητα"):"Παίξε τον ημερήσιο στόχο για περισσότερα XP."}</p><button class="hmg" id="mgo">${l?(r?"▶ Συνέχισε":"▶ Ξεκίνα"):"▶ Ημερήσιος στόχος"}</button><div class="hmc"><button class="hmk" id="dr">🔥 ${dailyAlive(x)} Strike · ${t?"✅ έγινε σήμερα":"ξεκίνα σήμερα"}</button><span class="hmk">🛡️ ${x.pass} πάσο</span><span class="hmk">🔁 ${dueCount()} επαν.</span></div></div><button class="btn rjb" id="rj" style="text-align:center;display:none">🏁 Ο καθηγητής άνοιξε αγώνα · μπες με κωδικό</button>`}
 function homeTwo(){const m=chM(),r=chRec(m),left=CHAL_TRIES-r.tries;
  const c=chOpen()?`<button class="hm2c hch" id="ch"><span>🏆</span><b>Challenge</b><small>${r.best?r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"τέλος προσπαθειών"}</small></button>`:`<button class="hm2c hch lk" id="ch"><span>🏆</span><b>Challenge</b><small>Ξεκινά ${chDM(chMon(CHAL_START))}</small></button>`;
- return `<div class="hm2">${c}<button class="hm2c hlb" id="cd2"><span>🃏</span><b>Κάρτες</b><small>${cardCount()}/16</small></button></div>`}
+ return `<div class="hm2">${c}<button class="hm2c hlb" id="ms2"><span>🎯</span><b>Λάθη μου</b><small>${mlist().length?mlist().length+" για επανάληψη":"κανένα ακόμη"}</small></button></div>`}
 const TOUR=()=>[
  {t:"Καλώς ήρθες στο Physics in Motion Β΄ 🚀",x:"Θα σου δείξω σε λίγα βήματα τι κάνει κάθε κουμπί. Πάτα «Επόμενο» για να προχωράς, ή «Παράλειψη» αν βιάζεσαι."},
  {s:".rank",t:"Ο βαθμός σου",x:"Κερδίζεις XP όταν απαντάς σωστά και ανεβαίνεις βαθμούς. Τα ★ δείχνουν πόσα αστέρια έχεις μαζέψει από τις ενότητες."},
