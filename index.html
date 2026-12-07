@@ -618,7 +618,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v33";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v36";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2319,7 +2319,7 @@ function quiz(){
   applyFs();clearTimer();if(S.tl&&S.tqi!==S.i){S.tqi=S.i;S.left=S.tl}
   saveS();
   const q=S.qs[S.i],n=S.qs.length,pos=S.ok/n*100,right=S.state==="right",wr=S.state==="wrong",tm=S.state==="time",dead=S.hearts!=null&&S.hearts<=0;setBg(S.lv.id);
-  const CO=S.quest||S.chal?"":carCo();if(!S.hid)S.hid=new Set();
+  const CO=S.quest||S.chal?"":carCo();if(!S.hid)S.hid=new Set();if(S.lcI!==S.i&&!right&&!wr&&!tm){S.lcI=S.i;lcur(q)}
   const sk=q.sc||auto(q.q)||S.lv.sc;if(S.sndI!==S.i&&!right&&!wr){S.sndI=S.i;sfx.scene(sk)}
   $.innerHTML=`<div class="top">${S.failed?"":`<button class="ex" id="ex">✕ Έξοδος</button>`}<button class="ex" id="sn" aria-label="Ήχοι και δόνηση">${sndOn()?"🔊":"🔇"}</button><button class="ex" id="fxb" aria-label="Τυπολόγιο">📐 Τύποι</button><span class="xp">${S.xp} XP</span></div>
    <div class="qcnt"><b>Ερώτηση ${S.i+1} / ${n}</b><span>${n-S.i-1?"Απομένουν "+(n-S.i-1):"Τελευταία ερώτηση!"}</span></div><div class="track"><div class="dot" id="dot" style="left:calc(${pos}% - ${pos*0.2}px)"><span style="display:inline-block;${vh(S.lv.id)[1]}">${vh(S.lv.id)[0]}</span></div><em>🏁</em></div>
@@ -2406,7 +2406,7 @@ function finish(){
 
 function review(items,back){
   $.innerHTML=`<h1>Τα λάθη μου</h1>`+items.map(w=>`<div class="card"><b>${fm(w.q.q)}</b>
-   ${w.mine?`<div class="bad">Η απάντησή σου: ${fm(w.mine)}</div>`:""}<div class="good">Σωστό: ${fm(w.right||w.q.o[w.q.a])}</div>
+   ${w.q.svg?`<div class="fig" style="margin:10px 0">${w.q.svg}</div>`:""}${w.mine?`<div class="bad">Η απάντησή σου: ${fm(w.mine)}</div>`:""}<div class="good">Σωστό: ${fm(w.right||w.q.o[w.q.a])}</div>
    <div class="why">${fm(w.q.why)}</div></div>`).join("")+`<button class="btn ghost" id="bk">Πίσω</button>`;
   $$("bk").onclick=back;
 }
@@ -2550,6 +2550,7 @@ const lrpc=(fn,body)=>{try{return fetch(LIVE_URL+fn,{method:"POST",headers:{"api
 function lans(q,ok,mine){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_push",{p_app:"b",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qid:q.num?"num":String(hq(q.orig||q)),p_qi:S.i+1,p_n:S.qs.length,p_ok:!!ok,p_q:String(q.q||"").slice(0,200),p_mine:String(mine||"").slice(0,100),p_right:String((q.opts&&q.opts[q.ans])||"").slice(0,100)})}catch(e){}}
 function lping(isNew){try{if(!uOn()||!navigator.onLine||document.visibilityState!=="visible")return;lrpc("ping_app",{p_app:"b",p_sid:"b"+U.sid,p_state:U.q?"quiz":"online",p_new:!!isNew})}catch(e){}}
 setInterval(()=>lping(false),30000);
+function lcur(q){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_now",{p_app:"b",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qi:S.i+1,p_n:S.qs.length,p_q:(String(q.q||"")+(q.svg?" 📐[έχει σχήμα]":"")).slice(0,300),p_opts:q.opts?q.opts.slice(0,8).map(o=>String(o).slice(0,100)):[(q.num?"(αριθμητική απάντηση)":"")]})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lping(false)});
 function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"✅ Σήμερα λύθηκαν "+c.tests_today+" τεστ";return""}
 function liveShow(){try{if(!uOn()||!navigator.onLine)return;lping(false);lrpc("live_counts_app",{p_app:"b"}).then(c=>{const e=document.getElementById("live"),t=liveText(c);if(e&&t){e.textContent=t;e.style.display="inline-block"}})}catch(e){}}
@@ -2709,18 +2710,29 @@ const ratingsHtml=()=>{if(!RT.length)return `<h3 style="margin:18px 0 6px">⭐ �
    <div class="rvq"><b>Εφαρμογή:</b> ${avg(A.map(r=>r.stars))} ★ από ${A.length} αξιολογήσεις<br><small>${dist}</small></div>${cm}
    ${trs?`<h3 style="margin:14px 0 6px;font-size:14px">Πόσο βοήθησε το τεστ, ανά ενότητα</h3><table class="rvt"><tr><th>Ενότητα</th><th>Μ.Ο.</th><th>Λόγοι</th></tr>${trs}</table>`:""}
    ${ers?`<h3 style="margin:14px 0 6px;font-size:14px">Επεξηγήσεις με τα περισσότερα 👎</h3><table class="rvt"><tr><th>Ερώτηση</th><th>Ψήφοι</th></tr>${ers}</table>`:""}`};
- const draw=D=>{D=D.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts));const by={};D.forEach(x=>{const k=x.app+"|"+x.code;(by[k]=by[k]||[]).push(x)});
+ let SEL="",LASTD=[];let CURS=[];const curB=(cu,last)=>{if(!cu||(last&&new Date(cu.ts)<=new Date(last.ts)))return"";return `<div class="lvl" style="border-left-color:#ffd166;margin:8px 0">▶ <b>Τώρα Ε${cu.qi}/${cu.n}</b> <small style="color:#aeb4e0">· πριν ${ago(cu.ts)}</small><br>${esc(cu.q)}${(cu.opts||[]).map((o,i)=>`<div style="font-size:12px;margin-top:3px">${"αβγδεζηθ"[i]}) ${esc(o)}</div>`).join("")}</div>`};const OPN=new Set(),SKIP=s=>/^(🚪|⏱)/.test(s||"");
+ const detail=D=>{const rows=D.filter(x=>x.app+"|"+x.code===SEL).sort((a,b)=>new Date(a.ts)-new Date(b.ts));const cu0=CURS.find(c=>c.app+"|"+c.code===SEL),f=rows[rows.length-1]||cu0;if(!f){SEL="";return draw(D)}
+  const tm=s=>new Date(s).toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"}),ok=rows.filter(x=>x.ok).length;
+  const list=rows.map(x=>`<div class="lvl${x.ok?"":" b"}" style="margin-bottom:8px"><small style="color:#aeb4e0">${tm(x.ts)} · ${esc(x.unit)} · Ε${x.qi}/${x.n}</small><br>${esc(x.q)}<br>${x.ok?`✔ <b>${esc(x.right_ans)}</b>`:`Απάντησε: <b>${esc(x.mine)}</b> · Σωστό: <b>${esc(x.right_ans)}</b>`}</div>`).join("");
+  const y=window.scrollY;$$("lvb").innerHTML=`<button class="btn ghost" id="lvback" style="width:auto;margin:0 0 10px;padding:8px 14px">‹ Όλοι οι μαθητές</button><h3 style="margin:4px 0">${esc(f.name||f.code)}</h3><small style="display:block;color:#aeb4e0;margin-bottom:10px">${AN[f.app]||esc(f.app)} · σωστές ${ok}/${rows.length} · μόνο η 1η προσπάθεια κάθε ερώτησης</small>${list}${curB(cu0,rows[rows.length-1])}`;
+  $$("lvback").onclick=()=>{SEL="";draw(LASTD)};try{window.scrollTo(0,y)}catch(e){}};
+ const pctHtml=D=>{const g={};D.forEach(x=>{const o=g[x.q]=g[x.q]||{n:0,ok:0,c:{},r:x.right_ans};o.n++;if(x.ok)o.ok++;o.r=x.right_ans;const ch=x.ok?x.right_ans:(SKIP(x.mine)?"— "+x.mine:x.mine);o.c[ch]=(o.c[ch]||0)+1});
+  const L=Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([q,o])=>{const row=(k,v,right)=>{const p=Math.round(100*v/o.n);return `<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span>${right?"✔ ":""}${esc(k)}</span><b>${p}% <small>(${v})</small></b></div><div style="height:7px;border-radius:5px;background:rgba(255,255,255,.12)"><i style="display:block;height:100%;width:${p}%;border-radius:5px;background:${right?"#3ddc97":"#ff7a6b"}"></i></div></div>`};
+   let bars=Object.entries(o.c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>row(k,v,k===o.r)).join("");if(!(o.r in o.c))bars+=row(o.r,0,true);
+   return `<details data-q="${esc(q)}"${OPN.has(q)?" open":""} style="margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22)"><summary style="cursor:pointer;font-size:13px">${esc(q)} <small style="color:#aeb4e0">· ${o.n} απαντ. · ${Math.round(100*o.ok/o.n)}% σωστά</small></summary>${bars}</details>`}).join("");
+  return L?`<h3 style="margin:16px 0 4px">📊 Επιλογές ανά ερώτηση</h3><small style="display:block;color:#aeb4e0;margin-bottom:6px">Πάτα μια ερώτηση για να δεις πόσοι % διάλεξαν κάθε απάντηση. Για την τρέχουσα τάξη διάλεξε «Τελευταία ώρα».</small>${L}`:""};
+ const draw=D=>{LASTD=D;if(SEL)return detail(D);D=D.slice().sort((a,b)=>new Date(b.ts)-new Date(a.ts));const by={};D.forEach(x=>{const k=x.app+"|"+x.code;(by[k]=by[k]||[]).push(x)});
   const ks=Object.keys(by).sort((p,q)=>new Date(by[q][0].ts)-new Date(by[p][0].ts));
   const cards=ks.map(k=>{const l=by[k],f=l[0],now=Date.now()-new Date(f.ts)<120000,cur=[];for(const x of l){if(x.unit!==f.unit)break;if(cur.length&&x.qi>=cur[cur.length-1].qi)break;cur.push(x)}
    const ord=cur.slice().reverse(),n=f.n||ord.length,ok=ord.filter(x=>x.ok).length;let dots="";for(let i=1;i<=n;i++){const a=ord.find(x=>x.qi===i);dots+=`<i class="${a?(a.ok?"o":"x"):""}"></i>`}
-   return `<div class="lvc${now?"":" old"}"><h4><span>${now?"🟢":"⚪"} ${esc(f.name||f.code)}</span><small>${AN[f.app]||esc(f.app)} · ${esc(f.unit)}</small></h4><div class="lvd">${dots}</div><div class="lvs">Ερώτηση <b>${f.qi}/${n}</b> · σωστές <b>${ok}</b> · πριν ${ago(f.ts)}</div>
-   ${f.ok?`<div class="lvl">Ε${f.qi}: σωστά ✔</div>`:`<div class="lvl b"><b>Ε${f.qi}:</b> ${esc(f.q)}<br>Απάντησε: <b>${esc(f.mine)}</b> · Σωστό: <b>${esc(f.right_ans)}</b></div>`}</div>`}).join("");
+   return `<div class="lvc${now?"":" old"}" data-s="${esc(k)}" style="cursor:pointer"><h4><span>${now?"🟢":"⚪"} ${esc(f.name||f.code)}</span><small>${AN[f.app]||esc(f.app)} · ${esc(f.unit)}</small></h4><div class="lvd">${dots}</div><div class="lvs">Ερώτηση <b>${f.qi}/${n}</b> · σωστές <b>${ok}</b> · πριν ${ago(f.ts)}</div>
+   ${curB(CURS.find(c=>c.app+"|"+c.code===k),f)}${f.ok?`<div class="lvl">Ε${f.qi}: σωστά ✔</div>`:`<div class="lvl b"><b>Ε${f.qi}:</b> ${esc(f.q)}<br>Απάντησε: <b>${esc(f.mine)}</b> · Σωστό: <b>${esc(f.right_ans)}</b></div>`}</div>`}).join("");
   const q={};D.forEach(x=>{const o=q[x.q]=q[x.q]||{t:0,w:0,m:{}};o.t++;if(!x.ok){o.w++;o.m[x.mine]=(o.m[x.mine]||0)+1}});
   const hard=Object.entries(q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,8).map(([k,v])=>{const t=Object.entries(v.m).sort((a,b)=>b[1]-a[1])[0];return `<tr><td>${esc(k)}</td><td>${v.w}/${v.t}</td><td>${t?esc(t[0])+" ("+t[1]+")":""}</td></tr>`}).join("");
-  $$("lvb").innerHTML=(cards?`<div class="lvg">${cards}</div>`:`<p>Καμία δραστηριότητα στο διάστημα που διάλεξες.</p>`)+(hard?`<h3 style="margin:16px 0 6px">Ερωτήσεις με τα περισσότερα λάθη</h3><table class="lvt"><tr><th>Ερώτηση</th><th>Λάθη</th><th>Συχνότερη λάθος</th></tr>${hard}</table>`:"")+ratingsHtml();$$("lvb").querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t="«"+CPS[+b.dataset.cp]+"» — μαθητής Α΄ Λυκείου";try{await navigator.clipboard.writeText(t);miniToast("Αντιγράφηκε")}catch(e){miniToast("Δεν αντιγράφηκε")}})};
+  const exC=CURS.filter(c=>!by[c.app+"|"+c.code]).map(c=>`<div class="lvc" data-s="${esc(c.app+"|"+c.code)}" style="cursor:pointer"><h4><span>🟢 ${esc(c.name||c.code)}</span><small>${AN[c.app]||esc(c.app)} · ${esc(c.unit)}</small></h4><div class="lvs">Ερώτηση <b>${c.qi}/${c.n}</b></div>${curB(c,null)}</div>`).join("");const y0=window.scrollY;$$("lvb").innerHTML=((cards||exC)?`<div class="lvg">${cards}${exC}</div><small style="display:block;color:#aeb4e0;margin-top:6px">Πάτα έναν μαθητή για να δεις όλες τις ερωτήσεις του.</small>`:`<p>Καμία δραστηριότητα στο διάστημα που διάλεξες.</p>`)+pctHtml(D)+(hard?`<h3 style="margin:16px 0 6px">Ερωτήσεις με τα περισσότερα λάθη</h3><table class="lvt"><tr><th>Ερώτηση</th><th>Λάθη</th><th>Συχνότερη λάθος</th></tr>${hard}</table>`:"")+ratingsHtml();$$("lvb").querySelectorAll("[data-s]").forEach(c=>c.onclick=()=>{SEL=c.dataset.s;window.scrollTo(0,0);draw(LASTD)});$$("lvb").querySelectorAll("details[data-q]").forEach(d=>d.ontoggle=()=>{d.open?OPN.add(d.dataset.q):OPN.delete(d.dataset.q)});try{window.scrollTo(0,y0)}catch(x){}$$("lvb").querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t="«"+CPS[+b.dataset.cp]+"» — μαθητής Α΄ Λυκείου";try{await navigator.clipboard.writeText(t);miniToast("Αντιγράφηκε")}catch(e){miniToast("Δεν αντιγράφηκε")}})};
  const load=async()=>{if(!$$("lvb")){clearInterval(LVT);return}const r=await lrpc("host_live",{p_secret:sec,p_mins:mins});if(!$$("lvb"))return;
   if(!r){if($$("lvb").textContent==="Φόρτωση...")$$("lvb").textContent="Δεν υπάρχει σύνδεση.";return}
-  if(!r.ok){clearInterval(LVT);try{sessionStorage.removeItem("hsec")}catch(e){}return hostScreen("Λάθος κωδικός καθηγητή.")}if(lc++%6===0){const q=await lrpc("host_ratings",{p_secret:sec,p_days:30});if(q&&q.ok)RT=(q.rows||[]).filter(r=>r.app===APPL)}if(!$$("lvb"))return;draw((r.rows||[]).filter(x=>x.app===APPL))};
+  if(!r.ok){clearInterval(LVT);try{sessionStorage.removeItem("hsec")}catch(e){}return hostScreen("Λάθος κωδικός καθηγητή.")}if(lc++%6===0){const q=await lrpc("host_ratings",{p_secret:sec,p_days:30});if(q&&q.ok)RT=(q.rows||[]).filter(r=>r.app===APPL)}if(!$$("lvb"))return;CURS=(r.cur||[]).filter(x=>x.app===APPL);draw((r.rows||[]).filter(x=>x.app===APPL))};
  load();LVT=setInterval(()=>{if(!document.hidden)load()},5000)}
 const APPF={a:"a-lykeiou",b:"b-lykeiou",c:"g-lykeiou"}[APPL];
 const utl=k=>{const l=(typeof LEVELS!=="undefined"?LEVELS:[]).find(x=>x.id===String(k).split(":")[0]);return l?(l.title||k):k};
