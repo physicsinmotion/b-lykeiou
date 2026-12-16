@@ -33,7 +33,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data.json(); } catch (_) { d = { title: "Physics in Motion", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "Physics in Motion", {
-    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: d.tag || "pim",
+    body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", tag: d.tag || "pim",
     data: { url: d.url || "./" }
   }));
 });
