@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v54";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v55";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1444,6 +1444,16 @@ async function shScene(w,days){const fire=!!days,W=fire?null:WORLDS[w],qc_=fire?
   if(t>1.15&&t<1.45){x.fillStyle="#fff";x.globalAlpha=.45*(1.45-t)/.3;x.fillRect(0,0,1080,1920);x.globalAlpha=1}}
  return{canvas:c,draw,destroy(){car&&car.end();pal&&pal.end()}}}
 const shMime=()=>window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"":"";
+/* κανονικό MP4 (όχι σε κομμάτια, που το Instagram το κόβει): κάθε καρέ γράφεται ένα ένα */
+const shMux=()=>window.Mp4Muxer?Promise.resolve(window.Mp4Muxer):new Promise(res=>{const s=document.createElement("script");s.src="mp4mux.js";s.onload=()=>res(window.Mp4Muxer||null);s.onerror=()=>{s.remove();res(null)};document.head.appendChild(s)});
+async function shEncode(sc,dead,prog){try{if(!window.VideoEncoder||!window.VideoFrame)return null;const c=sc.canvas,M=await shMux();if(!M)return null;
+ let cfg=null;for(const codec of ["avc1.4d0028","avc1.42001f","avc1.42E01E"]){const k={codec,width:c.width,height:c.height,bitrate:5e6,framerate:30,avc:{format:"avc"}};try{if((await VideoEncoder.isConfigSupported(k)).supported){cfg=k;break}}catch(e){}}
+ if(!cfg)return null;const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:"avc",width:c.width,height:c.height,frameRate:30},fastStart:"in-memory"});
+ let bad=null;const enc=new VideoEncoder({output:(k,m)=>{try{mux.addVideoChunk(k,m)}catch(e){bad=e}},error:e=>{bad=e}});enc.configure(cfg);
+ const N=Math.round(SH_DUR*30),frame=()=>new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};requestAnimationFrame(f);setTimeout(f,120)});
+ for(let i=0;i<N;i++){const t=i/30;sc.draw(t);await frame();if(dead()||bad)break;sc.draw(t);const v=new VideoFrame(c,{timestamp:Math.round(i*1e6/30),duration:Math.round(1e6/30)});enc.encode(v,{keyFrame:i%30===0});v.close();prog(i/N);for(let w=0;enc.encodeQueueSize>8&&!bad&&w<200;w++)await shWait(10)}
+ if(dead()||bad){try{enc.close()}catch(e){}return null}
+ await enc.flush();enc.close();if(bad)return null;mux.finalize();return new Blob([mux.target.buffer],{type:"video/mp4"})}catch(e){console.warn(e);return null}}
 async function shareCard(w,days){let d=document.getElementById("shv");if(d)d.shClose();d=document.createElement("div");d.id="shv";d.setAttribute("role","dialog");d.setAttribute("aria-label",days?"Κάρτα σερί":"Κάρτα νίκης");
  d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(6,9,24,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
  d.innerHTML='<div id="shp" style="color:#fff">Φτιάχνω την κάρτα σου…</div><button class="btn primary" id="shs" disabled style="max-width:360px">🎬 Ετοιμάζω το βίντεο…</button><button class="ex" id="shx">Κλείσιμο</button>';document.body.appendChild(d);
@@ -1453,8 +1463,11 @@ async function shareCard(w,days){let d=document.getElementById("shv");if(d)d.shC
   const ready=(blob,ext)=>{if(shut)return;const file=new File([blob],"physics-in-motion."+ext,{type:blob.type});url=URL.createObjectURL(blob);b.disabled=false;b.textContent="📤 Μοιράσου";
    b.onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:(days?days+" μέρες σερί":"Νίκησα το boss")+" στο Physics in Motion! https://"+SHURL});return}catch(e){if(e&&e.name==="AbortError")return}}const a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove()}};
   const still=()=>{sc.draw(SH_DUR);c.toBlob(bl=>ready(bl,"png"),"image/png")};
-  sc.draw(0);const mt=shMime(),parts=[];let t0=0,asked=false;
-  if(mt){try{rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6});rec.ondataavailable=e=>{e.data&&e.data.size&&parts.push(e.data)};rec.onstop=()=>{if(shut)return;const type=mt.split(";")[0],bl=new Blob(parts,{type});bl.size>2e4?ready(bl,type==="video/mp4"?"mp4":"webm"):still()};rec.start(500)}catch(e){rec=null}}
+  sc.draw(0);const loop2=()=>{let s=0;const f=now=>{if(shut)return;if(!d.isConnected)return d.shClose();if(!s)s=now;sc.draw(((now-s)/1000)%(SH_DUR+1.5));raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+  const out=await shEncode(sc,()=>shut||!d.isConnected,p=>{b.textContent="🎬 Ετοιμάζω το βίντεο… "+Math.round(p*100)+"%"});
+  if(shut)return;if(!d.isConnected)return d.shClose();if(out){ready(out,"mp4");loop2();return}
+  const mt=shMime(),parts=[];let t0=0,asked=false;
+  if(mt){try{rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6});rec.ondataavailable=e=>{e.data&&e.data.size&&parts.push(e.data)};rec.onstop=()=>{if(shut)return;const type=mt.split(";")[0],bl=new Blob(parts,{type});bl.size>2e4?ready(bl,type==="video/mp4"?"mp4":"webm"):still()};rec.start()}catch(e){rec=null}}
   const loop=now=>{if(shut)return;if(!d.isConnected)return d.shClose();if(!t0)t0=now;const t=(now-t0)/1000;sc.draw(t%(SH_DUR+1.5));if(rec&&!asked&&t>=SH_DUR){asked=true;rec.stop()}raf=requestAnimationFrame(loop)};
   if(!rec){const png=document.createElement("canvas");sc.draw(SH_DUR);png.width=c.width;png.height=c.height;png.getContext("2d").drawImage(c,0,0);png.toBlob(bl=>ready(bl,"png"),"image/png")}
   raf=requestAnimationFrame(loop);
