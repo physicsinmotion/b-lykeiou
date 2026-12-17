@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v49";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v50";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1633,6 +1633,55 @@ const FIG={
    cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C("#2d2a36"),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C("#f0c4a0"),2,8);
    cyl(PB,[.32,.58,-.46],[.36,1.1,-.5],.048,.048,C("#dff0ff"),3,8);cyl(PB,[.32,.6,-.46],[.35,.92,-.49],.026,.026,C("#e23b3b"),3,6);sphere(PB,.32,.58,-.46,.075,.075,.075,C("#e23b3b"),3,8);sphere(PB,.36,1.11,-.5,.048,.048,.048,C("#dff0ff"),3,6)}}
 };
+const GLS=(H,C,col)=>{[-1,1].forEach(z=>{for(let k=0;k<14;k++){const a=Math.PI*2*k/14;sphere(H,.3,.76+.072*Math.cos(a),z*.1+.072*Math.sin(a),.014,.014,.014,C(col),3,4)}});box(H,.3,.77,0,.01,.01,.03,C(col),3)};
+/* νέοι συνοδηγοί */
+const HND=(PB,C,robe,skin)=>{cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C(robe),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C(skin),2,8)};
+const STACHE=(H,c)=>[1,-1].forEach(z=>sphere(H,.27,.63,z*.07,.07,.035,.08,c,2,8));
+FIG.huygens={skin:"#f0c4a0",robe:"#5a2a3a",hair:"#6b4326",brow:"#5a361e",build(B,H,C,PB,PH){const h=C("#6b4326");
+ sphere(H,-.08,.88,0,.29,.18,.31,h,2,12);[-1,1].forEach(z=>{[[-.02,.78,.28,.11],[-.06,.62,.3,.12],[-.08,.46,.31,.12],[-.1,.3,.3,.11]].forEach(p=>sphere(H,p[0],p[1],z*p[2],p[3],p[3],p[3],h,2,8))});sphere(H,-.17,.64,0,.17,.3,.27,h,2,10);STACHE(H,h);
+ box(B,.22,.4,0,.03,.12,.14,C("#fbfaf6"),2);HND(PB,C,"#5a2a3a","#f0c4a0");
+ /* ρολόι με εκκρεμές */
+ box(PB,.34,.82,-.48,.09,.24,.18,C("#8a5a2b"),2);sphere(PB,.39,.86,-.48,.02,.07,.07,C("#fbfaf6"),2,10);cyl(PB,[.36,.7,-.48],[.38,.52,-.54],.008,.008,C("#e0b441"),3,5);sphere(PB,.38,.51,-.545,.045,.045,.045,C("#e0b441"),3,8)}};
+FIG.descartes={skin:"#f0c4a0",robe:"#15161c",hair:"#2a1d18",brow:"#2a1d18",build(B,H,C,PB,PH){const h=C("#2a1d18");
+ sphere(H,-.06,.89,0,.28,.17,.3,h,2,12);sphere(H,.13,.96,0,.13,.07,.25,h,2,8);[-1,1].forEach(z=>sphere(H,-.06,.58,z*.27,.12,.3,.09,h,2,8));sphere(H,-.18,.62,0,.14,.32,.26,h,2,10);STACHE(H,h);sphere(H,.25,.5,0,.045,.07,.04,h,2,8);
+ sphere(B,.16,.4,0,.12,.07,.2,C("#fbfaf6"),2,10);HND(PB,C,"#15161c","#f0c4a0");
+ /* άξονες συντεταγμένων */
+ cyl(PB,[.32,.56,-.5],[.32,1.04,-.5],.016,.016,C("#fbfaf6"),3,6);cyl(PB,[.32,.6,-.5],[.32,.6,-.92],.016,.016,C("#fbfaf6"),3,6);cyl(PB,[.32,1.02,-.5],[.32,1.12,-.5],.04,.002,C("#fbfaf6"),3,6);cyl(PB,[.32,.6,-.9],[.32,.6,-1.0],.04,.002,C("#fbfaf6"),3,6);
+ sphere(PB,.32,.82,-.7,.045,.045,.045,C("#e23b3b"),2,8)}};
+FIG.boltzmann={skin:"#f0c4a0",robe:"#2b3140",hair:"#4a3426",brow:"#4a3426",build(B,H,C,PB,PH){const h=C("#4a3426");
+ sphere(H,-.06,.88,0,.27,.16,.29,h,2,12);sphere(H,-.15,.7,0,.14,.2,.28,h,2,10);sphere(H,.14,.46,0,.19,.23,.24,h,2,10);[-1,1].forEach(z=>sphere(H,.04,.6,z*.22,.1,.17,.07,h,2,8));STACHE(H,h);GLS(H,C,"#c9a23a");
+ HND(PB,C,"#2b3140","#f0c4a0");
+ /* μόρια αερίου */
+ [[.34,.74,-.48,.09,"#22D3EE"],[.3,.95,-.6,.06,"#a3e635"],[.36,.92,-.38,.055,"#ff7a6b"],[.3,.72,-.68,.05,"#ffc857"],[.34,1.1,-.48,.045,"#c084fc"]].forEach(p=>sphere(PB,p[0],p[1],p[2],p[3],p[3],p[3],C(p[4]),3,8))}};
+FIG.carnot={skin:"#f0c4a0",robe:"#1f3a6b",hair:"#3b2a20",brow:"#3b2a20",build(B,H,C,PB,PH){const h=C("#3b2a20");
+ sphere(H,-.05,.86,0,.28,.19,.29,h,2,12);sphere(H,.12,.98,.04,.15,.09,.2,h,2,10);sphere(H,-.13,.68,0,.18,.2,.28,h,2,10);
+ box(B,.14,.46,0,.14,.09,.22,C("#a01e2c"),2);[.3,.18,.06].forEach(y=>[-1,1].forEach(z=>sphere(B,.25,y,z*.08,.025,.025,.025,C("#e0b441"),3,6)));[-1,1].forEach(z=>sphere(B,0,.36,z*.33,.09,.04,.08,C("#e0b441"),3,8));
+ HND(PB,C,"#1f3a6b","#f0c4a0");
+ /* φλόγα (κινητήρια δύναμη της φωτιάς) */
+ cyl(PB,[.32,.56,-.48],[.32,.7,-.48],.1,.11,C("#3a3f4a"),2,10);sphere(PB,.32,.8,-.48,.09,.11,.09,C("#ff7a1a"),3,8);cyl(PB,[.32,.84,-.48],[.34,1.08,-.48],.075,.002,C("#ff9e2c"),3,8);sphere(PB,.35,.82,-.48,.05,.08,.05,C("#ffd23a"),3,6)}};
+FIG.coulomb={skin:"#f0c4a0",robe:"#244e7a",hair:"#e8e6e0",brow:"#9a958c",build(B,H,C,PB,PH){const h=C("#e8e6e0");
+ sphere(H,-.07,.9,0,.29,.17,.3,h,2,12);[-1,1].forEach(z=>[[-.02,.74],[-.04,.63]].forEach(p=>cyl(H,[p[0]-.07,p[1],z*.29],[p[0]+.09,p[1],z*.29],.055,.055,h,2,8)));sphere(H,-.2,.66,0,.14,.22,.25,h,2,10);cyl(H,[-.26,.58,0],[-.34,.3,0],.07,.04,h,2,8);sphere(H,-.3,.52,0,.06,.05,.12,C("#15161c"),2,6);
+ box(B,.22,.36,0,.03,.15,.1,C("#fbfaf6"),2);HND(PB,C,"#244e7a","#f0c4a0");
+ /* ζυγός στρέψης */
+ cyl(PB,[.32,.56,-.56],[.32,1.14,-.56],.012,.012,C("#e0b441"),3,6);cyl(PB,[.32,1.06,-.36],[.32,1.06,-.76],.016,.016,C("#8a5a2b"),2,6);sphere(PB,.32,1.06,-.36,.07,.07,.07,C("#e23b3b"),3,10);sphere(PB,.32,1.06,-.78,.07,.07,.07,C("#2f6fdc"),3,10)}};
+FIG.hooke={skin:"#eebd98",robe:"#3f4a2c",hair:"#8a5a32",brow:"#6b4326",build(B,H,C,PB,PH){const h=C("#8a5a32");
+ sphere(H,-.07,.89,0,.28,.17,.3,h,2,12);[-1,1].forEach(z=>sphere(H,-.08,.54,z*.28,.11,.34,.08,h,2,8));sphere(H,-.19,.56,0,.13,.38,.27,h,2,10);
+ sphere(B,.17,.42,0,.09,.06,.15,C("#fbfaf6"),2,10);HND(PB,C,"#3f4a2c","#eebd98");
+ /* ελατήριο με βαρίδι */
+ let q=[.32,1.16,-.48];for(let i=1;i<=64;i++){const t=i/64*Math.PI*12,n=[.32+.08*Math.cos(t),1.16-i*.0075,-.48+.08*Math.sin(t)];cyl(PB,q,n,.014,.014,C("#cfd6e0"),3,5);q=n}
+ box(PB,.32,.62,-.48,.14,.12,.14,C("#e0b441"),3)}};
+FIG.euler={skin:"#f0c4a0",robe:"#6a2f2a",hair:"#cfc9bd",brow:"#9a958c",build(B,H,C,PB,PH){const c=C("#e9e2d0");
+ sphere(H,-.05,.92,0,.3,.16,.31,c,2,12);sphere(H,-.12,1.02,0,.2,.11,.22,c,2,10);cyl(H,[-.2,1.0,-.14],[-.36,.74,-.24],.08,.03,c,2,8);
+ sphere(B,.16,.42,0,.09,.07,.17,C("#fbfaf6"),2,10);HND(PB,C,"#6a2f2a","#f0c4a0");
+ /* τροχός (στερεό σώμα) */
+ cyl(PB,[.3,.84,-.66],[.37,.84,-.66],.05,.05,C("#3a3f4a"),2,10);for(let k=0;k<24;k++){const a=k/24*Math.PI*2,b=(k+1)/24*Math.PI*2;cyl(PB,[.33,.84+.24*Math.sin(a),-.66+.24*Math.cos(a)],[.33,.84+.24*Math.sin(b),-.66+.24*Math.cos(b)],.03,.03,C("#22D3EE"),3,6)}
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2;cyl(PB,[.33,.84,-.66],[.33,.84+.23*Math.sin(a),-.66+.23*Math.cos(a)],.012,.012,C("#cfd6e0"),3,5)}}};
+FIG.hertz={skin:"#f0c4a0",robe:"#1f2433",hair:"#2a1d18",brow:"#2a1d18",build(B,H,C,PB,PH){const h=C("#2a1d18");
+ sphere(H,-.05,.85,0,.28,.18,.29,h,2,12);sphere(H,.08,.96,0,.18,.07,.25,h,2,10);sphere(H,-.13,.68,0,.18,.19,.28,h,2,10);sphere(H,.17,.53,0,.13,.11,.19,h,2,10);STACHE(H,h);
+ box(B,.2,.4,0,.035,.05,.11,C("#e8e6e0"),2);HND(PB,C,"#1f2433","#f0c4a0");
+ /* κεραία με κύματα */
+ cyl(PB,[.32,.56,-.48],[.32,1.02,-.48],.018,.018,C("#cfd6e0"),3,6);sphere(PB,.32,1.05,-.48,.05,.05,.05,C("#e23b3b"),3,8);
+ [.13,.22,.31].forEach(r=>[-1,1].forEach(s=>{for(let k=0;k<8;k++){const a=-.8+k*.2,b=a+.2;cyl(PB,[.32,1.05+r*Math.sin(a),-.48+s*r*Math.cos(a)],[.32,1.05+r*Math.sin(b),-.48+s*r*Math.cos(b)],.012,.012,C("#38BDF8"),3,5)}}))}};
 /* έξτρα λεπτομέρειες ανά φυσικό */
 const FXB=(B,C,ys,col)=>ys.forEach(y=>{const k=Math.sqrt(Math.max(0,1-Math.pow((y-.1)/.34,2)));sphere(B,.25*k+.005,y,0,.03,.03,.03,C(col),3,6)});
 const FX={
@@ -2031,6 +2080,13 @@ const COMP={archimedes:{n:"Αρχιμήδης",g:"Αρχιμήδη",card:["okk",
   ok:["Εξαιρετικά! Ούτε το μήλο δεν έπεσε τόσο σωστά!","Σωστό! Αυτό θα το έβαζα στα Principia.","Μπράβο! Λογική σταθερή σαν τον πρώτο μου νόμο."],
   bad:["Κάθε δράση έχει αντίδραση: ξαναπροσπάθησε!","Ας δούμε προσεκτικά τι συμβαίνει:","Ακόμα κι εγώ πάτησα σε ώμους γιγάντων. Δες αυτό:"],
   st:["{n} σωστές! Η πρόοδός σου επιταχύνεται!","{n} στη σειρά! Σαν να μη σε σταματά καμία δύναμη!"]}};
+delete COMP.archimedes;delete COMP.newton;
+COMP.huygens={n:"Χόιχενς",g:"Χόιχενς",card:["okk",3],ok:["Σωστό! Ακριβές σαν ρολόι με εκκρεμές!", "Μπράβο! Η κεντρομόλος δείχνει πάντα στο κέντρο, κι εσύ στη σωστή απάντηση!", "Εξαιρετικά! Ολοκλήρωσες τον κύκλο!"],bad:["Στην κυκλική κίνηση όλα ξαναγυρίζουν. Ξαναδές το:", "Η ταχύτητα αλλάζει κατεύθυνση. Άλλαξε κι εσύ σκέψη:", "Ας το μετρήσουμε με το ρολόι μου:"],st:["{n} σωστές στη σειρά! Γυρίζεις με σταθερό ρυθμό!", "{n} στη σειρά! Συχνότητα επιτυχίας στο μέγιστο!"]};
+COMP.descartes={n:"Ντεκάρτ",g:"Ντεκάρτ",card:["krou",3],ok:["Σωστό! Σκέφτεσαι, άρα λύνεις!", "Μπράβο! Η ποσότητα της κίνησης διατηρείται!", "Εξαιρετικά! Πρόσημα και άξονες στη θέση τους!"],bad:["Αμφέβαλλε, αλλά μην τα παρατάς. Δες:", "Βάλε πρώτα άξονα και θετική φορά:", "Ας το πάμε μεθοδικά, πριν και μετά την κρούση:"],st:["{n} σωστές στη σειρά! Η ορμή σου δεν σταματά!", "{n} στη σειρά! Καμία εξωτερική δύναμη δεν σε κόβει!"]};
+COMP.boltzmann={n:"Μπόλτσμαν",g:"Μπόλτσμαν",card:["aer",3],ok:["Σωστό! Τάξη μέσα στο χάος των μορίων!", "Μπράβο! p·V = n·R·T, όλα δεμένα!", "Εξαιρετικά! Η κινητική σου ενέργεια ανεβαίνει!"],bad:["Τα μόρια συγκρούονται συνεχώς, κι εμείς ξαναδοκιμάζουμε:", "Θυμήσου: η T μπαίνει σε Kelvin. Δες:", "Χαμηλώνουμε θερμοκρασία και το ξανασκεφτόμαστε:"],st:["{n} σωστές στη σειρά! Η θερμοκρασία ανεβαίνει!", "{n} στη σειρά! Πίεση στο κόκκινο, με την καλή έννοια!"]};
+COMP.carnot={n:"Καρνό",g:"Καρνό",card:["thm",3],ok:["Σωστό! Απόδοση σχεδόν ιδανική!", "Μπράβο! Η θερμότητα έγινε έργο!", "Εξαιρετικά! Η μηχανή δουλεύει ρολόι!"],bad:["Καμία μηχανή δεν έχει απόδοση 100%. Πάμε ξανά:", "Ξεκίνα από το Q = ΔU + W:", "Έχασες λίγη θερμότητα, όχι τη μάχη. Δες:"],st:["{n} σωστές στη σειρά! Η μηχανή πήρε φωτιά!", "{n} στη σειρά! Κύκλος χωρίς απώλειες!"]};
+COMP.coulomb={n:"Κουλόμπ",g:"Κουλόμπ",card:["fld",3],ok:["Σωστό! Το μέτρησα με τον ζυγό μου!", "Μπράβο! Σε τράβηξε η σωστή απάντηση!", "Εξαιρετικά! Θετική εξέλιξη!"],bad:["Ομώνυμα απωθούνται, λάθη συγχωρούνται. Δες:", "Πρόσεξε το r: είναι στο τετράγωνο ή όχι;", "Ας ισορροπήσουμε ξανά τον ζυγό:"],st:["{n} σωστές στη σειρά! Το πεδίο σου είναι ισχυρό!", "{n} στη σειρά! Υψηλή τάση!"]};
+["galileo", "huygens", "descartes", "boltzmann", "carnot", "coulomb"].forEach(k=>{const v=COMP[k];delete COMP[k];COMP[k]=v});
 const VOICXP=300;
 COMP.ai={n:"Co-Pilot ΑΙ",g:"Co-Pilot",card:["_a",0],gate:()=>totXP()>=VOICXP,lock:()=>VOICXP+" XP",
  ok:["Σωστή απάντηση. Επεξεργασία ολοκληρώθηκε ✔","Υπολογισμός επιβεβαιώθηκε. Μπράβο!","Εξαιρετικά δεδομένα! Συνεχίζουμε."],
@@ -2328,7 +2384,7 @@ function startTimer(){clearTimer();if(!S||!S.tl||S.state||S.failed)return;const 
 document.addEventListener("visibilitychange",()=>{try{if(!S||!S.chal||S.state)return;if(document.hidden){S._hid=1;if(window.__tm)timeUp("leave")}else if(S._hid){S._hid=0;if(!S.state)timeUp("leave")}}catch(e){}});
 function loseLife(){if(S.hearts!=null){S.hearts--;if(S.hearts<=0){S.failed=1;clearTimeout(S.fto);S.fto=setTimeout(()=>{if(S&&S.failed)finish()},1800)}}}
 function timeUp(why){clearTimer();const q=S.qs[S.i];
-  if(!S.missed){S.missed=true;S.streak=0;mist(q,1);lans(q,0,why==="leave"?"🚪 Βγήκε":"⏱ Χρόνος");S.wrong.push({q:q.orig,mine:why==="leave"?"🚪 Βγήκες από την εφαρμογή":"⏱ Δεν πρόλαβες",right:q.opts[q.ans]});loseLife()}
+  if(!S.missed){S.missed=true;if(S.ss!==S.i)S.streak=0;mist(q,1);lans(q,0,why==="leave"?"🚪 Βγήκε":"⏱ Χρόνος");S.wrong.push({q:q.orig,mine:why==="leave"?"🚪 Βγήκες από την εφαρμογή":"⏱ Δεν πρόλαβες",right:q.opts[q.ans]});loseLife()}
   S.nv="";S.state="time";quiz();sfx.wrong();const d=$$("dot");if(d)d.classList.add("miss")}
 /* ανάγνωση αριθμού: δέχεται 6,28 ή 2π ή π ή 2π/3 ή 5/2 */
 function NP(raw){const t=raw.replace("−","-").replace(/\s+/g,"").replace(/,/g,".");let m=/^(-?\d*\.?\d*)(π)?(?:\/(\d+\.?\d*))?$/.exec(t);
@@ -2343,9 +2399,11 @@ function restoreS(){try{const r=JSON.parse(localStorage.getItem(SKP+"sess:"+P.co
   S=r.S;quiz();return true}catch(e){clearS();return false}}
 /* τονίζει (bold + υπογράμμιση) τη λέξη σωστή/λανθασμένη στην ερώτηση */
 const qEm=t=>esc(t).replace(/(είναι\s+)(σωστ[ά-ώ]*|λανθασμέν[ά-ώ]*|λάθος)/gi,(m,a,w)=>`${a}<b class="qw ${/λανθασμ|λάθος/i.test(w)?"f":"t"}">${w}</b>`);
-const PW={archimedes:{n:"Μοχλός",e:"⚖️",m:1,d:"διώχνει 2 λάθος απαντήσεις"},galileo:{n:"Τηλεσκόπιο",e:"🔭",m:2,d:"σου δείχνει υπόδειξη"},newton:{n:"Δεύτερη ευκαιρία",e:"🍎",m:1,d:"ένα λάθος δεν μετράει"},joule:{n:"Διπλή ενέργεια",e:"⚡",m:1,d:"διπλοί πόντοι αν απαντήσεις σωστά"}};
-const coPwBtn=(id,q,done)=>{const p=PW[id];if(!p)return"";const on=S.sh===S.i?"Απάντα άφοβα: ένα λάθος δεν μετράει.":S.dbl===S.i?"Αυτή η ερώτηση μετράει διπλά.":"";if(done)return"";if(S.tipq===S.i)return`<div class="why">💡 ${fm(q.tip||S.lv.tip||"")}</div>`;if(on)return`<div class="why">${p.e} ${on}</div>`;const left=p.m-((S.pw||{})[id]||0),few=(q.tf||q.opts.length<3)&&!q.num;if(left<1||S.missed||(id==="archimedes"&&(few||q.num||S.hid.size))||(id==="newton"&&few)||(id==="galileo"&&!(q.tip||S.lv.tip)))return"";return`<button class="ex hintb" id="hn">${coImg(id,"hni")} ${p.e} ${p.n} <small>(${p.d} · ${left===1?"1 φορά":left+" φορές"})</small></button>`};
-const coPwUse=(id,q)=>{S.pw=S.pw||{};S.pw[id]=(S.pw[id]||0)+1;if(id==="archimedes"){const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k));shuffle(w).slice(0,2).forEach(k=>S.hid.add(k))}else if(id==="galileo")S.tipq=S.i;else if(id==="newton")S.sh=S.i;else S.dbl=S.i;try{buzz(20);sfx.streak()}catch(e){}quiz()};
+const PWT={lever:{n:"Δύο λάθη έξω",e:"⚖️",m:1,d:"διώχνει 2 λάθος απαντήσεις"},hint:{n:"Υπόδειξη",e:"🔭",m:2,d:"σου δείχνει υπόδειξη"},second:{n:"Δεύτερη ευκαιρία",e:"🕰️",m:1,d:"ένα λάθος δεν μετράει"},double:{n:"Διπλοί πόντοι",e:"⚡",m:1,d:"διπλοί πόντοι αν απαντήσεις σωστά"},swap:{n:"Αλλαγή ερώτησης",e:"🔁",m:1,d:"σου φέρνει άλλη ερώτηση"},streak:{n:"Προστασία σερί",e:"🛡️",m:1,d:"το σερί σου δεν χάνεται με λάθος"}};
+const PWM={"galileo": "hint", "huygens": "second", "descartes": "lever", "boltzmann": "streak", "carnot": "double", "coulomb": "swap"};const PW={};Object.keys(PWM).forEach(k=>PW[k]=PWT[PWM[k]]);
+const coSpare=()=>{const used=new Set(S.qs.map(x=>x.orig));return((S.lv&&S.lv.qs)||[]).filter(x=>!x.num&&!used.has(x))};
+const coPwBtn=(id,q,done)=>{const p=PW[id],t=PWM[id];if(!p||done)return"";if(S.tipq===S.i)return`<div class="why">💡 ${fm(q.tip||S.lv.tip||"")}</div>`;const on=S.sh===S.i?"Απάντα άφοβα: ένα λάθος δεν μετράει.":S.dbl===S.i?"Αυτή η ερώτηση μετράει διπλά.":S.ss===S.i?"Το σερί σου είναι προστατευμένο σε αυτή την ερώτηση.":"";if(on)return`<div class="why">${p.e} ${on}</div>`;const left=p.m-((S.pw||{})[id]||0),few=(q.tf||q.opts.length<3)&&!q.num;if(left<1||S.missed||(t==="lever"&&(few||q.num||S.hid.size))||(t==="second"&&few)||(t==="hint"&&!(q.tip||S.lv.tip))||(t==="streak"&&S.streak<2)||(t==="swap"&&!coSpare().length))return"";return`<button class="ex hintb" id="hn">${coImg(id,"hni")} ${p.e} ${p.n} <small>(${p.d} · ${left===1?"1 φορά":left+" φορές"})</small></button>`};
+const coPwUse=(id,q)=>{const t=PWM[id];S.pw=S.pw||{};S.pw[id]=(S.pw[id]||0)+1;if(t==="lever"){const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k));shuffle(w).slice(0,2).forEach(k=>S.hid.add(k))}else if(t==="hint")S.tipq=S.i;else if(t==="second")S.sh=S.i;else if(t==="double")S.dbl=S.i;else if(t==="streak")S.ss=S.i;else{const n=shuffle(coSpare())[0],ord=n.tf?n.o.map((_,i)=>i):shuffle(n.o.map((_,i)=>i));S.qs[S.i]={...n,tip:n.tip||(window.TIPFOR&&TIPFOR(S.lv.id,n))||undefined,opts:ord.map(i=>n.o[i]),ans:ord.indexOf(n.a),orig:n};S.dis=new Set();S.hid=new Set();S.lcI=S.sndI=-1}try{buzz(20);sfx.streak()}catch(e){}quiz()};
 function quiz(){
   applyFs();clearTimer();if(S.tl&&S.tqi!==S.i){S.tqi=S.i;S.left=S.tl}
   saveS();
@@ -2363,12 +2421,12 @@ function quiz(){
   if(!right&&!wr||wr)$.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
     if(k===q.ans){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;if(S.dbl===S.i){S.xp+=10+Math.min(S.streak-1,5)*2;S.dbl=-1}mist(q,0,S.lv&&S.lv.id==="mist");lans(q,1,"")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
     else if(S.sh===S.i){S.sh=-1;S.dis.add(k);quiz();try{sfx.wrong()}catch(e){}}
-    else{if(!S.missed){S.missed=true;S.streak=0;mist(q,1);lans(q,0,q.opts[k]);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
+    else{if(!S.missed){S.missed=true;if(S.ss!==S.i)S.streak=0;mist(q,1);lans(q,0,q.opts[k]);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
       S.dis.add(k);S.state="wrong";quiz();$$("dot").classList.add("miss");sfx.wrong()}});
   if(q.num&&$$("ck")){const go=()=>{const raw=$$("ni").value.trim();if(!raw)return;S.nv=raw;const v=NP(raw);
     if(!isNaN(v)&&Math.abs(v-q.ansv)<=Math.max(q.pi?.051:1e-6,Math.abs(q.ansv)*.01)){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;if(S.dbl===S.i){S.xp+=10+Math.min(S.streak-1,5)*2;S.dbl=-1}lans(q,1,"")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
     else if(S.sh===S.i){S.sh=-1;quiz();try{sfx.wrong()}catch(e){}}
-    else{if(!S.missed){S.missed=true;S.streak=0;lans(q,0,raw+" "+(q.unit||""));S.wrong.push({q:q.orig,mine:raw+" "+(q.unit||""),right:q.opts[q.ans]});loseLife()}S.state="wrong";quiz();const d=$$("dot");if(d)d.classList.add("miss");sfx.wrong()}};
+    else{if(!S.missed){S.missed=true;if(S.ss!==S.i)S.streak=0;lans(q,0,raw+" "+(q.unit||""));S.wrong.push({q:q.orig,mine:raw+" "+(q.unit||""),right:q.opts[q.ans]});loseLife()}S.state="wrong";quiz();const d=$$("dot");if(d)d.classList.add("miss");sfx.wrong()}};
    $$("ck").onclick=go;{const ni=$$("ni"),kp=(k)=>{let v=ni.value;if(k==="C")v="";else if(k==="B")v=v.slice(0,-1);else if(k==="−"||k==="-"){v=v.charAt(0)==="−"?v.slice(1):"−"+v}else if(k===","||k==="."){if(v.indexOf(",")<0&&v.length<12)v+=v===""||v==="−"?"0,":","}else if(k==="π"){if(v.indexOf("π")<0&&v.length<12)v+="π"}else if(v.length<12)v+=k;ni.value=v;try{buzz(8)}catch(e){}};
    $$("kp").querySelectorAll("button").forEach(b=>b.onclick=()=>kp(b.dataset.k));
    ni.onkeydown=e=>{if(e.key==="Enter"){go();return}if(e.ctrlKey||e.metaKey)return;if(e.key==="Backspace")kp("B");else if(/^[0-9,.\-π]$/.test(e.key))kp(e.key);else return;e.preventDefault()}}}
