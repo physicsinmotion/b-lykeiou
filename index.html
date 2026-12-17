@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v52";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v53";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1410,11 +1410,11 @@ async function shScene(w){const W=WORLDS[w],qc_=qc(w),cid=coFor(w)&&coGot(coFor(
   const hit=t>1.15&&t<1.5?Math.sin((t-1.15)*70)*14*(1.5-t)/.35:0;
   const pa=shE((t-.3)/.45),pb2=shE((t-.75)/.45);put(L.a,540+hit,360,2.4-1.4*pa,pa);put(L.b,540-hit,535,(2.4-1.4*pb2)*(1+.025*Math.max(0,Math.sin((t-2)*4))*(t>2?1:0)),pb2);
   put(L.w,540,680+40*(1-shE((t-1.2)/.5)),1,shE((t-1.2)/.5));
-  const floor=1390,ox=carX(t);
+  const floor=1390,ox=carX(t),fly=carSel().t==="hover";
   if(car&&cb){const k=Math.min(940/cb.w,560/cb.h),cw=cb.w*k,ch=cb.h*k,L0=540-cw/2,top=floor-ch;
    if(ox>-1100){x.save();x.translate(540+ox,floor-10);x.scale(1,.2);const g=x.createRadialGradient(0,0,0,0,0,500);g.addColorStop(0,"rgba(0,0,0,.75)");g.addColorStop(.75,"rgba(0,0,0,.35)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,500,0,7);x.fill();x.restore()}
    /* σημάδια φρεναρίσματος */
-   if(t>SH_BR){const to=carX(Math.min(t,SH_STOP)),from=carX(SH_BR);x.strokeStyle="rgba(0,0,0,.55)";x.lineCap="round";x.lineWidth=18;for(const [fx,fy] of [[.34,.97],[.76,.84]]){x.beginPath();x.moveTo(L0+cw*fx+from,top+ch*fy);x.lineTo(L0+cw*fx+to,top+ch*fy);x.stroke()}}
+   if(!fly&&t>SH_BR){const to=carX(Math.min(t,SH_STOP)),from=carX(SH_BR);x.strokeStyle="rgba(0,0,0,.55)";x.lineCap="round";x.lineWidth=18;for(const [fx,fy] of [[.34,.97],[.76,.84]]){x.beginPath();x.moveTo(L0+cw*fx+from,top+ch*fy);x.lineTo(L0+cw*fx+to,top+ch*fy);x.stroke()}}
    /* καυσαέρια: κάθε τούφα μένει εκεί που βγήκε και απλώνεται */
    const exX=L0+cw*.02,exY=top+ch*.68;
    for(let i=0;i<150;i++){const born=SH_GO+(i<60?i*.022:1.32+(i-60)*.13),age=t-born,life=i<60?.95:.8;if(born>t||age>life)continue;const q=age/life,big=i<60?1:.9,r=(30+92*q)*big;
@@ -1426,9 +1426,9 @@ async function shScene(w){const W=WORLDS[w],qc_=qc(w),cid=coFor(w)&&coGot(coFor(
    const d=t-SH_BR,tilt=t>SH_GO&&t<SH_BR?-.035:d>0&&d<1.5?.11*Math.exp(-d*3.2)*Math.sin(d*8):0,bob=t>3&&Math.sin(t*38)>0?3:0;
    x.save();x.translate(540+ox,floor);x.rotate(tilt);x.drawImage(car.m.cv,cb.x,cb.y,cb.w,cb.h,-cw/2,-ch+bob,cw,ch);x.restore();
    /* καπνός από τα λάστιχα: ξεκίνημα και φρένο */
-   for(let i=0;i<64;i++){const born=i<48?SH_BR+(i>>1)*.026:SH_GO+.08+(i-48)*.022,age=t-born;if(born>t||age>.95)continue;const q=age/.95,fr=i<48&&(i&1),px=L0+cw*(fr?.76:.34)+carX(born),py=top+ch*(fr?.84:.95),r=36+(fr?60:88)*q;
+   for(let i=0;i<64&&!fly;i++){const born=i<48?SH_BR+(i>>1)*.026:SH_GO+.08+(i-48)*.022,age=t-born;if(born>t||age>.95)continue;const q=age/.95,fr=i<48&&(i&1),px=L0+cw*(fr?.76:.34)+carX(born),py=top+ch*(fr?.84:.95),r=36+(fr?60:88)*q;
     x.globalAlpha=(1-q)*.85;x.drawImage(puffW,px-r-age*(70+(i%7)*22),py-r-age*(20+(i%4)*22),r*2,r*2)}x.globalAlpha=1}
-  if(pal&&pb){const p=shPop((t-2.75)/.6);if(p>0){pal.m.st.yaw=SH_PY+.3*Math.sin(t*1.9);pal.m.st.idle=0;const s=Math.min(470/pb.w,500/pb.h)*p,hop=Math.abs(Math.sin(t*3.1))*22*(t>3.4?1:0),dw=pb.w*s,dh=pb.h*s;x.drawImage(pal.m.cv,pb.x,pb.y,pb.w,pb.h,800-dw/2,1455-dh-hop,dw,dh)}}
+  if(pal&&pb){const p=shPop((t-2.75)/.6);if(p>0){pal.m.st.yaw=SH_PY+.3*Math.sin(t*1.9);pal.m.st.idle=0;const s=Math.min(360/pb.w,400/pb.h)*p,hop=Math.abs(Math.sin(t*3.1))*22*(t>3.4?1:0),dw=pb.w*s,dh=pb.h*s;x.drawImage(pal.m.cv,pb.x,pb.y,pb.w,pb.h,890-dw/2,1455-dh-hop,dw,dh)}}
   for(let k=0;k<9;k++){const p=shPop((t-3.35-k*.12)/.35);put(k<n?L.on:L.off,540+(k-4)*72,1505,p,p)}
   put(L.n,540,1595,1,shE((t-4.6)/.5));
   put(L.q,540,1710,shPop((t-5)/.5)*(1+(t>5.5?.05*Math.sin((t-5.5)*7):0)),shE((t-5)/.3));put(L.u,540,1810,1,shE((t-5.3)/.5));
