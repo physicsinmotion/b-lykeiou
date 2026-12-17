@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v50";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v51";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1374,10 +1374,68 @@ const WK=()=>Object.keys(WORLDS),worldOpen=w=>{const k=WK(),i=k.indexOf(w);if(TS
 function quest(){setBg("bol");$.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🃏 ${cardCount()}/${Object.keys(WORLDS).length*4}</span></div>${tgl("q")}<h1>Αποστολή</h1><details class="how"><summary>ⓘ Πώς δουλεύει</summary><p>🏁 3 σημεία ελέγχου + αρχηγός σε κάθε κόσμο<br>⭐ 10 ερωτήσεις, θέλεις 2 αστέρια<br>🏆 Νικάς τον αρχηγό: νέος κόσμος και συνοδηγός</p></details>`+
  Object.keys(WORLDS).map((w,i)=>{const W=WORLDS[w],n=cardsOn(w).filter(Boolean).length,op=worldOpen(w),pv=i>0?WORLDS[WK()[i-1]]:null;return `<button class="wcard${op?"":" lk"}" data-w="${w}" ${op?"":"disabled"} style="background:linear-gradient(135deg,${W.g});animation:up .5s both;animation-delay:${i*80}ms"><span class="wb">${op?W.e:"🔒"}</span><span><b>${W.n}</b><br><small>${op?`${"★".repeat(n)}${"☆".repeat(4-n)} · ${n}/4 κάρτες${coFor(w)?` · 🧑‍🔬 ${COMP[coFor(w)].n} ${coGot(coFor(w))?"✓":"(συνοδηγός)"}`:""}`:(unitOpen(w)?"Νίκησε πρώτα: "+esc(pv.boss):"Σύντομα")}</small></span></button>`}).join("")+"";
  $.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>enter(b,UG(b.dataset.w),()=>world(b.dataset.w)));$$("bk").onclick=home;bindTgl()}
+const SHCLASS="Β΄ ΛΥΚΕΙΟΥ",SHURL="physicsinmotion.github.io/b-lykeiou";
+/* ---- Κάρτα νίκης για story / Viber (χωρίς επώνυμο: μόνο το ψευδώνυμο, αν υπάρχει) ---- */
+const SH_DUR=7,SH_CY=-.65,SH_PY=2.0;
+function shRig(o,wd,ht){return new Promise(res=>{const h=document.createElement("div");h.className="shh";h.style.cssText=`position:fixed;left:0;top:0;width:${wd}px;height:${ht}px;opacity:.01;pointer-events:none;z-index:0`;document.body.appendChild(h);
+ let m=null,done=false;const sel=carSel();const fin=()=>{if(done)return;done=true;setTimeout(()=>res({m,h,end(){try{m.destroy&&m.destroy()}catch(e){}h.remove()}}),500)};
+ try{m=G3.mount(h,sel,carC(),carNum(),Object.assign({keep:1,still:1,nofloor:1,onReady:fin},o));if(!m){h.remove();return res(null)}m.cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";if(o.portrait||G3.GLBT[sel.t]==null)fin();setTimeout(fin,4000)}catch(e){h.remove();res(null)}})}
+const shWait=ms=>new Promise(r=>setTimeout(r,ms));
+/* πλαίσιο που χωράει το μοντέλο σε όλη την ταλάντωση της περιστροφής */
+async function shBox(r,base,amp){let a=1e9,b=1e9,e=0,f=0;const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+ for(const k of [-1,0,1]){r.m.st.yaw=base+k*amp;r.m.st.idle=0;await shWait(220);const cv=r.m.cv;c.width=cv.width;c.height=cv.height;x.drawImage(cv,0,0);const d=x.getImageData(0,0,c.width,c.height).data;
+  for(let j=0;j<c.height;j+=3)for(let i=0;i<c.width;i+=3)if(d[(j*c.width+i)*4+3]>60){if(i<a)a=i;if(i>e)e=i;if(j<b)b=j;if(j>f)f=j}}
+ return e>a?{x:a,y:b,w:e-a+3,h:f-b+3}:null}
+const shE=p=>1-Math.pow(1-Math.max(0,Math.min(1,p)),3);
+const shPop=p=>{p=Math.max(0,Math.min(1,p));const k=1.9;return p?1+(k+1)*Math.pow(p-1,3)+k*Math.pow(p-1,2):0};
+async function shScene(w){const W=WORLDS[w],qc_=qc(w),cid=coFor(w)&&coGot(coFor(w))?coFor(w):carCo(),gs=W.g.split(","),F="system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+ const car=await shRig({co:null,dr:carDr(),yaw:SH_CY},540,480),pal=cid?await shRig({co:cid,portrait:1,fsc:1,yaw:SH_PY,dist:4.2,pty:.5,minD:2,maxD:4.8},540,480):null;
+ const cb=car?await shBox(car,SH_CY,.28):null,pb=pal?await shBox(pal,SH_PY,.3):null;
+ /* τα κείμενα ζωγραφίζονται μία φορά και μετά μόνο κινούνται */
+ const txt=(s,size,col,wt)=>{const c=document.createElement("canvas"),x=c.getContext("2d");let z=size;do{x.font=(wt||800)+" "+z+"px "+F;z-=2}while(x.measureText(s).width>980&&z>20);const f=x.font;c.width=Math.ceil(x.measureText(s).width)+60;c.height=Math.ceil(z*1.7);x.font=f;x.textAlign="center";x.textBaseline="middle";x.fillStyle=col;x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=18;x.shadowOffsetY=6;x.fillText(s,c.width/2,c.height/2);return c};
+ const nick=(pget().nick||"").trim(),co=cid&&COMP[cid]?"με συνοδηγό: "+COMP[cid].n:"",n=(qc_.s||[]).reduce((a,v)=>a+(v||0),0);
+ const L={t1:txt("PHYSICS IN MOTION",54,"#8fe3ff"),t2:txt(SHCLASS,40,"rgba(255,255,255,.75)",600),a:txt("ΝΙΚΗΣΑ",170,"#ffffff",900),b:txt("ΤΟ BOSS!",170,"#ffd86b",900),w:txt(W.e+" "+W.n,58,"#ffffff",700),
+  on:txt("★",74,"#ffd86b"),off:txt("☆",74,"#ffd86b"),n:txt([nick,co].filter(Boolean).join(" · ")||"Ο κόσμος κατακτήθηκε",44,"rgba(255,255,255,.9)",600),q:txt("Εσύ μπορείς;",80,"#ffffff",900),u:txt(SHURL,38,"#8fe3ff",600)};
+ const bg=document.createElement("canvas");bg.width=1080;bg.height=1920;{const x=bg.getContext("2d");let g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,"#0b1230");g.addColorStop(.5,gs[0]);g.addColorStop(1,"#0b1230");x.fillStyle=g;x.fillRect(0,0,1080,1920);g=x.createRadialGradient(540,1100,40,540,1100,620);g.addColorStop(0,(gs[1]||gs[0])+"cc");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,1080,1920)}
+ const c=document.createElement("canvas");c.width=720;c.height=1280;const x=c.getContext("2d");
+ function draw(t){x.setTransform(2/3,0,0,2/3,0,0);x.globalAlpha=1;x.drawImage(bg,0,0);
+  x.save();x.translate(540,1100);x.rotate(t*.12);x.fillStyle="rgba(255,255,255,.055)";for(let k=0;k<18;k++){x.rotate(Math.PI/9);x.beginPath();x.moveTo(0,0);x.lineTo(-90,1400);x.lineTo(90,1400);x.fill()}x.restore();
+  for(let k=0;k<80;k++){const px=(k*397)%1080+Math.sin(t*1.7+k)*24,py=(k*653+t*(110+(k%5)*38))%1980-30;x.save();x.translate(px,py);x.rotate(k+t*(1+(k%3)));x.globalAlpha=.7;x.fillStyle=["#ffd86b","#8fe3ff","#ffffff","#ff8fab"][k%4];x.fillRect(-8,-4,16,8*Math.abs(Math.cos(t*3+k)));x.restore()}
+  const put=(img,cx,cy,sc,al)=>{if(al<=0||sc<=0)return;x.globalAlpha=Math.min(1,al);x.drawImage(img,cx-img.width*sc/2,cy-img.height*sc/2,img.width*sc,img.height*sc);x.globalAlpha=1};
+  put(L.t1,540,130-60*(1-shE(t/.5)),1,shE(t/.5));put(L.t2,540,205,1,shE((t-.2)/.5));
+  const hit=t>1.15&&t<1.5?Math.sin((t-1.15)*70)*14*(1.5-t)/.35:0;
+  const pa=shE((t-.3)/.45),pb2=shE((t-.75)/.45);put(L.a,540+hit,360,2.4-1.4*pa,pa);put(L.b,540-hit,535,(2.4-1.4*pb2)*(1+.025*Math.max(0,Math.sin((t-2)*4))*(t>2?1:0)),pb2);
+  put(L.w,540,680+40*(1-shE((t-1.2)/.5)),1,shE((t-1.2)/.5));
+  const dp=shE((t-1.3)/1.2),ox=-1150*(1-dp),floor=1390;
+  if(dp>0){x.save();x.translate(540+ox,floor-10);x.scale(1,.2);const g=x.createRadialGradient(0,0,0,0,0,500);g.addColorStop(0,"rgba(0,0,0,.75)");g.addColorStop(.75,"rgba(0,0,0,.35)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,500,0,7);x.fill();x.restore()}
+  if(t>1.3&&t<2.6){x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=8;x.lineCap="round";x.globalAlpha=1-dp;for(let k=0;k<6;k++){const y=960+k*75,e=540+ox-330-(k%3)*50;x.beginPath();x.moveTo(e-260,y);x.lineTo(e,y);x.stroke()}x.globalAlpha=1}
+  if(car&&cb){car.m.st.yaw=SH_CY+.24*Math.sin((t-2.5)*1.1)*shE((t-2.3)/1);car.m.st.idle=0;const s=Math.min(940/cb.w,560/cb.h),bob=t<2.8?0:Math.sin(t*9)*2;x.drawImage(car.m.cv,cb.x,cb.y,cb.w,cb.h,540-cb.w*s/2+ox,floor-cb.h*s+bob,cb.w*s,cb.h*s)}
+  if(pal&&pb){const p=shPop((t-2.4)/.7);if(p>0){pal.m.st.yaw=SH_PY+.3*Math.sin(t*1.9);pal.m.st.idle=0;const s=Math.min(470/pb.w,500/pb.h)*p,hop=Math.abs(Math.sin(t*3.1))*22*(t>3.1?1:0),dw=pb.w*s,dh=pb.h*s;x.drawImage(pal.m.cv,pb.x,pb.y,pb.w,pb.h,800-dw/2,1455-dh-hop,dw,dh)}}
+  for(let k=0;k<9;k++){const p=shPop((t-3-k*.13)/.35);put(k<n?L.on:L.off,540+(k-4)*72,1505,p,p)}
+  put(L.n,540,1595,1,shE((t-4.3)/.5));
+  put(L.q,540,1710,shPop((t-4.7)/.5)*(1+(t>5.2?.05*Math.sin((t-5.2)*7):0)),shE((t-4.7)/.3));put(L.u,540,1810,1,shE((t-5)/.5));
+  if(t>1.15&&t<1.45){x.fillStyle="#fff";x.globalAlpha=.45*(1.45-t)/.3;x.fillRect(0,0,1080,1920);x.globalAlpha=1}}
+ return{canvas:c,draw,destroy(){car&&car.end();pal&&pal.end()}}}
+const shMime=()=>window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream?["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"":"";
+async function shareCard(w){let d=document.getElementById("shv");if(d)d.shClose();d=document.createElement("div");d.id="shv";d.setAttribute("role","dialog");d.setAttribute("aria-label","Κάρτα νίκης");
+ d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(6,9,24,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px";
+ d.innerHTML='<div id="shp" style="color:#fff">Φτιάχνω την κάρτα σου…</div><button class="btn primary" id="shs" disabled style="max-width:360px">🎬 Ετοιμάζω το βίντεο…</button><button class="ex" id="shx">Κλείσιμο</button>';document.body.appendChild(d);
+ let sc=null,raf=0,rec=null,url="",shut=false;d.shClose=()=>{shut=true;cancelAnimationFrame(raf);try{rec&&rec.state!=="inactive"&&rec.stop()}catch(e){}sc&&sc.destroy();if(url)URL.revokeObjectURL(url);d.remove()};
+ d.querySelector("#shx").onclick=d.shClose;
+ try{sc=await shScene(w);if(shut||!d.isConnected){sc.destroy();return}const c=sc.canvas,b=d.querySelector("#shs");c.style.cssText="display:block;height:min(70vh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:16px";c.setAttribute("aria-label","Η κάρτα νίκης σου");d.querySelector("#shp").replaceChildren(c);
+  const ready=(blob,ext)=>{if(shut)return;const file=new File([blob],"physics-in-motion."+ext,{type:blob.type});url=URL.createObjectURL(blob);b.disabled=false;b.textContent="📤 Μοιράσου";
+   b.onclick=async()=>{if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:"Νίκησα το boss στο Physics in Motion! https://"+SHURL});return}catch(e){if(e&&e.name==="AbortError")return}}const a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove()}};
+  const still=()=>{sc.draw(SH_DUR);c.toBlob(bl=>ready(bl,"png"),"image/png")};
+  sc.draw(0);const mt=shMime(),parts=[];let t0=0,asked=false;
+  if(mt){try{rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6});rec.ondataavailable=e=>{e.data&&e.data.size&&parts.push(e.data)};rec.onstop=()=>{if(shut)return;const type=mt.split(";")[0],bl=new Blob(parts,{type});bl.size>2e4?ready(bl,type==="video/mp4"?"mp4":"webm"):still()};rec.start(500)}catch(e){rec=null}}
+  const loop=now=>{if(shut)return;if(!d.isConnected)return d.shClose();if(!t0)t0=now;const t=(now-t0)/1000;sc.draw(t%(SH_DUR+1.5));if(rec&&!asked&&t>=SH_DUR){asked=true;rec.stop()}raf=requestAnimationFrame(loop)};
+  if(!rec){const png=document.createElement("canvas");sc.draw(SH_DUR);png.width=c.width;png.height=c.height;png.getContext("2d").drawImage(c,0,0);png.toBlob(bl=>ready(bl,"png"),"image/png")}
+  raf=requestAnimationFrame(loop);
+ }catch(e){console.error(e);const p=d.querySelector("#shp");if(p)p.textContent="Δεν τα κατάφερα να φτιάξω την κάρτα. Δοκίμασε ξανά."}}
 function world(w){if(!worldOpen(w))return quest();setBg(w);const W=WORLDS[w],c=qc(w),op=[1,c.s[0]>=2,c.s[1]>=2,c.s[2]>=2];
  const nodes=[0,1,2,3].map(k=>{const lock=!op[k],done=k<3?c.s[k]>=2:!!c.b,ic=lock?"🔒":done?"✅":(k===3?"👹":"🚩");return `<div class="nd"><button class="nb" data-k="${k}" ${lock?"disabled":""} style="--c:${W.c}">${ic}</button><div class="nl"><b>${k<3?"Σημείο ελέγχου "+(k+1):W.boss}</b><small>${k<3?["Εκκίνηση · βασικές · "+ruleTxt(0),"Μεσαίο σκέλος · "+ruleTxt(1),"Τελική ευθεία · "+ruleTxt(2)][k]+(c.s[k]?" · "+"★".repeat(c.s[k]):""):ruleTxt(3)+" · λίγες ερωτήσεις και από τα λάθη σου"+(c.bf?" · +"+Math.min(c.bf,2)+" ❤️ από τις προσπάθειές σου":"")}</small></div></div>`}).join("");
- $.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Χάρτης</button><span class="xp">${W.e}</span></div><div class="whero" style="background:linear-gradient(135deg,${W.g})"><span>${W.e}</span><h1>${W.n}</h1></div><p class="st">${W.story}</p><div class="path">${nodes}</div>`;
- $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>enter(b,UG(w),()=>qstart(w,+b.dataset.k)));$$("bk").onclick=quest}
+ $.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Χάρτης</button><span class="xp">${W.e}</span></div><div class="whero" style="background:linear-gradient(135deg,${W.g})"><span>${W.e}</span><h1>${W.n}</h1></div><p class="st">${W.story}</p><div class="path">${nodes}</div>${c.b?'<button class="btn" id="shb">📸 Μοιράσου τη νίκη σου</button>':""}`;
+ $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>enter(b,UG(w),()=>qstart(w,+b.dataset.k)));if($$("shb"))$$("shb").onclick=()=>shareCard(w);$$("bk").onclick=quest}
 const ruleTxt=k=>k===0?"χωρίς ζωές και χρόνο":RULES[k].h+" ❤️"+(pget().nt?"":" · "+RULES[k].t+"″ ανά ερώτηση");
 const RULES=[{h:null,t:0},{h:5,t:45},{h:4,t:35},{h:4,t:30}];
 function qpool(lv,k){const D=d=>shuffle(lv.qs.filter(q=>q.diff===d&&!q.num));let a;
@@ -2048,7 +2106,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
   const Mrot=M4.ry(0),magD=mir=>{if(FX.mag)FX.mag.forEach(o=>{const M=M4.mul(mir?M4.sc(1,-1,1):M4.sc(1,1,1),M4.tr(o.x,.02,o.z));draw(o.m,M);if(o.mg){gl.depthMask(false);draw(o.mg,M4.mul(M,M4.sc(.9+.12*Math.sin(t*3),1,.9+.12*Math.sin(t*3))));gl.depthMask(true)}})};
 
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  if(!opt.sprite){gl.uniform1f(U.uRefl,1);scene(true);gl.uniform1f(U.uRefl,0);
+  if(!opt.sprite&&!opt.nofloor){gl.uniform1f(U.uRefl,1);scene(true);gl.uniform1f(U.uRefl,0);
   draw(floor,Mrot);gl.depthMask(false);draw(blob,M4.mul(M4.tr(0,0,0),M4.sc(1+lift*.6,1,1+lift*.6)));gl.depthMask(true)}
   scene(false);magD(false);
   if(opt.sprite&&ready){if(!opt.ty&&car.bb){opt.ty=(car.bb.y0+car.bb.y1)/2;{const Lx=car.bb.x1-car.bb.x0,Wz=car.bb.z1*2,y=st.yaw,pp=st.pitch,ex=(Lx*Math.abs(Math.cos(y))+Wz*Math.abs(Math.sin(y)))/2,dz=(Lx*Math.abs(Math.sin(y))+Wz*Math.abs(Math.cos(y)))/2,ey=((car.bb.y1-car.bb.y0)*Math.cos(pp)+2*dz*Math.sin(pp))/2;opt.fov=2*Math.atan(Math.max(ex/(W/H),ey)*1.06/40)};requestAnimationFrame(frame);return}st.live=false;try{opt.onSprite&&opt.onSprite(cv)}catch(e){}return}
@@ -2061,8 +2119,9 @@ return{mount,GLBT,reg(id,spec){FIG[id]=drvFig(spec)}}})();
 /* ---- Μεγάλη εμφάνιση νέου συνοδηγού ---- */
 function compReveal(cid){const C=COMP[cid];if(!C)return;const old=$$("cov");if(old)old.remove();
  const d=document.createElement("div");d.id="cov";d.className="cov";d.setAttribute("role","dialog");d.setAttribute("aria-label","Νέος συνοδηγός: "+C.n);
- d.innerHTML=`<i class="cvf"></i><div class="cvr"></div><div class="cvt">🎉 ΝΕΟΣ ΣΥΝΟΔΗΓΟΣ</div><div class="cvh" id="cvh"></div><h2 class="cvn">${esc(C.n)}</h2><p class="cvs">Μπήκε στο όχημά σου και θα σε βοηθά στις ερωτήσεις.</p><p class="cvg">👆 Σύρε αριστερά-δεξιά για να τον δεις από όλες τις πλευρές</p><button class="btn primary" id="cvc">Φύγαμε! 🚀</button>`;
+ d.innerHTML=`<i class="cvf"></i><div class="cvr"></div><div class="cvt">🎉 ΝΕΟΣ ΣΥΝΟΔΗΓΟΣ</div><div class="cvh" id="cvh"></div><h2 class="cvn">${esc(C.n)}</h2><p class="cvs">Μπήκε στο όχημά σου και θα σε βοηθά στις ερωτήσεις.</p><p class="cvg">👆 Σύρε αριστερά-δεξιά για να τον δεις από όλες τις πλευρές</p><button class="btn primary" id="cvc">Φύγαμε! 🚀</button><button class="ex" id="cvsh">📸 Μοιράσου τη νίκη σου</button>`;
  document.body.appendChild(d);
+ d.querySelector("#cvsh").onclick=()=>{const w=COMP[cid].card&&COMP[cid].card[0];if(w&&WORLDS[w])shareCard(w)};if(!(C.card&&WORLDS[C.card[0]]&&qc(C.card[0]).b))d.querySelector("#cvsh").remove();
  try{sfx.done(3)}catch(e){}try{buzz(40)}catch(e){}
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<18;k++){const p=document.createElement("span");p.className="crp";p.textContent=["✨","⭐","🎉","🌟"][k%4];p.style.left=(3+k*5.4)+"%";p.style.animationDelay=(.5+(k%6)*.18)+"s";p.style.zIndex=3;d.appendChild(p);setTimeout(()=>p.remove(),4200)}
  let m=null;try{const h=$$("cvh");m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:cid,portrait:1,fsc:1,yaw:-.5,dist:3,pty:.5,minD:2,maxD:4.8,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}}});if(m){h.classList.add("on");m.st.vy=.22}}catch(e){}
