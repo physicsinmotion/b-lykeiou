@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v61";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v62";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2603,7 +2603,7 @@ function finish(){if(S.lv&&S.lv.sub==="first"&&P)st.set("ftd:"+P.code,1);
   const ni=LEVELS.findIndex(l=>unitOpen(l.id)&&(!prog()[l.id]||prog()[l.id].stars<3)),nl=ni>=0?LEVELS[ni]:null,nxBtn=nl&&nl.id!==lv.id?`<button class="btn primary" id="nx">▶ Έτοιμος για το επόμενο; ${esc(nl.title)}</button>`:"";
   const qrew=S.quest?(S.qrew||(S.qrew=questReward(s))):"";S.rep=S.rep??report({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,unit:lv.id,sub:lv.sub||undefined,mode:S.quest?"quest":lv.id==="daily"?"daily":S.retry?"mistakes":"round",stage:S.quest?S.quest.i+1:0,g,ok:S.ok,n,xp:S.xp,stars:s,failed:!!S.failed,wrong:S.wrong.map(w=>w.q&&!w.q.num?hq(w.q):"num").slice(0,20),v:APPV});S.dm=S.dm??((S.qs.length>=5&&S.i>=4)?dailyDone():"");$.innerHTML=`<h1>${s===3?"Τέλειο":"Τελείωσες"}, ${esc(voc(P.name))}!</h1><div class="big">${g}<small style="font-size:22px;color:var(--mute)"> /20</small></div>
    <p>${stars(s)} · ${S.ok} σωστές από ${n}</p>${xpCard()}${S.dm?strikeBtn():""}${S.dm?`<p class="good" style="font-size:14px">${S.dm.split("<br>")[1]||""}</p>`:""}${S.rep&&!navigator.onLine?`<p style="color:var(--mute);font-size:14px">${S.rep}</p>`:""}${(setTimeout(rateTestBind,30),rateTestHtml())}${qrew}
-   <div class="endact">${(S.lv.sub==="first"&&P&&!st.get("ob2:"+P.code,0))?'<button class="btn primary" id="obg">🚀 Μια βόλτα στην εφαρμογή (1 λεπτό)</button>':(nxBtn||(S.wrong.length?`<button class="btn primary" id="ag">Παίξε τα λάθη (${S.wrong.length})</button>`:`<button class="btn primary" id="rd">↻ Ξανά</button>`))}
+   <div class="endact">${(S.lv.sub==="first"&&P&&!st.get("ob2:"+P.code,0))?'<button class="btn primary" id="obg">🚗 Φτιάξε την ομάδα σου</button>':(nxBtn||(S.wrong.length?`<button class="btn primary" id="ag">Παίξε τα λάθη (${S.wrong.length})</button>`:`<button class="btn primary" id="rd">↻ Ξανά</button>`))}
    ${S.wrong.length?`<button class="btn" id="rv">Δες τα λάθη</button>`:""}
    <button class="btn ghost" id="hm">Αρχική</button></div>`;
   if($$("wk"))$$("wk").onclick=()=>{const w=S.wk,L=LEVELS.find(l=>l.id===w.lv);start({...L,title:(SUBT[w.lv]||"")+" · "+w.n,qs:L.qs.filter(q=>q.sub===w.k),pk:w.lv+":"+w.k,sub:w.k,numId:w.lv+"_"+w.k,nn:w.nn,ch:w.lv},null)};
@@ -3197,5 +3197,5 @@ if(P){syncPull().then(r=>{if(r.ok&&r.ch&&document.querySelector(".tgrid"))home()
 if(P&&location.hash==="#race")setTimeout(()=>{try{raceJoinScreen()}catch(e){}},900);
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{try{if(P&&e.data&&e.data.go==="race"&&!RC)raceJoinScreen()}catch(x){}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><script src="month.js"></script>
+</script><script src="month.js"></script><script src="garage.js"></script>
 </body></html>
