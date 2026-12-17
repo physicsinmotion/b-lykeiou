@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v65";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v66";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -3197,5 +3197,5 @@ if(P){syncPull().then(r=>{if(r.ok&&r.ch&&document.querySelector(".tgrid"))home()
 if(P&&location.hash==="#race")setTimeout(()=>{try{raceJoinScreen()}catch(e){}},900);
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{try{if(P&&e.data&&e.data.go==="race"&&!RC)raceJoinScreen()}catch(x){}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><script src="month.js"></script><script src="garage.js"></script><script src="tips.js"></script><script src="steps.js"></script><script src="coach.js"></script>
+</script><script src="month.js"></script><script src="garage.js"></script><script src="tips.js"></script><script src="steps.js"></script><script src="coach.js"></script><script src="live.js"></script>
 </body></html>
