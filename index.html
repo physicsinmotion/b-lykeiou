@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v43";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v44";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -900,11 +900,11 @@ const TGF={q:()=>quest(),c:()=>cards(),l:()=>leagueScreen(),m:()=>medalsScreen()
 function tgl(a){const t=TGL[a];return `<div class="tgl2" role="tablist">${[0,2].map(i=>`<button role="tab" data-tg="${t[i]}" aria-selected="${t[i]===a}" class="${t[i]===a?"on":""}">${t[i+1]}</button>`).join("")}</div>`}
 function bindTgl(){document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{if(b.classList.contains("on"))return;const k=b.dataset.tg,d=(k==="c"||k==="m")?1:-1;buzz(6);TGF[k]();gbarSlide(d)})}
 const GBAR={k:null,t:0};
-const GORD=["hm","qm","lg","pf"];
+const GORD=["hm","qm","lg","pf","fr"];
 function gbarSlide(dir){try{if(matchMedia("(prefers-reduced-motion:reduce)").matches||!$.animate)return;const r=document.documentElement;r.style.overflowX="hidden";$.animate([{transform:"translateX("+dir*36+"px)",opacity:0},{transform:"translateX(0)",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"}).onfinish=()=>{r.style.overflowX=""}}catch(e){}}
-function gbarGo(k){const cur=GBAR.k;if(k==="fr")return friendsSheet();const h1=document.querySelector("h1"),same=k===cur&&(k==="hm"||k==="lg"||(k==="qm"&&h1&&/^Αποστολή/.test(h1.textContent))||(k==="pf"&&document.querySelector(".pv3")));if(same){if(k==="hm"){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}}return}
+function gbarGo(k){const cur=GBAR.k;const h1=document.querySelector("h1"),same=k===cur&&(k==="hm"||k==="lg"||(k==="qm"&&h1&&/^Αποστολή/.test(h1.textContent))||k==="fr"||(k==="pf"&&document.querySelector(".pv3")));if(same){if(k==="hm"){try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}}return}
  const dir=GORD.indexOf(k)>=GORD.indexOf(cur)?1:-1;buzz(8);
- ({hm:home,qm:quest,lg:leagueScreen,pf:profile})[k]();gbarSlide(dir)}
+ ({hm:home,qm:quest,lg:leagueScreen,pf:profile,fr:friendsScreen})[k]();gbarSlide(dir)}
 function gbarSync(){const bar=$$("gbar");if(!bar)return;const m=P&&$.querySelector("[data-bar]"),k=m?m.getAttribute("data-bar"):null;GBAR.k=k;
  bar.style.display=k?"flex":"none";document.body.classList.toggle("hb",!!k);
  if(k)$.querySelectorAll(".top .ex").forEach(b=>{if(/Αρχική/.test(b.textContent)){b.style.display="none";const x=b.parentNode.querySelector(".xp");if(x)x.style.marginLeft="auto"}});
@@ -2946,7 +2946,7 @@ async function frAdd(code){code=(code||"").toUpperCase().replace(/[^A-Z0-9]/g,""
  if(!r){frMsg("Δεν έγινε σύνδεση. Δοκίμασε ξανά.");return}
  frMsg(FRM[r.res]||"Έγινε.");await frSync(1);frRefresh();return r.res}
 let FRT=0;
-function friendsSheet(){frLoad();
+function friendsScreen(){frLoad();setBg("bol");clearInterval(FRT);
  const body=()=>`<p class="frm" style="margin-top:0">Παίξτε και οι δύο κάθε μέρα και χτίστε <b>κοινό Strike</b> 🤝</p><div class="frme"><small>Ο δικός μου κωδικός φίλου</small><b id="frc">${FR.d?esc(FR.d.fcode):"······"}</b><div class="chips"><button class="chip on" id="frsh">📤 Στείλε πρόσκληση</button><button class="chip" id="frcp">📋 Αντιγραφή</button></div></div><h3 class="ph">Πρόσθεσε φίλο</h3><div class="chips"><input class="chn" id="fri" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Κωδικός" style="width:150px;text-align:center;letter-spacing:3px;margin:0"><button class="chip on" id="fra2">Προσθήκη</button></div><div id="frmsg" class="frmsg" style="display:none"></div><div id="frl">${frList()}</div><details class="how"><summary>ⓘ Πώς δουλεύει</summary><p class="frm" style="margin-top:12px">Βλέπουν μόνο το όνομά σου, το όχημά σου, τα XP και το Strike σου. Δεν υπάρχει συνομιλία με κείμενο.</p></details>`;
  const bind=(d)=>{frBindList(d);
   const lk=()=>FR.d?frLink():"";
@@ -2954,9 +2954,10 @@ function friendsSheet(){frLoad();
    try{await navigator.clipboard.writeText(t);frMsg("Το link αντιγράφηκε ✓ — στείλ' το στον φίλο σου.")}catch(e){frMsg(u)}};
   $$("frcp").onclick=async()=>{if(!FR.d)return;try{await navigator.clipboard.writeText(FR.d.fcode);frMsg("Ο κωδικός αντιγράφηκε ✓")}catch(e){frMsg("Κωδικός: "+FR.d.fcode)}};
   $$("fra2").onclick=()=>frAdd($$("fri").value);$$("fri").oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"")};$$("fri").onkeydown=e=>{if(e.key==="Enter")frAdd(e.target.value)}};
- sheet("👥 Φίλοι",body,bind,()=>{clearInterval(FRT);FRT=0;const b=$$("fr");frBadge()});
- clearInterval(FRT);frSync(1).then(()=>{const c=$$("frc");if(c&&FR.d)c.textContent=FR.d.fcode;frRefresh()});
+ $.innerHTML=`<i data-bar="fr" style="display:none"></i><h1>👥 Φίλοι</h1>`+body();bind($);frBadge();window.scrollTo(0,0);
+ frSync(1).then(()=>{const c=$$("frc");if(c&&FR.d)c.textContent=FR.d.fcode;frRefresh()});
  FRT=setInterval(()=>{if(!$$("frl")){clearInterval(FRT);FRT=0;return}frSync(1).then(frRefresh)},15000)}
+const friendsSheet=friendsScreen;
 function frBind(){const b=$$("fr");if(b)b.onclick=friendsSheet;frLoad();frBadge();setTimeout(()=>{if(P&&$$("fr"))frSync().then(()=>{frBadge()})},800);frPend()}
 function frPend(){let c=null;try{c=localStorage.getItem("pimB_pendf")}catch(e){}if(!c||!P)return;try{localStorage.removeItem("pimB_pendf")}catch(e){}
  setTimeout(async()=>{await frSync(1);friendsSheet();setTimeout(()=>frAdd(c),500)},1200)}
