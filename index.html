@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v41";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v42";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1015,7 +1015,7 @@ function report(p){if(!RESULTS_URL)return"";p.school=p.school||(P&&P.school)||""
 addEventListener("online",flush);
 let gid=0;
 const CAR_TYPES=[["rally","Ράλι",0],["sedan","Σεντάν",60],["sport","Σπορ",120],["hatchback-sports","Σπορ χάτσμπακ",160],["van","Βανάκι",200],["jeep","Τζιπ",240],["taxi","Ταξί",260],["suv","SUV",300],["truck","Αγροτικό",340],["truck-flat","Αγροτικό λευκό",360],["pickup","Φορτηγάκι",380],["tractor","Τρακτέρ",420],["tractor-shovel","Τρακτέρ με λεπίδα",480],["delivery","Φορτηγό",520],["hover","Φουτουριστικό",560],["delivery-flat","Φορτηγό πλατφόρμα",560],["garbage-truck","Απορριμματοφόρο",640],["ambulance","Ασθενοφόρο",720],["police","Περιπολικό",800],["tractor-police","Τρακτέρ αστυνομίας",860],["firetruck","Πυροσβεστικό",950],["suv-luxury","Πολυτελές SUV",1050],["kart-oobi","Εξωγήινος Ούμπι",1150],["kart-oodi","Εξωγήινη Ούντι",1200],["kart-ooli","Εξωγήινος Ούλι",1250],["kart-oopi","Εξωγήινη Ούπι",1300],["kart-oozi","Εξωγήινος Ούζι",1350],["race","Φόρμουλα",1500],["race-future","Φόρμουλα του μέλλοντος",1750],["sedan-sports","Σούπερ σπορ",2000]];
-const CAR_ACC=[["stripe","Ρίγες",40,"🏁",2],["spoiler","Αεροτομή",100,"🏎️",3],["star","Αστέρι",160,"⭐",3],["flames","Φλόγες",220,"🔥",4],["wings","Φτερά",350,"🕊️",5],["spark","Αστερόσκονη",520,"✨",5],["carbon","Αεροτομή Carbon",600,"🏁",5],["nitro","Twin-Turbo Nitro",750,"🔵",6],["plasma","Plasma Trail",900,"🌌",7],["mach","Mach Shockwave",1100,"💥",8],["maglev","Ζάντες MagLev",1300,"🧲",9],["shield","Ολογραφική Ασπίδα",1500,"🛡️",10]];
+const CAR_ACC=[["stripe","Νέον",40,"💡",2],["spoiler","Αεροτομή",100,"🏎️",3],["star","Αστέρι",160,"⭐",3],["flames","Φλόγες",220,"🔥",4],["wings","Φτερά",350,"🕊️",5],["spark","Αστερόσκονη",520,"✨",5],["carbon","Αεροτομή Carbon",600,"🏁",5],["nitro","Twin-Turbo Nitro",750,"🔵",6],["plasma","Plasma Trail",900,"🌌",7],["mach","Mach Shockwave",1100,"💥",8],["maglev","Ζάντες MagLev",1300,"🧲",9],["shield","Ολογραφική Ασπίδα",1500,"🛡️",10]];
 const accPct=()=>{try{return Math.min(40,carSel().a.reduce((t,id)=>t+(CAR_ACC.find(z=>z[0]===id)||[0,0,0,0,0])[4],0))+(PWR(carCo())?10:0)}catch(e){return 0}};
 const carSel=()=>{let p={},x=0;try{p=pget();x=totXP()}catch(e){}
  const t=CAR_TYPES.find(t=>t[0]===p.car&&x>=t[2])||CAR_TYPES[0];
@@ -1048,8 +1048,8 @@ const CAR=(c,hero,sel)=>{const g="gc"+(++gid),s=sel||carSel(),d=(CARDEF[s.t]||CA
  let o=`<svg viewBox="0 0 120 50"${hero&&(has("wings")||s.t==="hover")?` class="fb"`:""}>${CGL(g,c)}`;
  if(hero&&has("flames"))o+=CFIRE(ex,ey);
  if(hero&&has("spark"))o+=[[ex-12,ey-9,0],[ex-26,ey+1,.3],[ex-38,ey-11,.6],[ex-50,ey-3,.9]].map(a=>CSTAR(a[0],a[1],3.2,"#fff3b0","spk","animation-delay:"+a[2]+"s")).join("");
+ if(has("stripe"))o+=`<defs><radialGradient id="${g}na"><stop offset="0" stop-color="#19e6ff" stop-opacity=".95"/><stop offset="1" stop-color="#19e6ff" stop-opacity="0"/></radialGradient><radialGradient id="${g}nb"><stop offset="0" stop-color="#ff2fd0" stop-opacity=".95"/><stop offset="1" stop-color="#ff2fd0" stop-opacity="0"/></radialGradient></defs><ellipse cx="38" cy="45" rx="40" ry="7.5" fill="url(#${g}nb)"/><ellipse cx="82" cy="45" rx="40" ry="7.5" fill="url(#${g}na)"/><path d="M24 46.5H60" stroke="#ff7ae2" stroke-width="1.4" stroke-linecap="round"/><path d="M60 46.5H96" stroke="#8ff5ff" stroke-width="1.4" stroke-linecap="round"/>`;
  o+=d.b;{const nu=carNum(),fs=nu.length>1?5.4:7;o+=`<circle cx="${d.nm[0]}" cy="${d.nm[1]}" r="4.6" fill="#fff"/><text x="${d.nm[0]}" y="${d.nm[1]+fs*.37}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#222" font-family="Arial,sans-serif">${nu}</text>`}
- if(has("stripe")&&d.side!=null)o+=`<path d="M${d.sx?d.sx[0]:8} ${d.side-2.5}H${d.sx?d.sx[1]:112}M${d.sx?d.sx[0]:8} ${d.side}H${d.sx?d.sx[1]:112}" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>`;
  if(has("star"))o+=`<circle cx="${dx}" cy="${dy}" r="4.8" fill="#fff"/>`+CSTAR(dx,dy,3.8,"#e0a82e");
  if(has("spoiler"))o+=`<path d="M${rx+3} ${ry}V${ry-5}" stroke="#1b1f27" stroke-width="2"/><path d="M${rx-4} ${ry-5.5}h17l2-1.6v3.2h-19z" fill="#1b1f27"/><path d="M${rx-3} ${ry-6}h15" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/>`;
  o+=d.w;
@@ -1452,7 +1452,7 @@ function sheet(title,body,bind,after){const old=$$("pov");let sc=0;if(old){sc=ol
  const d=document.createElement("div");d.className="wov";d.id="pov";d.innerHTML=`<div class="wc"><button class="wx" id="pvx" aria-label="Κλείσιμο">✕</button><h2>${title}</h2>${body()}<button class="btn primary" id="pvk" style="margin-top:12px">Κλείσιμο</button></div>`;
  document.body.appendChild(d);d.firstChild.scrollTop=sc;const cl=()=>{d.remove();if(after)after()};$$("pvx").onclick=cl;$$("pvk").onclick=cl;d.onclick=e=>{if(e.target===d)cl()};
  const re=()=>sheet(title,body,bind,after);bind(d,re)}
-const ACCD={stripe:"Δύο λευκές αγωνιστικές ρίγες κατά μήκος του οχήματος.",spoiler:"Αεροτομή στο πίσω μέρος: ο αέρας πιέζει το όχημα προς τα κάτω και βελτιώνει την πρόσφυση.",star:"Χρυσό αστέρι στις πόρτες, το σήμα του νικητή.",flames:"Φλόγες από την εξάτμιση: τα καυσαέρια εκτοξεύονται προς τα πίσω και σπρώχνουν το όχημα μπροστά (δράση–αντίδραση).",wings:"Φτερά στο πλάι του οχήματος που φτερουγίζουν.",spark:"Αστερόσκονη που περιστρέφεται γύρω από το όχημα.",
+const ACCD={stripe:"Φώτα νέον κάτω από το όχημα: γαλάζιο μπροστά, ροζ πίσω.",spoiler:"Αεροτομή στο πίσω μέρος: ο αέρας πιέζει το όχημα προς τα κάτω και βελτιώνει την πρόσφυση.",star:"Χρυσό αστέρι στις πόρτες, το σήμα του νικητή.",flames:"Φλόγες από την εξάτμιση: τα καυσαέρια εκτοξεύονται προς τα πίσω και σπρώχνουν το όχημα μπροστά (δράση–αντίδραση).",wings:"Φτερά στο πλάι του οχήματος που φτερουγίζουν.",spark:"Αστερόσκονη που περιστρέφεται γύρω από το όχημα.",
  carbon:"Μεγάλη αεροτομή από ανθρακόνημα με πλευρικά πτερύγια και μπροστινό splitter. Ο αέρας πιέζει το όχημα στην πίστα ώστε να μη γλιστράει στις στροφές.",nitro:"Δύο turbo εξατμίσεις με μπλε φλόγες. Τα καυσαέρια εκτοξεύονται προς τα πίσω με μεγάλη ταχύτητα και το όχημα ωθείται μπροστά (3ος νόμος του Νεύτωνα).",plasma:"Ίχνος πλάσματος πίσω από το όχημα: ιονισμένο αέριο που λάμπει σε νέον χρώματα.",mach:"Δαχτυλίδια κρούσης μπροστά από το όχημα, όπως όταν ένα σώμα πλησιάζει την ταχύτητα του ήχου (περίπου 340 m/s).",maglev:"Το όχημα αιωρείται πάνω από μαγνητικό πεδίο: χωρίς τριβή κύλισης, με φωτεινούς δίσκους κάτω από τους τροχούς.",shield:"Ολογραφικό πλέγμα ενέργειας που περιστρέφεται γύρω από το όχημα."};
 let AVRE=null;
 function itemModal(kind,id){const xp=totXP(),isA=kind==="acc",it=isA?CAR_ACC.find(z=>z[0]===id):CAR_TYPES.find(z=>z[0]===id);if(!it)return;
@@ -1751,6 +1751,10 @@ function tubeGeo(pts,rad,col,k){const g=new Geo(),R=[],M=8,n=pts.length;pts.forE
  for(let i=0;i<n;i++)for(let j=0;j<M;j++)g.t[2*(i*M+j)]=i/(n-1),g.t[2*(i*M+j)+1]=j/M;return g}
 function discGeo(sz,col){const g=new Geo();quad(g,[-sz,0,-sz],[sz,0,-sz],[sz,0,sz],[-sz,0,sz],[0,1,0],col,9.3,[[0,0],[1,0],[1,1],[0,1]]);return g}
 function accNew(has,B,g,fx){const{x0,x1,y0,y1,z1,top}=B,Hh=y1-y0,wh=B.wh||[];
+ if(has("stripe")){const CY=[.1,.92,1],MG=[1,.16,.8],L2=(x1-x0)/2,cx=(x0+x1)/2,ny=Math.max(y0,.16);
+  [[cx+L2*.45,CY],[cx-L2*.45,MG]].forEach(([x,c])=>{[1,-1].forEach(s=>box(g,x,ny,s*z1*.9,L2*.86,.045,.06,c,4))});
+  box(g,x1-.1,ny,0,.06,.045,z1*1.7,CY,4);box(g,x0+.1,ny,0,.06,.045,z1*1.7,MG,4);
+  fx.neon=[[cx+L2*.45,CY],[cx-L2*.45,MG]].map(([x,c])=>({g:(()=>{const d=new Geo();quad(d,[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[0,1,0],c,25,[[0,0],[1,0],[1,1],[0,1]]);return d})(),x,rx:L2*1.05,rz:z1*1.9}))}
  if(has("carbon")){const CF=[.04,.045,.05],x=x0+.24,y=top(x0+.3)+.4,Wd=z1*2;
   airfoil(g,x,y,0,.5,.07,Wd*.98,CF,5,.12);airfoil(g,x-.08,y+.09,0,.22,.04,Wd*.98,CF,5,.28);
   [1,-1].forEach(s=>{box(g,x-.01,y,s*Wd*.49,.58,.24,.035,CF,5);box(g,x+.02,y+.1,s*Wd*.49,.5,.025,.04,[.95,.15,.2],4);box(g,x+.03,y-.22,s*Wd*.3,.09,.4,.05,CF,5)});
@@ -1815,8 +1819,7 @@ function build(sel){const T=TY[sel.t]||TY.rally,g=new Geo(),has=a=>(sel.a||[]).i
  /* αριθμός στις πόρτες */
  if(!sel.nonum)[1,-1].forEach(s=>{const x=(sel.t==="pickup"?cf-.55:xm+.05),y=(T.belt+T.yb)/2+.03,z=s*(T.W/2*plan(x)+.006),r=.2;quad(g,[x-r,y-r,z],[x+r,y-r,z],[x+r,y+r,z],[x-r,y+r,z],[0,0,s],WHT,6,s>0?[[0,1],[.25,1],[.25,0],[0,0]]:[[.25,1],[0,1],[0,0],[.25,0]])});
  /* αξεσουάρ */
- if(has("stripe")){[.16,-.16].forEach(z0=>{const P=[];for(let i=0;i<=60;i++){const x=hl-.05-(L-.1)*i/60;let y=top(x);if(x<cf&&x>cr){const r=rp(x);if(r>y)y=r}P.push([x,y+.012])}
-  for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],za=z0-.06,zb=z0+.06,n=nrm(crs([b[0]-a[0],b[1]-a[1],0],[0,0,1]));const nn=n[1]<0?[-n[0],-n[1],0]:n;quad(g,[a[0],a[1],za],[b[0],b[1],za],[b[0],b[1],zb],[a[0],a[1],zb],nn,WHT,0.5)}})}
+ 
  if(has("spoiler")){const x=-hl+.25,y=Math.max(top(x),T.belt)+.32;airfoil(g,x,y,0,.34,.06,T.W*.92,DARK,5,.1);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*T.W*.3,.08,.3,.05,DARK,5));[1,-1].forEach(s=>box(g,x,y+.06,s*T.W*.46,.36,.16,.02,null,0))}
  if(has("star")){[1,-1].forEach(s=>{const x=cr+.25+(sel.t==="pickup"?-.6:0),cy=(T.belt+T.yb)/2+.03,pts=[];for(let k=0;k<10;k++){const an=Math.PI/2+Math.PI*k/5,r=k%2?.07:.17;pts.push([x+r*Math.cos(an),cy+r*Math.sin(an)])}
   if(sel.t==="pickup")return;const z=s*(T.W/2*plan(x)+.007),o=g.p.length/3;g.v([x,cy,z],[0,0,s],[1,.8,.15],3);pts.forEach(p=>g.v([p[0],p[1],z],[0,0,s],[1,.8,.15],3));for(let k=0;k<10;k++)g.i.push(o,o+1+k,o+1+(k+1)%10)})}
@@ -1854,8 +1857,7 @@ function glbAcc(parts,sel,SC,cm){const has=a=>(sel.a||[]).indexOf(a)>=0,V=[];par
  if(!sel.nonum)[1,-1].forEach(s=>{const z=s*(nz+.012),r=Math.min(.24,H*.15);quad(g,[nx-r,ny-r,z],[nx+r,ny-r,z],[nx+r,ny+r,z],[nx-r,ny+r,z],[0,0,s],WHT,6,s>0?[[0,1],[.25,1],[.25,0],[0,0]]:[[.25,1],[0,1],[0,0],[.25,0]])});
  if(has("star")){const x=bb.x0+L*.25,cy=ny,zz=side(x,cy,.18);[1,-1].forEach(s=>{const z=s*(zz+.012),o=g.p.length/3;g.v([x,cy,z],[0,0,s],[1,.8,.15],3);for(let k=0;k<10;k++){const an=Math.PI/2+Math.PI*k/5,r=k%2?.07:.17;g.v([x+r*Math.cos(an),cy+r*Math.sin(an),z],[0,0,s],[1,.8,.15],3)}for(let k=0;k<10;k++)g.i.push(o,o+1+k,o+1+(k+1)%10)})}
  if(has("spoiler")){const x=bb.x0+.3,y=topAt(bb.x0+.3)+.3,Wd=bb.z1*2;airfoil(g,x,y,0,.34,.06,Wd*.92,DARK,5,.1);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*Wd*.3,.08,.3,.05,DARK,5))}
- if(has("stripe")){const N=34,P=[];for(let i=0;i<=N;i++){const x=bb.x1-.08-(L-.16)*i/N;let y=-1e9;V.forEach(v=>{if(Math.abs(v[0]-x)<.2&&Math.abs(v[2])<.45)y=Math.max(y,v[1])});P.push([x,y])}
-  [.16,-.16].forEach(z0=>{for(let i=0;i<N;i++){const A=P[i],B=P[i+1];if(A[1]<-1e8||B[1]<-1e8)continue;quad(g,[A[0],A[1]+.02,z0-.06],[B[0],B[1]+.02,z0-.06],[B[0],B[1]+.02,z0+.06],[A[0],A[1]+.02,z0+.06],[0,1,0],WHT,.5)}})}
+ 
  if(has("wings"))fx.wings=[1,-1].map(s=>{const w=featherWing();
   const y=bb.y0+H*.6;return{g:w,x:bb.x0+L*.5,y,z:s*(side(bb.x0+L*.5,y,.2)+.03),s}});
  if(has("flames"))fx.flames=[0,1,2].map(q=>({g:flameGeo(.62-q*.13,.14-q*.035,FLC[q]),x:bb.x0+.04,y:bb.y0+.2,z:-bb.z1*.5}));
@@ -1879,7 +1881,7 @@ vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 env(vec3 r){float y=r.y;vec3 c=mix(vec3(.025,.022,.035),vec3(.06,.055,.09),smoothstep(-.2,.3,y));
  c+=vec3(1.6)*smoothstep(.82,.9,y);float a=atan(r.z,r.x);c+=vec3(.9,.85,1.)*smoothstep(.93,.99,abs(sin(a*2.+.4)))*smoothstep(.05,.45,y)*(1.-smoothstep(.75,.85,y));
  c+=vec3(.55,.3,.65)*exp(-abs(y)*9.)*.6;return c;}
-void main(){float k=vK;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
+void main(){float k=vK;if(k>24.5){float d=length(vT*2.-1.);gl_FragColor=vec4(vC,(1.-smoothstep(.05,1.,d))*uGlow);return;}vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
  if(k>9.5){vec3 t=texture2D(uCm,vT).rgb;float gl0=step(.85,min(t.b,t.g))*step(t.r,t.b);if(uKey.y>.5){float mx=max(t.r,max(t.g,t.b)),mn=min(t.r,min(t.g,t.b)),dl=mx-mn,s=mx>0.?dl/mx:0.,h=0.;
    if(dl>0.){if(mx==t.r)h=mod((t.g-t.b)/dl,6.);else if(mx==t.g)h=(t.b-t.r)/dl+2.;else h=(t.r-t.g)/dl+4.;h/=6.;}float hd=abs(h-uKey.x);hd=min(hd,1.-hd);
    if(s>.35&&mx>.3&&hd<.05)t=uPaint*clamp(mx/.9,.45,1.12);}
@@ -1973,6 +1975,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
    if(FX.trail)FX.trail.forEach(o=>{const u=(t*.9+o.ph)%1,k=1-u*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-u*2.8,o.y+Math.sin(t*5+o.ph*9)*.06,o.z+Math.sin(t*3+o.ph*7)*.1),M4.sc(k*1.8,k,k))))});
    if(FX.mach)FX.mach.forEach(o=>{const u=(t*.7+o.ph)%1,k=.45+u*.9;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x+u*1.5,o.y,0),M4.sc(1,o.ry*k,o.rz*k))))});
    if(FX.plasma)FX.plasma.forEach(o=>{gl.depthMask(false);draw(o.m,M4.mul(B,M4.tr(o.x,o.y+Math.sin(t*4+o.ph)*.03,o.z+Math.sin(t*3+o.ph)*.04)));gl.depthMask(true)});
+   if(FX.neon)FX.neon.forEach(o=>{gl.depthMask(false);gl.uniform1f(U.uGlow,.95);draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,.025,0),M4.sc(o.rx,1,o.rz))));gl.uniform1f(U.uGlow,0);gl.depthMask(true)});
    if(FX.shield)FX.shield.forEach(o=>{gl.depthMask(false);draw(o.m,M4.mul(B,M4.tr(o.x,o.y,0)));gl.depthMask(true)});
    if(FX.spark)FX.spark.forEach(o=>{const a=o.a+t*o.sp,sc=.6+.6*Math.abs(Math.sin(t*3+o.ph));draw(o.m,M4.mul(B,M4.mul(M4.tr(Math.cos(a)*o.r,o.h+Math.sin(t+o.ph)*.15,Math.sin(a)*o.r*.75),M4.sc(sc,sc,sc))))})};
   const Mrot=M4.ry(0),magD=mir=>{if(FX.mag)FX.mag.forEach(o=>{const M=M4.mul(mir?M4.sc(1,-1,1):M4.sc(1,1,1),M4.tr(o.x,.02,o.z));draw(o.m,M);if(o.mg){gl.depthMask(false);draw(o.mg,M4.mul(M,M4.sc(.9+.12*Math.sin(t*3),1,.9+.12*Math.sin(t*3))));gl.depthMask(true)}})};
