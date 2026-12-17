@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v63";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v64";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1604,7 +1604,7 @@ function avatarSheet(back){const xp=totXP();
   if(AVT==="dr")g3Drv($$("dpv"));else if(AVT==="co")g3CoView($$("dpv"));else g3Into(d.querySelector(".pv"))};
  sheet("🚗 Το γκαράζ μου",body,bind,typeof back==="function"?back:profile)}
 /* ---- Συγχρονισμός προόδου (νέα συσκευή) ---- */
-const SYNCK=["prog","quest","prof","bonus","stat","daily","seenq","mist","msr","chb","chal","cons","tour","wel","med"];
+const SYNCK=["prog","quest","prof","bonus","stat","daily","seenq","mist","msr","chb","chal","fs","cons","tour","wel","med"];
 const syncKey=k=>{if(!P)return null;const c=":"+P.code;for(const b of SYNCK){if(k===b+c||k.indexOf(b+c+":")===0)return b+k.slice(b.length+c.length)}return null};
 const DATE_RE=/^\d{4}-\d\d-\d\d/;
 /* v180: η λίστα λαθών (hash ερωτήσεων) ενώνεται ως σύνολο. Πριν περνούσε από τη συγχώνευση «ανά θέση, μέγιστο» των αριθμητικών πινάκων και χαλούσε τις τιμές (έβγαιναν 0). */
@@ -3197,5 +3197,5 @@ if(P){syncPull().then(r=>{if(r.ok&&r.ch&&document.querySelector(".tgrid"))home()
 if(P&&location.hash==="#race")setTimeout(()=>{try{raceJoinScreen()}catch(e){}},900);
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{try{if(P&&e.data&&e.data.go==="race"&&!RC)raceJoinScreen()}catch(x){}});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><script src="month.js"></script><script src="garage.js"></script><script src="tips.js"></script>
+</script><script src="month.js"></script><script src="garage.js"></script><script src="tips.js"></script><script src="steps.js"></script>
 </body></html>
