@@ -620,7 +620,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v72";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v73";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1343,7 +1343,7 @@ function cardReveal(w,i,back,isNew){const W=WORLDS[w],c=W.cards[i],x=CARDX[w+i]|
  d.classList.add("crl");d.style.setProperty("--g1",gs[0]);d.style.setProperty("--g2",gs[1]||gs[0]);d.style.setProperty("--gold",boss?"#ffd86b":"#ffc857");
  const bd=boss?"Αρχηγός":"Σημείο ελέγχου "+(i+1);
  d.innerHTML=`${isNew?'<div class="crn">🎉 Νέα κάρτα!</div>':""}<div class="crt" id="crt"><div class="cri" id="cri">${Array.from({length:17},(_,k)=>`<i class="cth" style="--z:${k-8}px"></i>`).join("")}
-  <div class="cfc"><div class="cfh"><span>${W.e} ${esc(W.n)}</span><span>${esc(bd)}</span></div><div class="cpt">${PORT[w+i]?faceR(PORT[w+i],false):(boss?badgeR(c[0]):art(w,i,c[0]))}</div><h2>${esc(nm)}</h2><p class="yrs">${esc(yr||(boss?"Νικητής!":""))}</p><div class="cfs"><span>Κάρτα ${cardCount()}/${Object.keys(WORLDS).length*4}</span><span>${boss?"★★★ Χρυσή":"★ Συλλεκτική"}</span></div><i class="shn"></i></div>
+  <div class="cfc"><div class="cfh"><span>${W.e} ${esc(W.n)}</span><span>${esc(bd)}</span></div><div class="cpt">${PORT[w+i]?faceR(PORT[w+i],false):(boss?badgeR(c[0]):art(w,i,c[0]))}</div><h2>${esc(nm)}</h2><p class="yrs">${esc(yr||(boss?"Νικητής!":""))}</p><div class="cfs"><span>Κάρτα ${i+1}/4</span><span>${boss?"★★★ Χρυσή":"★ Συλλεκτική"}</span></div><i class="shn"></i></div>
   <div class="cbc"><div class="cbw">${PIMLOGO(220)}</div><div class="cbk">${PIMLOGO(26)}<span>Physics in Motion</span></div><h3>${i<3?"Ποιος / τι ήταν":"Τι κατέκτησες"}</h3><p>${esc(x[0])}</p><h3>Το ήξερες;</h3><p>${esc(x[1])}</p><h3>Η φυσική πίσω της</h3><div class="fm">${esc(x[2])}</div><div class="cbt">${esc(W.n)} · ${esc(bd)}</div></div></div></div>
   ${st.get("crhint")?"":`<div class="crh" id="crh">👆 Πάτα την κάρτα για να τη γυρίσεις · σύρε για να τη γέρνεις</div>`}
   <div class="crb"><button class="btn primary" id="crc">${isNew?"Συνέχεια":"Κλείσιμο"}</button></div>`;
