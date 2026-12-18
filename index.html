@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v78";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v79";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -672,7 +672,6 @@ function login(){setBg("bol");document.body.classList.add("sg");
   <p class="lgh">Διάλεξε τον κωδικό που θες και θυμήσου τον: τον ξαναγράφεις αν μπεις από άλλη συσκευή. Χωρίς εγγραφή. <a href="https://physicsinmotion.github.io/privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Απόρρητο και όροι χρήσης</a></p></div>
   <div class="lgt"><span><svg class="lgi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h3c7 0 12 5 14 14" stroke-dasharray="1 3.5"/><circle cx="19.5" cy="19" r="2" fill="currentColor"/><circle cx="4" cy="5" r="1.5" fill="currentColor"/></svg> Κεφ. 1</span><span><svg class="lgi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M12 12l5-3"/></svg> Κεφ. 2</span><span><svg class="lgi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/><path d="M11 12h2M3 5l2 2M21 5l-2 2M3 19l2-2M21 19l-2-2"/></svg> Κεφ. 3</span><span><svg class="lgi" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-4 0-6 3-6 6 0 4 3 7 6 8 3-1 6-4 6-8 0-3-2-6-6-6z"/><path d="M12 17l-1.5 2.5h3zM12 19.5c0 1.5 1.5 1.5 1.5 3"/></svg> Κεφ. 4</span></div></div>`;
   schBind($$("sc"),$$("scr"));
-  if(RESULTS_URL)Promise.race([fetch(RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=schools").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,3000))]).then(d=>{const dl=$$("scl");if(dl&&d&&d.schools)dl.innerHTML=SCHOOLS.concat(d.schools).map(s=>`<option value="${esc(s)}">`).join("")}).catch(()=>{});
   try{const m=/^#pim=([^|]*)\|(.*)$/.exec(location.hash);if(m){$$("c").value=decodeURIComponent(m[1]).toUpperCase();$$("n").value=decodeURIComponent(m[2]);history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
   $$("go").onclick=async()=>{const name=$$("n").value.trim().slice(0,40),code=$$("c").value.trim().toUpperCase(),sch=$$("sc")?schClean($$("sc").value):((P&&P.school)||""),e=$$("lge"),g=$$("go");e.textContent="";
     if(!name||!code){e.textContent="Συμπλήρωσε όνομα και κωδικό.";return}
@@ -1020,7 +1019,7 @@ function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rs
 const outbox=()=>st.get("outbox",[]);
 function flush(){if(!RESULTS_URL||!navigator.onLine)return;const ob=outbox();if(!ob.length)return;st.set("outbox",[]);
   ob.forEach(p=>{const back=()=>{const o=outbox();o.push(p);st.set("outbox",o.slice(-100))};
-    try{fetch(RESULTS_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:RESULTS_KEY,...p})}).catch(back)}catch(e){back()}})}
+    try{lrpc("result_add",{p_app:SHURL.split("/")[1],p_payload:p}).then(r=>{if(!r)back()})}catch(e){back()}})}
 function report(p){if(!RESULTS_URL)return"";p.school=p.school||(P&&P.school)||"";if(P&&P.how&&!p.how)p.how=P.how;const o=outbox();o.push(p);st.set("outbox",o.slice(-100));flush();return navigator.onLine?"📨 Το αποτέλεσμα αποθηκεύτηκε.":"📨 Θα αποθηκευτεί μόλις συνδεθείς."}
 addEventListener("online",flush);
 let gid=0;
