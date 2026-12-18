@@ -321,19 +321,17 @@ body.hb main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .crt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:none}
 .crl .crt{perspective:none;transform-style:preserve-3d;transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 .crl .cfc,.crl .cbc{overflow:visible;transform:translateZ(9px)}.crl .cbc{overflow:auto;transform:rotateY(180deg) translateZ(9px)}
-.crl .cfc{transform-style:preserve-3d}
+.crl .cfc{transform-style:flat}
 .crl .cfc{box-shadow:0 0 0 3px var(--gold,#ffc857) inset,0 0 0 7px rgba(0,0,0,.35) inset}
 .crl .cth:first-child{box-shadow:0 26px 46px rgba(0,0,0,.6)}
 .cth{position:absolute;inset:0;border-radius:22px;transform:translateZ(var(--z));background:linear-gradient(160deg,#f6c453,#b9791a 60%,#7d4d0c)}
-.crl .shn{border-radius:22px;transform:translateZ(10px);mix-blend-mode:normal;opacity:.4}
-.crl .cpt{transform-style:preserve-3d;overflow:visible}.crl .cpt:before{transform:translateZ(2px)}
-.rl{position:relative;width:100%;max-height:100%;aspect-ratio:1;transform-style:preserve-3d}
+.crl .shn{border-radius:22px;mix-blend-mode:normal;opacity:.4}
+.crl .cpt{transform-style:flat;overflow:visible}
+.rl{position:relative;width:100%;max-height:100%;aspect-ratio:1;transform-style:flat}
 .crl .rl svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;overflow:visible;filter:none}
-.crl .rld{transform:translateZ(11px)}
-.crl .rlf{transform:translateZ(24px);filter:drop-shadow(0 8px 7px rgba(0,0,0,.5))!important}
-.crl .rlflat .rlf{transform:translateZ(11px);filter:none!important}
-.crl .cfc h2,.crl .cfc .yrs{transform:translateZ(16px)}
-.crl .cfh{opacity:1;transform:translateZ(12px)}.crl .cfs{transform:translateZ(12px)}
+.crl .rlf{filter:drop-shadow(0 8px 7px rgba(0,0,0,.5))!important}
+.crl .rlflat .rlf{filter:none!important}
+.crl .cfh{opacity:1}
 .crv .cbc{background:radial-gradient(circle at 50% 42%,rgba(255,200,87,.13),transparent 62%),repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.03) 0 7deg,transparent 7deg 14deg),linear-gradient(200deg,#16213a,#0c1224)}
 .cbc:after{content:"";position:absolute;inset:10px;border:1px solid rgba(255,200,87,.38);border-radius:14px;pointer-events:none}
 .cbw{position:absolute;left:50%;top:56%;width:78%;transform:translate(-50%,-50%);opacity:.08;pointer-events:none;display:flex;justify-content:center}.cbw .pm{width:100%;height:auto}
@@ -622,7 +620,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v71";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v72";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
