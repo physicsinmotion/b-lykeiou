@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v86";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v87";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2713,6 +2713,8 @@ const TOUR=()=>[
  {s:"#ms2",t:"Λάθη μου 🎯",x:"Εδώ εξασκείσαι ξανά στις ερωτήσεις που έκανες λάθος, μέχρι να τις μάθεις."},
  {s:"#sn",t:"Ήχοι και δόνηση",x:"Ανοίγεις ή κλείνεις τους ήχους και τη δόνηση του κινητού."},
  {s:"#sgx",t:"Πρόταση ή πρόβλημα 💬",x:"Βρήκες λάθος ή έχεις ιδέα; Στείλ' το από εδώ και το βλέπει ο δημιουργός."},
+ {s:"#hwc",t:"Εργασίες 📝",x:"Εδώ βλέπεις τις εργασίες που σου έδωσε ο καθηγητής και πότε λήγουν."},
+ {t:"Κωδικός τμήματος 👥",x:"Αν ο καθηγητής σου έδωσε κωδικό τμήματος, γράψ' τον στο Προφίλ → Ρυθμίσεις. Έτσι ανοίγουν ενότητες και εργασίες για το τμήμα σου."},
  {t:"Βάλ' την στην αρχική οθόνη 📲",x:"Για να ανοίγει σαν κανονική εφαρμογή:<br>• <b>iPhone:</b> στο Safari, κουμπί «Κοινοποίηση» → «Προσθήκη στην αρχική οθόνη».<br>• <b>Android:</b> στο Chrome, ⋮ → «Εγκατάσταση εφαρμογής».<br><small>Την ξενάγηση τη βρίσκεις πάντα στο Προφίλ → Η εφαρμογή → Δες ξανά την ξενάγηση.</small>"}];
 function showTour(){if($$("tour"))return;if(!document.querySelector(".tgrid")){home();setTimeout(showTour,400);return}
  const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4},steps=TOUR().filter(z=>!z.s||vis(document.querySelector(z.s)));let i=0;
