@@ -32,7 +32,7 @@ function garStart(){
  const save=(k,v)=>{const q=pget();q[k]=v;st.set("prof:"+P.code,q)};
  const drv=(k,v)=>save("dr",{...DRD,...(pget().dr||{}),[k]:v});
  const flags=()=>{for(const k of ["ob2:","tour:","wel:"])st.set(k+P.code,1)};
- const close=()=>{flags();d.remove();home();window.scrollTo(0,0)};
+ const close=()=>{flags();d.remove();if(typeof fromShow==="function"&&st.get("from:"+P.code,-1)<0)fromShow(true);else home();window.scrollTo(0,0)};
  const sw=(list,cur,attr)=>`<div class="csw">${list.map(c=>`<button class="sw${cur===c[0]?" on":""}" ${attr}="${c[0]}" style="--c:${c[1]}" aria-label="${c[2]||"χρώμα"}"></button>`).join("")}</div>`;
  const car=()=>{const h=d.querySelector(".pv");if(!h)return;h.classList.remove("on");h.innerHTML=CAR(carC(),1);g3Into(h)};
  const man=()=>{const h=d.querySelector(".pv");if(!h)return;h.classList.remove("on");h.innerHTML="";g3Drv(h)};
