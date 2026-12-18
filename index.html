@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v75";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v76";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2644,7 +2644,10 @@ const chH=s=>{let x=5381;for(let i=0;i<s.length;i++)x=((x<<5)+x+s.charCodeAt(i))
 const chMed=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
 const chFmt=s=>Math.floor(s/60)+"′"+String(s%60).padStart(2,"0")+"″";
 /* Challenge: 4 εύκολες, 4 μέτριες, 2 δύσκολες, από τις εύκολες προς τις δύσκολες. Χρόνος ανάλογα με τη δυσκολία. */
-function chQs(m,att){att=att||0;const ls=LEVELS.filter(l=>CHAL_Q[l.id]),left={},slots=[],need=new Map();ls.forEach(l=>left[l.id]=CHAL_Q[l.id]);
+/* Ύλη του Challenge ανά μήνα (σύνολο 10 ερωτήσεις): κάθε μήνας προσθέτει το νέο κεφάλαιο, από Απρίλη επανάληψη όλων. Μετά τον Ιούνη μένει η διάταξη του Ιουνίου. */
+const CHAL_PLAN={"2026-12":{bol:4,okk:3,krou:3},"2027-01":{bol:2,okk:2,krou:3,aer:3},"2027-02":{bol:1,okk:2,krou:2,aer:2,thm:3},"2027-03":{bol:1,okk:1,krou:2,aer:2,thm:2,fld:2},"2027-04":{bol:1,okk:2,krou:2,aer:2,thm:1,fld:2},"2027-05":{bol:1,okk:1,krou:2,aer:1,thm:2,fld:3},"2027-06":{bol:1,okk:1,krou:2,aer:2,thm:2,fld:2}};
+const chalQ=m=>{const ks=Object.keys(CHAL_PLAN).sort();let k=ks[0];ks.forEach(x=>{if(x<=m)k=x});return CHAL_PLAN[k]};
+function chQs(m,att){att=att||0;const Q=chalQ(m),ls=LEVELS.filter(l=>Q[l.id]),left={},slots=[],need=new Map();ls.forEach(l=>left[l.id]=Q[l.id]);
   while(ls.some(l=>left[l.id]>0))ls.forEach(l=>{if(left[l.id]>0){slots.push(l);left[l.id]--}});
   slots.forEach((l,i)=>{const d=[1,1,1,1,2,2,2,2,3,3][i]||2,k=l.id+"|"+d;need.set(k,{l,d,n:(need.has(k)?need.get(k).n:0)+1})});
   const out=[];need.forEach(({l,d,n})=>{let c=l.qs.filter(q=>(+q.diff||2)===d&&!q.tf&&!q.num);if(c.length<n)c=l.qs.filter(q=>!q.num&&!q.tf);
