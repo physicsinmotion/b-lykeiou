@@ -7,7 +7,7 @@ const T={
  chal:["🏆","10 ίδιες ερωτήσεις για όλους κάθε μήνα. Μετράει η καλύτερη προσπάθειά σου."],
  lg:["💎","Όσα περισσότερα XP μαζέψεις μέσα στην εβδομάδα, τόσο ανεβαίνεις λίγκα."],
  med:["🏅","Κάθε μετάλλιο έχει χάλκινο, ασημένιο και χρυσό. Η μπάρα δείχνει πόσο σου λείπει."],
- fr:["🤝","Στείλε τον κωδικό φίλου σου. Αν παίζετε και οι δύο κάθε μέρα, χτίζετε κοινό Strike."],
+ fr:["🤝","Στείλε τον κωδικό φίλου σου. Αν παίζετε και οι δύο κάθε μέρα, χτίζετε κοινό Strike. Βλέπουν μόνο όνομα, όχημα, XP και Strike."],
  pf:["📊","Βλέπεις πού είσαι δυνατός και τι χρειάζεται επανάληψη."],
  gar:["🚗","Με τα XP ξεκλειδώνουν νέα οχήματα, κράνη και αξεσουάρ."]};
 const css=`#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8000;display:flex;gap:12px;align-items:center;max-width:460px;margin:0 auto;padding:14px;border-radius:18px;background:#221d4a;border:1.5px solid #ffc857;box-shadow:0 14px 34px #000a;color:#fff;font-size:15px;line-height:1.35;animation:tipin .45s cubic-bezier(.2,1.4,.4,1) both}
@@ -27,6 +27,7 @@ function where(){
 function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;
   const [k,host]=where();
+  if(k&&host)$.querySelectorAll("details.how").forEach(d=>d.remove());
   if(k&&host&&!host.querySelector(".tipq")){const b=document.createElement("button");b.type="button";b.className="tipq";b.textContent="?";b.setAttribute("aria-label","Τι είναι εδώ;");b.onclick=e=>{e.stopPropagation();document.getElementById("tip")?hide():show(k)};
    host.appendChild(b)}
   if(k===cur)return;cur=k;hide();
