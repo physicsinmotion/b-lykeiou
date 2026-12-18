@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v77";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v78";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2839,7 +2839,7 @@ addEventListener("keydown",e=>{try{if(e.ctrlKey||e.metaKey||e.altKey)return;cons
 const lrpc=(fn,body)=>{try{return fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{}),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){return Promise.resolve(null)}};
 function lans(q,ok,mine){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_push",{p_app:"b",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qid:q.num?"num":String(hq(q.orig||q)),p_qi:S.i+1,p_n:S.qs.length,p_ok:!!ok,p_q:String(q.q||"").slice(0,200),p_mine:String(mine||"").slice(0,100),p_right:String((q.opts&&q.opts[q.ans])||"").slice(0,100)})}catch(e){}}
 function lping(isNew){try{if(!uOn()||!navigator.onLine||document.visibilityState!=="visible")return;lrpc("ping_app",{p_app:"b",p_sid:"b"+U.sid,p_state:U.q?"quiz":"online",p_new:!!isNew})}catch(e){}}
-setInterval(()=>lping(false),30000);
+setInterval(()=>lping(false),60000);
 function lcur(q){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_now",{p_app:"b",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qi:S.i+1,p_n:S.qs.length,p_q:(String(q.q||"")+(q.svg?" 📐[έχει σχήμα]":"")).slice(0,300),p_opts:q.opts?q.opts.slice(0,8).map(o=>String(o).slice(0,100)):[(q.num?"(αριθμητική απάντηση)":"")]})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lping(false)});
 function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"✅ Σήμερα λύθηκαν "+c.tests_today+" τεστ";return""}
