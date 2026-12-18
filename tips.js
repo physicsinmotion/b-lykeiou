@@ -12,7 +12,7 @@ const T={
  gar:["🚗","Με τα XP ξεκλειδώνουν νέα οχήματα, κράνη και αξεσουάρ."]};
 const css=`#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8000;display:flex;gap:12px;align-items:center;max-width:460px;margin:0 auto;padding:14px;border-radius:18px;background:#221d4a;border:1.5px solid #ffc857;box-shadow:0 14px 34px #000a;color:#fff;font-size:15px;line-height:1.35;animation:tipin .45s cubic-bezier(.2,1.4,.4,1) both}
 #tip span{font-size:28px}#tip p{margin:0;flex:1;color:#fff}#tip button{border:0;border-radius:12px;padding:10px 12px;font-family:inherit;font-weight:900;background:#ffc857;color:#1b1830}
-.tipq{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid #ffc85799;background:#0005;color:#ffc857;font-family:inherit;font-weight:900;font-size:16px;padding:0;margin-left:8px;vertical-align:middle;cursor:pointer}
+.tipq{width:30px;height:30px;flex:none;border-radius:50%;border:1.5px solid #ffc85799;background:#0005;color:#ffc857;font-family:inherit;font-weight:900;font-size:16px;padding:0;margin-left:12px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 @keyframes tipin{from{transform:translateY(130%);opacity:0}to{transform:none;opacity:1}}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 const hide=()=>{const e=document.getElementById("tip");if(e)e.remove()};
@@ -23,12 +23,12 @@ function where(){
  if(pov){const h=pov.querySelector("h2");return h&&/γκαράζ/i.test(h.textContent)?["gar",h]:["",null]}
  const h=$.querySelector("h1"),t=h?h.textContent:"",top=$.querySelector(".top");
  const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":"";
- return[k,top||(h&&k?h:null)]}
+ return[k,h&&k?h:null]}
 function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;
   const [k,host]=where();
   if(k&&host&&!host.querySelector(".tipq")){const b=document.createElement("button");b.type="button";b.className="tipq";b.textContent="?";b.setAttribute("aria-label","Τι είναι εδώ;");b.onclick=e=>{e.stopPropagation();document.getElementById("tip")?hide():show(k)};
-   const x=host.querySelector(".xp");x?x.before(b):host.appendChild(b);if(x)b.style.marginLeft="auto"}
+   host.appendChild(b)}
   if(k===cur)return;cur=k;hide();
   if(k&&!st.get("tip:"+P.code+":"+k,0))show(k);
  }catch(e){}}
