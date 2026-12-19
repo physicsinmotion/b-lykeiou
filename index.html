@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v101";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v102";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -3282,7 +3282,7 @@ function hostScreen(msg){try{qeSync()}catch(e){}rstop();document.body.classList.
  <label>Ενότητες</label><div class="hch" id="hu">${LEVELS.map(l=>`<button data-v="${l.id}">${esc(short(l))}</button>`).join("")}</div>
  <label>Δυσκολία</label><div class="hch" id="hd"><button data-v="1">⭐ Εύκολες</button><button data-v="2">⭐⭐ Μέτριες</button><button data-v="3">⭐⭐⭐ Δύσκολες</button></div>
  <label>Τύπος</label><div class="hch" id="ht"><button data-v="tf">Σωστό/Λάθος</button><button data-v="mc">Πολλαπλής επιλογής</button></div>
- ${hRole()==="admin"?`<button class="btn ghost" id="hnewq" style="margin:0 0 8px">➕ Νέα ερώτηση (με γραφική)</button>`:""}<input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
+ ${hRole()==="admin"?`<button class="btn ghost" id="hnewq" style="margin:0 0 8px">➕ Νέα ερώτηση</button>`:""}<input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
  <div class="hsum"><span id="hcnt"></span><span style="display:flex;gap:6px"><button class="btn ghost" id="hrnd" style="width:auto;padding:6px 10px;margin:0">🎲 Τυχαίες</button> <button class="btn ghost" id="hclr" style="width:auto;padding:6px 10px;margin:0">Καθαρισμός</button></span></div>
  <div id="hl"></div>
  <div class="hbar"><div class="hsum"><span style="display:flex;align-items:center;gap:6px">⏱ <select id="htl" style="width:auto;margin:0;padding:6px 8px">${[10,15,20,30,45,60].map(v=>`<option value="${v}"${v===H.tl?" selected":""}>${v}″ / ερώτηση</option>`).join("")}</select></span><span class="hch" style="margin:0"><button id="hmix" class="${H.mix?"on":""}">🔀 Ανακάτεμα σειράς</button></span></div>
