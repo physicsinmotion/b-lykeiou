@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v107";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v108";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1908,6 +1908,7 @@ async function syncPush(){if(!P||!navigator.onLine)return false;try{if(!SY.pulle
 function syncMark(k){if(!syncKey(k))return;clearTimeout(SY.t);SY.t=setTimeout(syncPush,6000)}
 async function syncPull(){if(!P)return{ok:false,ch:false};let r=null;try{r=await Promise.race([lrpc("progress_load",{p_app:"b-lykeiou",p_code:P.code,p_name:P.name}),new Promise(x=>setTimeout(()=>x(null),4000))])}catch(e){}
  if(!r||!r.ok)return{ok:false,ch:false,err:r&&r.err};let ch=false;
+ if(r.data==null&&st.get("syncts:"+P.code,0)){const c0=P.code;try{wipeLocal(c0)}catch(e){}P=null;SY.pulled=0;setTimeout(()=>{try{login();setTimeout(()=>{const e=$$("lge");if(e)e.textContent="Ο λογαριασμός σου έχει διαγραφεί. Μπορείς να ξεκινήσεις από την αρχή."},60)}catch(e){location.reload()}},0);return{ok:false,ch:false,gone:1}}
  if(r.data){const loc=syncPack();for(const b in r.data){const m=b==="mist"?mrgSet(loc[b],r.data[b]):mrg(loc[b],r.data[b]);if(JSON.stringify(m)!==JSON.stringify(loc[b])){ch=true;try{const i=b.indexOf(":");const kk=i<0?b+":"+P.code:b.slice(0,i)+":"+P.code+b.slice(i);localStorage.setItem(SKP+kk,JSON.stringify(m))}catch(e){}}}}
  SY.pulled=1;return{ok:true,ch}}
 /* ---- Ειδοποιήσεις (Web Push) ---- */
