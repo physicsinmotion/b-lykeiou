@@ -25,7 +25,7 @@ function check(){
   if(got){st.set("bonus:"+P.code,bonusXP()+got);msg=(n===S5.length?"🎉 Τα ολοκλήρωσες όλα! ":"✓ Μπράβο! ")+"+"+got+" XP";try{sfx.streak()}catch(e){}home();return}
   const i=done.indexOf(false),c=document.createElement("div");c.id="fsc";
   c.innerHTML=`<div class="fh">Τα πρώτα σου βήματα<small>${n}/${S5.length} · +10 XP</small></div><div class="fd">${S5.map((z,k)=>`<i class="${done[k]?"ok":k===i?"nx":""}" title="${z[2]}">${done[k]?"✓":z[1]}</i>`).join("")}</div>${msg?`<div class="fw">${msg}</div>`:""}${i>=0?`<button type="button">${S5[i][1]} ${S5[i][2]} ›</button>`:""}`;
-  msg="";let an=$.querySelector(".hmm,#ft,.daily")||grid;while(an.parentNode&&an.parentNode!==$)an=an.parentNode;(an.parentNode===$?an:grid).before(c);
+  msg="";let an=$.querySelector(".hmm,#ft,.daily")||grid;while(an.parentNode&&an.parentNode!==$)an=an.parentNode;if(an.parentNode===$&&an.classList.contains("hmm"))an.after(c);else (an.parentNode===$?an:grid).before(c);
   const b=c.querySelector("button");if(b)b.onclick=S5[i][4];
  }catch(e){}}
 let t=0;new MutationObserver(()=>{if(!t)t=setTimeout(()=>{t=0;check()},250)}).observe($,{childList:true,subtree:true});
