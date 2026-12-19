@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v102";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v103";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -677,6 +677,7 @@ function login(){setBg("bol");document.body.classList.add("sg");
   $$("go").onclick=async()=>{const name=$$("n").value.trim().slice(0,40),code=$$("c").value.trim().toUpperCase(),sch=$$("sc")?schClean($$("sc").value):((P&&P.school)||""),e=$$("lge"),g=$$("go");e.textContent="";
     if(!name||!code){e.textContent="Συμπλήρωσε όνομα και κωδικό.";return}
     if(!/^[\p{L}\p{N}_-]{3,16}$/u.test(code)){e.textContent="Ο κωδικός πρέπει να έχει 3 έως 16 γράμματα ή αριθμούς (χωρίς κενά).";return}
+    {g.disabled=true;g.textContent="Έλεγχος…";let rc=null;try{rc=await Promise.race([lrpc("reg_check",{p_app:"b-lykeiou",p_code:code,p_name:name}),new Promise(x=>setTimeout(()=>x(null),6000))])}catch(x){}g.disabled=false;g.textContent="▶ Ξεκίνα";if(rc&&rc.s==="name_taken"){e.textContent="Αυτό το όνομα χρησιμοποιείται ήδη από άλλον μαθητή. Διάλεξε άλλο, π.χ. πρόσθεσε το αρχικό του επωνύμου σου.";return}if(rc&&rc.s==="code_taken"){e.textContent="Αυτός ο κωδικός χρησιμοποιείται ήδη. Διάλεξε διαφορετικό κωδικό. Αν είναι δικός σου, γράψε το ίδιο όνομα που είχες βάλει την πρώτη φορά.";return}if(rc&&rc.err==="wait"){e.textContent="Πολλές προσπάθειες. Περίμενε λίγο και ξαναδοκίμασε.";return}}
     if(RESULTS_URL){g.disabled=true;g.textContent="Έλεγχος…";let s=null;
       try{const d=await Promise.race([fetch(RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=claim&key="+encodeURIComponent(RESULTS_KEY)+"&code="+encodeURIComponent(code)+"&name="+encodeURIComponent(name)+"&school="+encodeURIComponent(sch)).then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]);s=d&&d.status}catch(x){s=null}
       g.disabled=false;g.textContent="▶ Ξεκίνα";
