@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Νέα ερώτηση</title>
+<meta name="claude:search" content="Δημιουργία νέας ερώτησης Φυσικής για κινητό: επιλέγεις Σωστό/Λάθος ή πολλαπλής επιλογής, γράφεις την ερώτηση, προσθέτεις γραφική παράσταση (x–t, u–t, a–t, s–t, F–x, F–t) και βλέπεις προεπισκόπηση όπως θα την δει ο μαθητής. Σκούρο θέμα με κίτρινες γραμμές σε πλέγμα.">
+<style>
+:root{--bg:#0f1830;--card:#17233f;--card2:#1e2d50;--line:#32456f;--ink:#eef2ff;--mute:#9fb0d6;--acc:#ffc857;--acc2:#ff9a3d;--ok:#4cd9a0;--bad:#ff7a8a;color-scheme:dark}
+/* διάταξη: ροή οθονών (τύπος, ερώτηση, γραφική, προεπισκόπηση) με σταθερή μπάρα κάτω στη γραφική */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:0 0 90px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+h1{font-size:20px;margin:14px 0 2px;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:0 0 10px}
+h2{font-size:15px;margin:18px 0 8px;letter-spacing:.2px}
+.steps{display:flex;gap:6px;margin:12px 0 4px}
+.steps span{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mute);border-bottom:3px solid var(--line);padding-bottom:6px}
+.steps span.on{color:var(--acc);border-color:var(--acc)}
+.steps span.done{color:var(--ok);border-color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+.note{font-size:13px;color:var(--mute)}
+.big{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.big b{display:block;font-size:17px;margin-bottom:2px}
+.big span{color:var(--mute);font-size:14px}
+.big:active{border-color:var(--acc)}
+label.l{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
+textarea,input.tx{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px}
+textarea{min-height:84px;resize:vertical}
+.opt{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.opt .let{width:22px;font-weight:700;color:var(--mute);text-align:center}
+.opt input.tx{flex:1}
+.rd{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--line);background:var(--card2);color:transparent;font-weight:900;font-size:18px;line-height:1}
+.rd.on{background:var(--ok);border-color:var(--ok);color:#06241a}
+.tf{display:flex;gap:8px}
+.tf button{flex:1;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font-weight:800;font-size:17px;color:var(--mute)}
+.tf button.on{border-color:var(--ok);color:var(--ok);background:rgba(76,217,160,.12)}
+.stars button{background:none;border:0;font-size:30px;padding:2px 4px;color:var(--line)}
+.stars button.on{color:var(--acc)}
+.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:800;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1400}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.btn.full{width:100%}
+.link{background:none;border:0;color:var(--acc);padding:6px 0;font-size:14px}
+.badge{display:inline-block;font-size:12px;font-weight:800;color:#1a1400;background:var(--acc);border-radius:8px;padding:2px 8px}
+.figbox{border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0,#243a6b,#14203d);padding:6px}
+.figbox svg{display:block;width:100%;height:auto}
+.thumb{width:130px;flex:none}
+.warn{color:var(--bad);font-size:13px;margin-top:6px}
+.pq{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pq .q{font-weight:700;font-size:17px;margin:6px 0 10px;white-space:pre-wrap}
+.po{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--card2);border-radius:14px;padding:12px;margin-top:8px;font-size:16px}
+.po i{font-style:normal;font-weight:800;color:var(--mute);width:20px;text-align:center}
+.po.right{border-color:var(--ok);background:rgba(76,217,160,.14)}
+.po.wrong{border-color:var(--bad);background:rgba(255,122,138,.12)}
+.why{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.4);font-size:15px;white-space:pre-wrap}
+.stick{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 88%,transparent);padding:8px 0 10px}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.32);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 4px;font-weight:700;color:var(--mute)}
+.seg button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1a1400}
+.seg.g6{display:grid;grid-template-columns:repeat(6,1fr)}
+.seg.g6 button{padding:9px 0;font-size:13px}
+.fig{margin-top:8px;border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 0,#243a6b,#14203d);padding:6px;touch-action:pan-y}
+.fig.free{touch-action:none}
+.fig svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.hint{font-size:13px;color:var(--mute);margin:6px 2px 0;min-height:19px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);flex:1 1 110px}
+.num{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card2)}
+.num button{width:42px;border:0;background:transparent;font-size:20px;font-weight:700;color:var(--acc)}
+.num input{width:100%;min-width:0;border:0;background:transparent;text-align:center;font-weight:700;padding:10px 0}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;font-size:14px}
+.chip.on{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:700}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.sh b{font-size:15px}
+.sh .x{background:none;border:0;color:var(--bad);font-size:14px;padding:6px}
+.kinds{display:flex;gap:4px;margin-bottom:8px}
+.kinds button{flex:1;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:9px 2px;font-size:13px;font-weight:700;color:var(--mute)}
+.kinds button.on{border-color:var(--acc);color:var(--acc);background:rgba(255,200,87,.12)}
+.facts{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.facts b{color:var(--ink)}
+.facts .t{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(15,24,48,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:560px;margin:0 auto;display:flex;gap:8px}
+.bar .btn{flex:1}
+.bar .btn.ghost{flex:0 0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 id="hh">Νέα ερώτηση</h1><button class="link" id="xclose">✕ Κλείσιμο</button></div><p class="sub" id="unitl" hidden></p>
+  <div class="steps" id="steps"><span data-s="1">1 Τύπος</span><span data-s="2">2 Ερώτηση</span><span data-s="3">3 Προεπισκόπηση</span></div>
+
+  <section id="scrType">
+    <p class="sub">Τι είδους ερώτηση θες να φτιάξεις;</p>
+    <button class="big" data-type="tf"><b>Σωστό / Λάθος</b><span>Μια πρόταση. Ο μαθητής επιλέγει αν είναι σωστή ή λανθασμένη.</span></button>
+    <button class="big" data-type="mc"><b>Πολλαπλής επιλογής</b><span>Όσες επιλογές θέλεις (2 έως 6), μία σωστή.</span></button>
+  </section>
+
+  <section id="scrForm" hidden></section>
+
+  <section id="scrGraph" hidden>
+    <div class="stick">
+      <div class="seg g6" id="gtabs" role="tablist" aria-label="Είδος γραφικής παράστασης">
+        <button data-g="x" role="tab">x–t</button>
+        <button data-g="u" role="tab">u–t</button>
+        <button data-g="a" role="tab">a–t</button>
+        <button data-g="s" role="tab">s–t</button>
+        <button data-g="Fx" role="tab">F–x</button>
+        <button data-g="Ft" role="tab">F–t</button>
+      </div>
+      <div class="fig" id="fig"></div>
+      <div class="hint" id="hint"></div>
+    </div>
+    <div class="seg" id="modes" style="margin-top:6px">
+      <button data-m="mot">Κινήσεις</button>
+      <button data-m="free">Ελεύθερο σχέδιο</button>
+    </div>
+    <div id="panel"></div>
+    <h2>Εμφάνιση</h2>
+    <div class="card"><div class="row" id="opts">
+      <button class="chip" data-o="grid">Πλέγμα</button>
+      <button class="chip" data-o="nums">Αριθμοί στους άξονες</button>
+      <button class="chip" data-o="dots">Κουκκίδες στις αλλαγές</button>
+      <button class="chip" data-o="pts">Τιμές από τα σημεία</button>
+      <button class="chip" data-o="guides">Διακεκομμένες γραμμές</button>
+    </div></div>
+    <h2>Στοιχεία για τις απαντήσεις</h2>
+    <div class="card"><div class="facts" id="facts"></div></div>
+  </section>
+
+  <section id="scrPrev" hidden></section>
+</div>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <button class="btn ghost" id="gcancel">Ακύρωση</button>
+  <button class="btn" id="gdone">Έτοιμο, πίσω στην ερώτηση</button>
+</div></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var W=360,H=250,ML=46,MR=56,MT=20,MB=32;
+var LAB={x:["x (m)","t (s)"],u:["u (m/s)","t (s)"],a:["a (m/s²)","t (s)"],s:["s (m)","t (s)"],Fx:["F (N)","x (m)"],Ft:["F (N)","t (s)"]};
+var HN={x:"t",u:"t",a:"t",s:"t",Fx:"x",Ft:"t"},HU={x:"s",u:"s",a:"s",s:"s",Fx:"m",Ft:"s"};
+var YN={x:"x",u:"u",a:"a",s:"s",Fx:"F",Ft:"F"},YU={x:"m",u:"m/s",a:"m/s²",s:"m",Fx:"N",Ft:"N"};
+var MOTG={x:1,u:1,a:1,s:1};
+var KIND={rest:"Ηρεμία",uni:"Ε.Ο.Κ.",acc:"Ε.Ο.Μ.Κ."};
+var LET=["Α","Β","Γ","Δ","Ε","Ζ"];
+
+function newS(g){return{g:g||"u",mode:"mot",opt:{grid:true,nums:true,dots:true,pts:true,guides:true},x0:0,u0:0,
+ segs:[{k:"acc",d:3,v:0,a:2},{k:"uni",d:3,v:6,a:0},{k:"acc",d:2,v:0,a:-3}],
+ free:{x:[{t:0,y:0},{t:4,y:8},{t:8,y:8},{t:10,y:2}],u:[{t:0,y:0},{t:4,y:8},{t:7,y:8},{t:10,y:-4}],a:[{t:0,y:2},{t:4,y:2},{t:4,y:0},{t:7,y:0},{t:7,y:-3},{t:10,y:-3}],
+  s:[{t:0,y:0},{t:4,y:8},{t:8,y:8},{t:10,y:14}],Fx:[{t:0,y:0},{t:4,y:6},{t:8,y:6},{t:10,y:2}],Ft:[{t:0,y:4},{t:5,y:4},{t:5,y:0},{t:10,y:0}]},
+ view:{x:{tmax:10,ymin:0,ymax:10,st:.5,sy:1},u:{tmax:10,ymin:-5,ymax:10,st:.5,sy:1},a:{tmax:10,ymin:-4,ymax:4,st:.5,sy:.5},s:{tmax:10,ymin:0,ymax:16,st:.5,sy:1},Fx:{tmax:10,ymin:0,ymax:10,st:.5,sy:1},Ft:{tmax:10,ymin:-5,ymax:10,st:.5,sy:1}},
+ sel:-1}}
+var S=newS();
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function isFree(){return !(MOTG[S.g]&&S.mode==="mot")}
+
+var Q={type:null,text:"",opts:["","","",""],ans:0,tf:0,why:"",diff:1,fig:null};
+var cur="type";
+
+function r2(n){return Math.round(n*100)/100}
+function fmt(n){return String(r2(n)).replace(".",",").replace("-","−")}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function niceStep(range){var raw=range/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+
+function simulate(){
+  var t=0,x=S.x0,u=S.u0,out=[];
+  S.segs.forEach(function(s){
+    var d=Math.max(.1,+s.d||1),u1,a;
+    if(s.k==="rest"){u=0;a=0;u1=0}
+    else if(s.k==="uni"){u=+s.v||0;a=0;u1=u}
+    else{a=+s.a||0;u1=u+a*d}
+    out.push({k:s.k,t0:t,t1:t+d,x0:x,x1:x+u*d+.5*a*d*d,u0:u,u1:u1,a:a});
+    x=x+u*d+.5*a*d*d;u=u1;t+=d;
+  });
+  return out;
+}
+function dataFor(g){
+  if(isFree()){return S.free[g].map(function(p){return{t:p.t,y:p.y,s:p.s}})}
+  var P=simulate(),pts=[];
+  if(g==="s"){
+    var cum=0;pts.push({t:0,y:0});
+    P.forEach(function(p){
+      var d=p.t1-p.t0,prev=p.x0,N=24;
+      for(var j=1;j<=N;j++){var tau=d*j/N,xx=p.x0+p.u0*tau+.5*p.a*tau*tau;cum+=Math.abs(xx-prev);prev=xx;pts.push({t:p.t0+tau,y:cum,nd:j<N})}
+    });
+    return pts;
+  }
+  P.forEach(function(p,i){
+    if(g==="x"){if(i===0)pts.push({t:p.t0,y:p.x0});pts.push({t:p.t1,y:p.x1,q:(p.k==="acc"),c:{t:(p.t0+p.t1)/2,y:p.x0+p.u0*(p.t1-p.t0)/2}})}
+    else if(g==="u"){if(i===0)pts.push({t:p.t0,y:p.u0});pts.push({t:p.t1,y:p.u1})}
+    else{pts.push({t:p.t0,y:p.a});pts.push({t:p.t1,y:p.a})}
+  });
+  return pts;
+}
+function viewFor(g,pts){
+  if(isFree())return S.view[g];
+  var tmax=pts.length?pts[pts.length-1].t:10,mn=0,mx=0;
+  pts.forEach(function(p){mn=Math.min(mn,p.y);mx=Math.max(mx,p.y)});
+  var range=Math.max(mx-mn,1),sy=niceStep(range),
+      ymax=Math.ceil(mx/sy-1e-9)*sy,ymin=Math.floor(mn/sy+1e-9)*sy;
+  if(ymax===ymin){ymax+=sy}
+  return{tmax:tmax,ymin:ymin,ymax:ymax,st:1,sy:sy,ts:niceStep(tmax)}
+}
+
+function tickList(lo,hi,step,pxPer,gap,both){
+  var n=Math.max(1,Math.ceil(gap/(step*pxPer))),a=[],k,v;
+  for(k=Math.ceil(lo/step-1e-9);k*step<=hi+1e-9;k++){v=r2(k*step);if(Math.abs(v)>1e-9&&k%n===0)a.push(v)}
+  var ends=[hi];if(both&&lo<0)ends.push(lo);
+  ends.forEach(function(e){
+    a=a.filter(function(v){return Math.abs(v-e)*pxPer>=gap||v===e});
+    if(a.indexOf(e)<0)a.push(e)});
+  return a;
+}
+function tickPts(vals,pxPer,gap){
+  var u=[];vals.forEach(function(v){v=r2(v);if(Math.abs(v)>1e-9&&u.indexOf(v)<0)u.push(v)});
+  u.sort(function(a,b){return a-b});
+  var out=[],last=null;
+  u.forEach(function(v){
+    if(Math.abs(v)*pxPer<gap*.8)return;
+    if(last!==null&&(v-last)*pxPer<gap)return;
+    out.push(v);last=v});
+  return out;
+}
+var drag=null;
+function build(g,handles){
+  var pts=dataFor(g),v=viewFor(g,pts),tmax=v.tmax,ymin=v.ymin,ymax=v.ymax,free=isFree();
+  var ts=v.ts||niceStep(tmax),ys=v.sy;
+  if(free){ys=v.sy;ts=v.st}
+  var pw=W-ML-MR,ph=H-MT-MB,
+      X=function(t){return ML+t/tmax*pw},Y=function(y){return MT+(ymax-y)/(ymax-ymin)*ph},
+      y0=Y(Math.min(Math.max(0,ymin),ymax)),o=[],k,val;
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="system-ui,Roboto,Arial,sans-serif"><rect width="'+W+'" height="'+H+'" rx="14" fill="#16254a"/>');
+  if(S.opt.grid){
+    var ng=0;
+    for(k=Math.ceil(ymin/ys-1e-9);k*ys<=ymax+1e-9&&ng<80;k++,ng++){val=k*ys;if(Math.abs(val)<1e-9)continue;o.push('<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Y(val)+'" y2="'+Y(val)+'" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>')}
+    ng=0;
+    for(k=1;k*ts<=tmax+1e-9&&ng<80;k++,ng++){o.push('<line y1="'+MT+'" y2="'+(H-MB)+'" x1="'+X(k*ts)+'" x2="'+X(k*ts)+'" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>')}
+  }
+  o.push('<g stroke="#aab4cc" stroke-width="2.5" stroke-linecap="round">'
+    +'<line x1="'+ML+'" y1="'+(H-MB+8)+'" x2="'+ML+'" y2="'+(MT-4)+'"/>'
+    +'<line x1="'+(ML-8)+'" y1="'+y0+'" x2="'+(W-MR+28)+'" y2="'+y0+'"/></g>');
+  o.push('<path d="M'+ML+' '+(MT-12)+' l-5 10 h10z" fill="#aab4cc"/><path d="M'+(W-MR+36)+' '+y0+' l-10 -5 v10z" fill="#aab4cc"/>');
+  o.push('<text x="'+(ML+8)+'" y="'+(MT-6)+'" font-size="13" fill="#eef2ff">'+LAB[g][0]+'</text>');
+  o.push('<text x="'+(W-3)+'" y="'+(y0-10)+'" font-size="13" fill="#eef2ff" text-anchor="end">'+LAB[g][1]+'</text>');
+  if(S.opt.nums){
+    var yl,tl;
+    if(S.opt.pts){
+      var kp=pts.filter(function(p){return !p.nd});
+      yl=tickPts(kp.map(function(p){return p.y}),ph/(ymax-ymin),15);
+      tl=tickPts(kp.map(function(p){return p.t}),pw/tmax,30);
+    }else{
+      yl=tickList(ymin,ymax,ys,ph/(ymax-ymin),15,true);tl=tickList(0,tmax,ts,pw/tmax,30,false);
+    }
+    yl.forEach(function(val){
+      o.push('<line x1="'+(ML-4)+'" x2="'+(ML+4)+'" y1="'+Y(val)+'" y2="'+Y(val)+'" stroke="#aab4cc" stroke-width="2"/><text x="'+(ML-8)+'" y="'+(Y(val)+4)+'" font-size="11" fill="#cfd8ee" text-anchor="end">'+fmt(val)+'</text>')});
+    tl.forEach(function(val){
+      o.push('<line y1="'+(y0-4)+'" y2="'+(y0+4)+'" x1="'+X(val)+'" x2="'+X(val)+'" stroke="#aab4cc" stroke-width="2"/><text x="'+X(val)+'" y="'+(y0+(y0>H-MB-16?-9:17))+'" font-size="11" fill="#cfd8ee" text-anchor="middle">'+fmt(val)+'</text>')});
+  }
+  o.push('<text x="'+(ML-6)+'" y="'+(y0+(y0>H-MB-16?-8:16))+'" font-size="11" fill="#cfd8ee" text-anchor="end">0</text>');
+  if(S.opt.guides){
+    pts.forEach(function(p){
+      if(p.nd)return;
+      if(p.t>1e-9)o.push('<line x1="'+X(p.t)+'" x2="'+X(p.t)+'" y1="'+Y(p.y)+'" y2="'+y0+'" stroke="#ffffff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      if(Math.abs(p.y)>1e-9)o.push('<line x1="'+ML+'" x2="'+X(p.t)+'" y1="'+Y(p.y)+'" y2="'+Y(p.y)+'" stroke="#ffffff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 3"/>');
+    });
+  }
+  var d="";
+  if(g==="a"&&!free){
+    var P=simulate();
+    P.forEach(function(p,i){
+      o.push('<line x1="'+X(p.t0)+'" x2="'+X(p.t1)+'" y1="'+Y(p.a)+'" y2="'+Y(p.a)+'" stroke="#ffc857" stroke-width="4" stroke-linecap="round"/>');
+      if(i>0){var q=P[i-1];if(Math.abs(q.a-p.a)>1e-9)o.push('<line x1="'+X(p.t0)+'" x2="'+X(p.t0)+'" y1="'+Y(q.a)+'" y2="'+Y(p.a)+'" stroke="#ffc857" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="4 4"/>')}
+    });
+  }else{
+    pts.forEach(function(p,i){
+      if(i===0)d+="M"+X(p.t)+" "+Y(p.y);
+      else if((p.s==="up"||p.s==="down")&&p.t>pts[i-1].t){
+        var y0p=pts[i-1].y,cyv=p.s==="up"?Math.min(y0p,p.y):Math.max(y0p,p.y);
+        d+=" Q"+X((pts[i-1].t+p.t)/2)+" "+Y(cyv)+" "+X(p.t)+" "+Y(p.y)}
+      else if(p.q&&p.c)d+=" Q"+X(p.c.t)+" "+Y(p.c.y)+" "+X(p.t)+" "+Y(p.y);
+      else d+=" L"+X(p.t)+" "+Y(p.y);
+    });
+    if(d)o.push('<path d="'+d+'" fill="none" stroke="#ffc857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
+  }
+  if(S.opt.dots){
+    var seen={};
+    pts.forEach(function(p){if(p.nd)return;var key=p.t+"_"+p.y;if(seen[key])return;seen[key]=1;o.push('<circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="3.6" fill="#ffc857" stroke="#14203d" stroke-width="1.5"/>')});
+  }
+  if(handles){
+    S.free[g].forEach(function(p,i){
+      var on=i===S.sel;
+      o.push('<g data-i="'+i+'"><circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="'+(on?9:7)+'" fill="'+(on?"#ffffff":"#ffc857")+'" stroke="#14203d" stroke-width="2.5"/>'
+        +'<circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="22" fill="transparent"/></g>');
+    });
+  }
+  if(handles&&drag!==null&&S.free[g][drag]){
+    var dp=S.free[g][drag],cx=X(dp.t),cy=Y(dp.y);
+    o.push('<line x1="'+cx+'" x2="'+cx+'" y1="'+cy+'" y2="'+y0+'" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4"/><line x1="'+ML+'" x2="'+cx+'" y1="'+cy+'" y2="'+cy+'" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4"/>');
+    var tx=HN[g]+" = "+fmt(dp.t)+" "+HU[g]+",  "+YN[g]+" = "+fmt(dp.y)+" "+YU[g],bw=tx.length*6.6+14,
+        bx=Math.min(Math.max(cx-bw/2,2),W-bw-2),by=cy-48<MT?cy+18:cy-48;
+    o.push('<g><rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="26" rx="8" fill="#0b1226" stroke="#ffc857" stroke-width="1.5"/><text x="'+(bx+bw/2)+'" y="'+(by+17.5)+'" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">'+tx+'</text></g>');
+  }
+  o.push('</svg>');
+  return {svg:o.join(""),tmax:tmax,ymin:ymin,ymax:ymax,pw:pw,ph:ph};
+}
+
+
+function toSpec(){var g=S.g,v=S.view[g],O=S.opt;
+  return{g:g,m:S.mode,x0:S.x0,u0:S.u0,sg:S.segs.map(function(s){return[s.k,s.d,s.v,s.a]}),
+   p:S.free[g].map(function(p){return p.s?[p.t,p.y,p.s]:[p.t,p.y]}),v:[v.tmax,v.ymin,v.ymax,v.st,v.sy],
+   o:[O.grid,O.nums,O.dots,O.pts,O.guides].map(function(b){return b?1:0})}}
+function fromSpec(sp){var g=LAB[sp.g]?sp.g:"u",s=newS(g);s.mode=sp.m==="free"?"free":"mot";s.x0=+sp.x0||0;s.u0=+sp.u0||0;
+  if(sp.sg&&sp.sg.length)s.segs=sp.sg.map(function(a){return{k:a[0]==="rest"||a[0]==="acc"?a[0]:"uni",d:+a[1]||1,v:+a[2]||0,a:+a[3]||0}});
+  s.free[g]=(sp.p||[]).map(function(a){return{t:+a[0]||0,y:+a[1]||0,s:a[2]==="up"||a[2]==="down"?a[2]:undefined}});
+  if(sp.v&&sp.v.length>=5)s.view[g]={tmax:+sp.v[0]||10,ymin:+sp.v[1]||0,ymax:+sp.v[2]||10,st:+sp.v[3]||.5,sy:+sp.v[4]||1};
+  if(sp.o&&sp.o.length>=5)s.opt={grid:!!sp.o[0],nums:!!sp.o[1],dots:!!sp.o[2],pts:!!sp.o[3],guides:!!sp.o[4]};
+  return s}
+function svgOf(sp){var keep=S;S=fromSpec(sp);try{return build(S.g,false).svg}finally{S=keep}}
+var MODE="new",MAXD=3;
+function post(m){try{parent.postMessage(m,location.origin)}catch(x){}}
+function facts(){
+  var el=$("facts"),h="";
+  if(isFree()){el.innerHTML='<div>Στο ελεύθερο σχέδιο δεν υπάρχουν υπολογισμένα στοιχεία.'+(MOTG[S.g]?' Διάλεξε «Κινήσεις» για να έχεις μετατόπιση και ταχύτητες.':'')+'</div>';return}
+  var P=simulate(),dist=0;
+  P.forEach(function(p){
+    var dx=p.x1-p.x0;
+    h+='<div class="t"><span>'+KIND[p.k]+' · '+fmt(p.t0)+'–'+fmt(p.t1)+' s</span><b>Δx = '+fmt(dx)+' m</b></div>';
+    if(p.k==="acc"&&p.a!==0&&p.u0*p.u1<0){var tt=-p.u0/p.a,xm=p.u0*tt+.5*p.a*tt*tt;dist+=Math.abs(xm)+Math.abs(dx-xm)}else dist+=Math.abs(dx);
+  });
+  var T=P.length?P[P.length-1].t1:0,tot=P.length?P[P.length-1].x1-S.x0:0;
+  h+='<div class="t"><span>Συνολική μετατόπιση</span><b>'+fmt(tot)+' m</b></div>';
+  h+='<div class="t"><span>Συνολικό διάστημα</span><b>'+fmt(dist)+' m</b></div>';
+  h+='<div class="t"><span>Μέση ταχύτητα (0–'+fmt(T)+' s)</span><b>'+(T?fmt(tot/T):"0")+' m/s</b></div>';
+  h+='<div class="t"><span>Τελική ταχύτητα</span><b>'+fmt(P.length?P[P.length-1].u1:S.u0)+' m/s</b></div>';
+  el.innerHTML=h;
+}
+
+function numBox(id,val,step,lab){
+  return '<label class="f">'+lab+'<span class="num"><button type="button" data-st="'+id+':-'+step+'" aria-label="Μείωση">−</button><input id="'+id+'" inputmode="decimal" value="'+String(r2(val)).replace(".",",")+'" aria-label="'+lab+'"><button type="button" data-st="'+id+':'+step+'" aria-label="Αύξηση">+</button></span></label>';
+}
+function readNum(id){var v=parseFloat(String($(id).value).replace(",","."));return isFinite(v)?v:0}
+function panel(){
+  var p=$("panel"),h="",g=S.g;
+  $("modes").hidden=!MOTG[g];
+  if(!isFree()){
+    h+='<h2>Αρχικές συνθήκες</h2><div class="card"><div class="row">'+numBox("x0",S.x0,1,"Αρχική θέση x₀ (m)")+numBox("u0",S.u0,1,"Αρχική ταχύτητα u₀ (m/s)")+'</div></div>';
+    h+='<h2>Κινήσεις (με τη σειρά)</h2>';
+    var t=0;
+    S.segs.forEach(function(s,i){
+      var t1=t+s.d;
+      h+='<div class="card" data-s="'+i+'"><div class="sh"><b>'+(i+1)+'. Από '+fmt(t)+' έως '+fmt(t1)+' s</b>'+(S.segs.length>1?'<button class="x" data-del="'+i+'">Διαγραφή</button>':'')+'</div>'
+        +'<div class="kinds">'+["rest","uni","acc"].map(function(k){return '<button data-k="'+i+':'+k+'" class="'+(s.k===k?"on":"")+'">'+KIND[k]+'</button>'}).join("")+'</div>'
+        +'<div class="row">'+numBox("e"+i,t1,1,"Μέχρι τη χρονική στιγμή t (s)")
+        +(s.k==="uni"?numBox("v"+i,s.v,1,"Ταχύτητα u (m/s)"):s.k==="acc"?numBox("a"+i,s.a,.5,"Επιτάχυνση a (m/s²)"):'')+'</div>'
+        +(s.k==="acc"?'<div class="note" style="margin-top:6px">Ξεκινά με την ταχύτητα που έχει στο τέλος της προηγούμενης κίνησης.</div>':'')+'</div>';
+      t=t1;
+    });
+    h+='<div class="row"><button class="btn full" id="add">+ Προσθήκη κίνησης</button></div>';
+    h+='<h2>Έτοιμα παραδείγματα</h2><div class="row"><button class="chip" data-pre="1">Στάση – Ε.Ο.Κ. – Στάση</button><button class="chip" data-pre="2">Επιτάχυνση – σταθερή – φρενάρισμα</button><button class="chip" data-pre="3">Πάει και γυρίζει πίσω</button></div>';
+  }else{
+    var v=S.view[g],pt=S.free[g][S.sel],hn=HN[g],hu=HU[g],yn=YN[g];
+    h+='<h2>Σχεδίαση με το δάχτυλο</h2><div class="card"><div class="note" style="margin:0 0 8px">Πάτα στο πλέγμα για νέο σημείο. Σύρε ένα σημείο για να το μετακινήσεις. Πάτα σε σημείο για να το επιλέξεις και να το διαγράψεις ή να γράψεις ακριβείς τιμές. Δύο σημεία στην ίδια τιμή του οριζόντιου άξονα κάνουν κάθετο άλμα.</div>';
+    if(pt){
+      h+='<div class="row">'+numBox("pt",pt.t,v.st,hn+" του σημείου ("+hu+")")+numBox("py",pt.y,v.sy,yn+" του σημείου ("+YU[g]+")")+'</div>';
+      h+=(S.sel>0?'<div class="note" style="margin:10px 0 6px">Γραμμή από το προηγούμενο σημείο μέχρι αυτό</div><div class="row">'+[["line","Ευθεία"],["up","Καμπύλη ∪ κοίλα πάνω"],["down","Καμπύλη ∩ κοίλα κάτω"]].map(function(c){return '<button class="chip'+((pt.s||"line")===c[0]?" on":"")+'" data-sty="'+c[0]+'">'+c[1]+'</button>'}).join("")+'</div><div class="row" style="margin-top:6px"><button class="chip" data-styall="1">Εφάρμοσε σε όλες τις γραμμές</button></div>':'<div class="note" style="margin-top:8px">Το πρώτο σημείο δεν έχει γραμμή πριν από αυτό. Διάλεξε το επόμενο σημείο.</div>');
+      h+='<div class="row" style="margin-top:8px"><button class="btn bad" id="pdel">Διαγραφή σημείου</button><button class="btn ghost" id="pnone">Τέλος επιλογής</button></div>';
+    }else h+='<div class="note">Κανένα σημείο επιλεγμένο.</div>';
+    h+='</div><h2>Πλέγμα</h2><div class="card"><div class="row">'+numBox("vt",v.tmax,1,"Τελικό "+hn+" ("+hu+")")+numBox("vmax",v.ymax,1,"Μέγιστο "+yn)+numBox("vmin",v.ymin,1,"Ελάχιστο "+yn)+'</div><div class="row" style="margin-top:8px">'+numBox("vst",v.st,.25,"Βήμα "+hn)+numBox("vsy",v.sy,.5,"Βήμα "+yn)+'</div><div class="row" style="margin-top:8px"><button class="btn ghost" id="pclr">Καθαρισμός γραμμής</button></div></div>';
+  }
+  p.innerHTML=h;
+}
+
+var lastB=null;
+function draw(){
+  var free=isFree(),b=build(S.g,free);lastB=b;
+  $("fig").innerHTML=b.svg;$("fig").className="fig"+(free?" free":"");
+  document.querySelectorAll("#gtabs button").forEach(function(x){x.classList.toggle("on",x.dataset.g===S.g)});
+  document.querySelectorAll("#modes button").forEach(function(x){x.classList.toggle("on",x.dataset.m===(free&&MOTG[S.g]?"free":S.mode))});
+  document.querySelectorAll("#opts .chip").forEach(function(x){x.classList.toggle("on",!!S.opt[x.dataset.o])});
+  $("hint").textContent=free?"Το σημείο εμφανίζεται πάνω από το δάχτυλό σου, με τις συντεταγμένες του. Σύρε για να το βάλεις ακριβώς.":"Οι γραφικές x–t, u–t, a–t και s–t βγαίνουν συνεπείς μεταξύ τους από τις κινήσεις.";
+  facts();
+}
+function all(){panel();draw()}
+
+$("gtabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.g=b.dataset.g;S.sel=-1;all()};
+$("modes").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;S.sel=-1;all()};
+$("opts").onclick=function(e){var b=e.target.closest("button");if(!b)return;S.opt[b.dataset.o]=!S.opt[b.dataset.o];draw()};
+
+function clampT(i,t){var arr=S.free[S.g],lo=i>0?arr[i-1].t:0,hi=i<arr.length-1?arr[i+1].t:S.view[S.g].tmax;return Math.min(Math.max(t,lo),hi)}
+function snap(v,s){return r2(Math.round(v/s)*s)}
+function applyField(id){
+  var v=readNum(id),m;
+  if(id==="x0"){S.x0=v}else if(id==="u0"){S.u0=v}
+  else if((m=/^e(\d+)$/.exec(id))){var i=+m[1],t0=0;for(var j=0;j<i;j++)t0+=S.segs[j].d;S.segs[i].d=Math.max(.5,r2(v-t0))}
+  else if((m=/^v(\d+)$/.exec(id)))S.segs[+m[1]].v=v;
+  else if((m=/^a(\d+)$/.exec(id)))S.segs[+m[1]].a=v;
+  else if(id==="pt"){var p=S.free[S.g][S.sel];if(p)p.t=clampT(S.sel,v)}
+  else if(id==="py"){var q=S.free[S.g][S.sel];if(q)q.y=v}
+  else{var w=S.view[S.g];
+    if(id==="vt")w.tmax=Math.max(1,v);else if(id==="vmax")w.ymax=Math.max(v,w.ymin+1);else if(id==="vmin")w.ymin=Math.min(v,w.ymax-1);
+    else if(id==="vst")w.st=Math.max(.05,v);else if(id==="vsy")w.sy=Math.max(.05,v)}
+}
+$("panel").onchange=function(e){if(e.target.tagName==="INPUT"){applyField(e.target.id);all()}};
+$("panel").onclick=function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.st){var a=b.dataset.st.split(":"),id=a[0],inp=$(id);inp.value=String(r2(readNum(id)+parseFloat(a[1]))).replace(".",",");applyField(id);all();return}
+  if(b.dataset.k){var kk=b.dataset.k.split(":");S.segs[+kk[0]].k=kk[1];all();return}
+  if(b.dataset.del!==undefined){S.segs.splice(+b.dataset.del,1);all();return}
+  if(b.id==="add"){S.segs.push({k:"uni",d:2,v:4,a:0});all();return}
+  if(b.dataset.pre){var n=b.dataset.pre;
+    S.x0=0;S.u0=0;
+    S.segs=n==="1"?[{k:"rest",d:2,v:0,a:0},{k:"uni",d:4,v:4,a:0},{k:"rest",d:2,v:0,a:0}]
+      :n==="2"?[{k:"acc",d:3,v:0,a:2},{k:"uni",d:3,v:6,a:0},{k:"acc",d:2,v:0,a:-3}]
+      :[{k:"uni",d:4,v:5,a:0},{k:"rest",d:1,v:0,a:0},{k:"uni",d:4,v:-5,a:0}];
+    all();return}
+  if(b.dataset.sty){S.free[S.g][S.sel].s=b.dataset.sty;all();return}
+  if(b.dataset.styall){var st=S.free[S.g][S.sel].s||"line";S.free[S.g].forEach(function(q,ix){if(ix>0)q.s=st});all();return}
+  if(b.id==="pdel"){S.free[S.g].splice(S.sel,1);S.sel=-1;all();return}
+  if(b.id==="pnone"){S.sel=-1;all();return}
+  if(b.id==="pclr"){S.free[S.g]=[];S.sel=-1;all();return}
+};
+
+var LIFT=52;
+function toData(e){
+  var svg=$("fig").querySelector("svg"),r=svg.getBoundingClientRect(),k=W/r.width,
+      sx=(e.clientX-r.left)*k,sy=(e.clientY-r.top-(e.pointerType==="touch"?LIFT:0))*k,b=lastB;
+  return{t:(sx-ML)/b.pw*b.tmax,y:b.ymax-(sy-MT)/b.ph*(b.ymax-b.ymin)};
+}
+function moveTo(i,e){
+  var v=S.view[S.g],d=toData(e),arr=S.free[S.g];
+  var t=clampT(i,snap(d.t,v.st)),y=snap(Math.min(Math.max(d.y,v.ymin),v.ymax),v.sy);
+  arr[i].t=Math.min(Math.max(t,0),v.tmax);arr[i].y=y;
+}
+$("fig").addEventListener("pointerdown",function(e){
+  if(!isFree())return;
+  var g=e.target.closest("g[data-i]");
+  if(g){S.sel=+g.dataset.i;if(e.pointerType==="touch")moveTo(S.sel,e)}
+  else{
+    var v=S.view[S.g],d=toData(e),arr=S.free[S.g];
+    if(d.t<-v.st||d.t>v.tmax+v.st)return;
+    var p={t:Math.min(Math.max(snap(d.t,v.st),0),v.tmax),y:snap(Math.min(Math.max(d.y,v.ymin),v.ymax),v.sy)},at=arr.length;
+    for(var j=0;j<arr.length;j++){if(arr[j].t>p.t){at=j;break}}
+    arr.splice(at,0,p);S.sel=at;
+  }
+  drag=S.sel;
+  try{$("fig").setPointerCapture(e.pointerId)}catch(x){}
+  e.preventDefault();draw();
+});
+$("fig").addEventListener("pointermove",function(e){if(drag===null)return;moveTo(drag,e);draw()});
+function endDrag(){if(drag===null)return;drag=null;panel();draw()}
+$("fig").addEventListener("pointerup",endDrag);
+$("fig").addEventListener("pointercancel",endDrag);
+
+var SCR={type:"scrType",form:"scrForm",graph:"scrGraph",prev:"scrPrev"};
+function show(name){
+  cur=name;
+  Object.keys(SCR).forEach(function(k){$(SCR[k]).hidden=k!==name});
+  $("bar").hidden=name!=="graph";
+  var st=name==="type"?1:name==="prev"?3:2;
+  document.querySelectorAll("#steps span").forEach(function(s){var n=+s.dataset.s;s.className=n===st?"on":n<st?"done":""});
+  if(name==="form")renderForm();
+  if(name==="prev")renderPrev();
+  if(name==="graph")all();
+  window.scrollTo(0,0);
+  $("steps").hidden=MODE==="graph";
+}
+$("scrType").onclick=function(e){var b=e.target.closest("button[data-type]");if(!b)return;Q.type=b.dataset.type;show("form")};
+
+function GT(g){return {x:"x–t",u:"u–t",a:"a–t",s:"s–t",Fx:"F–x",Ft:"F–t"}[g]}
+function renderForm(){
+  var tf=Q.type==="tf",h="";
+  h+='<div class="row" style="justify-content:space-between;margin:10px 0 0"><span class="badge">'+(tf?"Σωστό / Λάθος":"Πολλαπλής επιλογής")+'</span><button class="link" id="chType">Αλλαγή τύπου</button></div>';
+  h+='<label class="l" for="qtext">'+(tf?"Πρόταση":"Ερώτηση")+'</label><textarea id="qtext" placeholder="'+(tf?"Γράψε την πρόταση που θα κρίνει ο μαθητής":"Γράψε την ερώτηση")+'">'+esc(Q.text)+'</textarea>';
+  h+='<h2>Γραφική παράσταση</h2><div class="card">';
+  if(Q.fig){
+    h+='<div class="row" style="flex-wrap:nowrap"><div class="figbox thumb">'+Q.fig.svg+'</div><div style="display:grid;gap:8px;flex:1"><div class="note">Γραφική '+GT(Q.fig.g)+'</div><button class="btn ghost" id="gedit">Επεξεργασία γραφικής</button><button class="btn bad" id="gdel">Αφαίρεση</button></div></div>';
+  }else{
+    h+='<button class="btn full" id="gadd">➕ Προσθήκη γραφικής</button><div class="note" style="margin-top:8px">Προαιρετικό. Διάλεξε x–t, u–t, a–t, s–t, F–x ή F–t και σχεδίασέ την.</div>';
+  }
+  h+='</div>';
+  if(tf){
+    h+='<h2>Σωστή απάντηση</h2><div class="tf"><button data-tf="0" class="'+(Q.tf===0?"on":"")+'">Σωστό</button><button data-tf="1" class="'+(Q.tf===1?"on":"")+'">Λάθος</button></div>';
+  }else{
+    h+='<h2>Επιλογές <span class="note">(πάτα τον κύκλο ✓ στη σωστή)</span></h2>';
+    for(var i=0;i<Q.opts.length;i++)h+='<div class="opt"><span class="let">'+LET[i]+'</span><input class="tx" data-o="'+i+'" value="'+esc(Q.opts[i])+'" placeholder="Επιλογή '+LET[i]+'" aria-label="Επιλογή '+LET[i]+'"><button class="rd'+(Q.ans===i?" on":"")+'" data-ans="'+i+'" aria-label="Σωστή η '+LET[i]+'">✓</button>'+(Q.opts.length>2?'<button class="link" data-rm="'+i+'" aria-label="Διαγραφή επιλογής '+LET[i]+'">✕</button>':'')+'</div>';
+    h+='<div class="row">'+(Q.opts.length<6?'<button class="chip" id="addopt">+ Προσθήκη επιλογής</button>':'')+'<span class="note">'+Q.opts.length+' επιλογές (2 έως 6)</span></div>';
+  }
+  h+='<label class="l" for="qwhy">Επεξήγηση (φαίνεται μετά την απάντηση)</label><textarea id="qwhy" placeholder="Γιατί είναι σωστή η απάντηση;">'+esc(Q.why)+'</textarea>';
+  h+='<h2>Δυσκολία</h2><div class="stars" id="stars">'+Array.from({length:MAXD},function(_,i){return i+1}).map(function(n){return '<button data-d="'+n+'" class="'+(Q.diff>=n?"on":"")+'" aria-label="'+n+' αστέρια">★</button>'}).join("")+'</div>';
+  h+='<div style="margin-top:18px"><button class="btn full" id="toPrev">Προεπισκόπηση ερώτησης</button></div>';
+  $("scrForm").innerHTML=h;
+}
+$("scrForm").addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="qtext")Q.text=t.value;else if(t.id==="qwhy")Q.why=t.value;else if(t.dataset.o!==undefined)Q.opts[+t.dataset.o]=t.value;
+});
+$("scrForm").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="chType"){show("type");return}
+  if(b.id==="gadd"){S=newS("u");show("graph");return}
+  if(b.id==="gedit"){S=fromSpec(Q.fig.spec);S.sel=-1;show("graph");return}
+  if(b.id==="gdel"){Q.fig=null;renderForm();return}
+  if(b.dataset.tf!==undefined){Q.tf=+b.dataset.tf;renderForm();return}
+  if(b.dataset.ans!==undefined){Q.ans=+b.dataset.ans;renderForm();return}
+  if(b.id==="addopt"&&Q.opts.length<6){Q.opts.push("");renderForm();return}
+  if(b.dataset.rm!==undefined&&Q.opts.length>2){var ri=+b.dataset.rm;Q.opts.splice(ri,1);if(Q.ans===ri)Q.ans=0;else if(Q.ans>ri)Q.ans--;renderForm();return}
+  if(b.dataset.d){Q.diff=+b.dataset.d;renderForm();return}
+  if(b.id==="toPrev"){show("prev")}
+});
+$("gcancel").onclick=function(){drag=null;if(MODE==="graph"){post({qg:"cancel"});return}show("form")};
+$("gdone").onclick=function(){
+  S.sel=-1;drag=null;var sp=toSpec();
+  if(MODE==="graph"){post({qg:"graph",fig:sp});return}
+  Q.fig={spec:sp,svg:svgOf(sp),g:S.g};
+  show("form");
+};
+
+function missing(){
+  var m=[];
+  if(!Q.text.trim())m.push("το κείμενο της ερώτησης");
+  if(Q.type==="mc"){var n=Q.opts.filter(function(o){return o.trim()}).length;if(n<Q.opts.length)m.push("όλες οι επιλογές ("+n+"/"+Q.opts.length+")");else if(!Q.opts[Q.ans].trim())m.push("σωστή επιλογή")}
+  if(!Q.why.trim())m.push("η επεξήγηση");
+  return m;
+}
+function renderPrev(){
+  var tf=Q.type==="tf",opts=tf?["Σωστό","Λάθος"]:Q.opts,ans=tf?Q.tf:Q.ans,m=missing(),h="";
+  h+='<p class="sub">Έτσι θα την δει ο μαθητής. Πάτα μια απάντηση για να δεις και την επεξήγηση.</p>';
+  h+='<div class="pq"><span class="badge">'+"★".repeat(Q.diff)+'</span><div class="q">'+(Q.text.trim()?esc(Q.text):'<span class="note">(χωρίς κείμενο)</span>')+'</div>';
+  if(Q.fig)h+='<div class="figbox">'+Q.fig.svg+'</div>';
+  opts.forEach(function(o,i){h+='<button class="po" data-p="'+i+'"><i>'+(tf?(i?"Λ":"Σ"):LET[i])+'</i><span>'+(o.trim()?esc(o):'<span class="note">(κενή)</span>')+'</span></button>'});
+  h+='<div id="pwhy"></div></div>';
+  if(m.length)h+='<div class="warn">Λείπει: '+m.join(", ")+'.</div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn ghost" id="pBack">Πίσω για αλλαγές</button><button class="btn" id="pSave" style="flex:1">Αποθήκευση ερώτησης</button></div><div class="note" id="pNote" style="margin-top:8px"></div>';
+  $("scrPrev").innerHTML=h;
+  $("scrPrev").dataset.ans=ans;
+}
+$("scrPrev").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="pBack"){show("form");return}
+  if(b.id==="pSave"){
+    var mm=missing();if(mm.length){$("pNote").textContent="Συμπλήρωσε: "+mm.join(", ")+".";return}
+    var tf=Q.type==="tf";b.disabled=true;
+    post({qg:"save",q:{tf:tf,q:Q.text.trim(),o:tf?["Σωστό","Λάθος"]:Q.opts.map(function(o){return o.trim()}),a:tf?Q.tf:Q.ans,why:Q.why.trim(),diff:Q.diff,fig:Q.fig?Q.fig.spec:null}});
+    return}
+  if(b.dataset.p!==undefined){
+    var a=+$("scrPrev").dataset.ans,i=+b.dataset.p;
+    document.querySelectorAll("#scrPrev .po").forEach(function(x,j){x.classList.remove("right","wrong");if(j===a)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
+    $("pwhy").innerHTML='<div class="why"><b>'+(i===a?"Σωστά! ":"Όχι ακριβώς. ")+'</b>'+(Q.why.trim()?esc(Q.why):"")+'</div>';
+  }
+});
+
+window.addEventListener("message",function(e){
+  if(e.source!==parent||e.origin!==location.origin)return;
+  var d=e.data;if(!d||!d.qgInit)return;
+  MODE=d.mode==="graph"?"graph":"new";MAXD=d.maxDiff||3;Q.diff=Math.min(Math.max(+d.diff||1,1),MAXD);
+  if(d.unit){$("unitl").textContent="Ενότητα: "+d.unit;$("unitl").hidden=false}
+  if(MODE==="graph"){S=d.fig?fromSpec(d.fig):newS("u");$("hh").textContent="Γραφική";$("gdone").textContent="Έτοιμο";$("gcancel").hidden=false;show("graph")}
+  else show("type");
+});
+$("xclose").onclick=function(){if(MODE==="new"&&(Q.text.trim()||Q.why.trim())&&!confirm("Να κλείσει χωρίς αποθήκευση;"))return;post({qg:"cancel"})};
+if(window.parent!==window)post({qgReady:1});else show("type");
+
+</script>
+</body>
+</html>

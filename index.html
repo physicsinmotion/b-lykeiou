@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v99";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v100";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -805,13 +805,198 @@ async function hwShow(){try{if(!P||!P.cls||!P.clsOk||typeof lrpc!=="function"||!
  if(!L.length)return;
  const c=document.createElement("div");c.id="hwc";c.className="hwc";c.innerHTML=`<b>📝 Εργασίες τμήματος</b>`+L.map(x=>`<div class="hwi"><span>${esc(x.a.title)}<small>${esc(hUnitName(x.a.unit))} · στόχος ${"⭐".repeat(x.a.goal)} · ${x.late&&!x.done?"έληξε":"έως "+esc(hFmtDt(x.a.due_at))}</small></span><span>${x.done?"✅":x.late?"⌛":"⏳"}</span></div>`).join("");
  h.insertAdjacentElement("afterend",c)}catch(e){}}
+/* ---- Γραφικές ερωτήσεων: χτίσιμο SVG από αποθηκευμένες προδιαγραφές (ίδιος κώδικας με το qg.html) ---- */
+const QGB=(function(){
+var $=function(i){return document.getElementById(i)};
+var W=360,H=250,ML=46,MR=56,MT=20,MB=32;
+var LAB={x:["x (m)","t (s)"],u:["u (m/s)","t (s)"],a:["a (m/s²)","t (s)"],s:["s (m)","t (s)"],Fx:["F (N)","x (m)"],Ft:["F (N)","t (s)"]};
+var HN={x:"t",u:"t",a:"t",s:"t",Fx:"x",Ft:"t"},HU={x:"s",u:"s",a:"s",s:"s",Fx:"m",Ft:"s"};
+var YN={x:"x",u:"u",a:"a",s:"s",Fx:"F",Ft:"F"},YU={x:"m",u:"m/s",a:"m/s²",s:"m",Fx:"N",Ft:"N"};
+var MOTG={x:1,u:1,a:1,s:1};
+var KIND={rest:"Ηρεμία",uni:"Ε.Ο.Κ.",acc:"Ε.Ο.Μ.Κ."};
+var LET=["Α","Β","Γ","Δ","Ε","Ζ"];
+
+function newS(g){return{g:g||"u",mode:"mot",opt:{grid:true,nums:true,dots:true,pts:true,guides:true},x0:0,u0:0,
+ segs:[{k:"acc",d:3,v:0,a:2},{k:"uni",d:3,v:6,a:0},{k:"acc",d:2,v:0,a:-3}],
+ free:{x:[{t:0,y:0},{t:4,y:8},{t:8,y:8},{t:10,y:2}],u:[{t:0,y:0},{t:4,y:8},{t:7,y:8},{t:10,y:-4}],a:[{t:0,y:2},{t:4,y:2},{t:4,y:0},{t:7,y:0},{t:7,y:-3},{t:10,y:-3}],
+  s:[{t:0,y:0},{t:4,y:8},{t:8,y:8},{t:10,y:14}],Fx:[{t:0,y:0},{t:4,y:6},{t:8,y:6},{t:10,y:2}],Ft:[{t:0,y:4},{t:5,y:4},{t:5,y:0},{t:10,y:0}]},
+ view:{x:{tmax:10,ymin:0,ymax:10,st:.5,sy:1},u:{tmax:10,ymin:-5,ymax:10,st:.5,sy:1},a:{tmax:10,ymin:-4,ymax:4,st:.5,sy:.5},s:{tmax:10,ymin:0,ymax:16,st:.5,sy:1},Fx:{tmax:10,ymin:0,ymax:10,st:.5,sy:1},Ft:{tmax:10,ymin:-5,ymax:10,st:.5,sy:1}},
+ sel:-1}}
+var S=newS();
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function isFree(){return !(MOTG[S.g]&&S.mode==="mot")}
+
+var Q={type:null,text:"",opts:["","","",""],ans:0,tf:0,why:"",diff:1,fig:null};
+var cur="type";
+
+function r2(n){return Math.round(n*100)/100}
+function fmt(n){return String(r2(n)).replace(".",",").replace("-","−")}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function niceStep(range){var raw=range/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+
+function simulate(){
+  var t=0,x=S.x0,u=S.u0,out=[];
+  S.segs.forEach(function(s){
+    var d=Math.max(.1,+s.d||1),u1,a;
+    if(s.k==="rest"){u=0;a=0;u1=0}
+    else if(s.k==="uni"){u=+s.v||0;a=0;u1=u}
+    else{a=+s.a||0;u1=u+a*d}
+    out.push({k:s.k,t0:t,t1:t+d,x0:x,x1:x+u*d+.5*a*d*d,u0:u,u1:u1,a:a});
+    x=x+u*d+.5*a*d*d;u=u1;t+=d;
+  });
+  return out;
+}
+function dataFor(g){
+  if(isFree()){return S.free[g].map(function(p){return{t:p.t,y:p.y,s:p.s}})}
+  var P=simulate(),pts=[];
+  if(g==="s"){
+    var cum=0;pts.push({t:0,y:0});
+    P.forEach(function(p){
+      var d=p.t1-p.t0,prev=p.x0,N=24;
+      for(var j=1;j<=N;j++){var tau=d*j/N,xx=p.x0+p.u0*tau+.5*p.a*tau*tau;cum+=Math.abs(xx-prev);prev=xx;pts.push({t:p.t0+tau,y:cum,nd:j<N})}
+    });
+    return pts;
+  }
+  P.forEach(function(p,i){
+    if(g==="x"){if(i===0)pts.push({t:p.t0,y:p.x0});pts.push({t:p.t1,y:p.x1,q:(p.k==="acc"),c:{t:(p.t0+p.t1)/2,y:p.x0+p.u0*(p.t1-p.t0)/2}})}
+    else if(g==="u"){if(i===0)pts.push({t:p.t0,y:p.u0});pts.push({t:p.t1,y:p.u1})}
+    else{pts.push({t:p.t0,y:p.a});pts.push({t:p.t1,y:p.a})}
+  });
+  return pts;
+}
+function viewFor(g,pts){
+  if(isFree())return S.view[g];
+  var tmax=pts.length?pts[pts.length-1].t:10,mn=0,mx=0;
+  pts.forEach(function(p){mn=Math.min(mn,p.y);mx=Math.max(mx,p.y)});
+  var range=Math.max(mx-mn,1),sy=niceStep(range),
+      ymax=Math.ceil(mx/sy-1e-9)*sy,ymin=Math.floor(mn/sy+1e-9)*sy;
+  if(ymax===ymin){ymax+=sy}
+  return{tmax:tmax,ymin:ymin,ymax:ymax,st:1,sy:sy,ts:niceStep(tmax)}
+}
+
+function tickList(lo,hi,step,pxPer,gap,both){
+  var n=Math.max(1,Math.ceil(gap/(step*pxPer))),a=[],k,v;
+  for(k=Math.ceil(lo/step-1e-9);k*step<=hi+1e-9;k++){v=r2(k*step);if(Math.abs(v)>1e-9&&k%n===0)a.push(v)}
+  var ends=[hi];if(both&&lo<0)ends.push(lo);
+  ends.forEach(function(e){
+    a=a.filter(function(v){return Math.abs(v-e)*pxPer>=gap||v===e});
+    if(a.indexOf(e)<0)a.push(e)});
+  return a;
+}
+function tickPts(vals,pxPer,gap){
+  var u=[];vals.forEach(function(v){v=r2(v);if(Math.abs(v)>1e-9&&u.indexOf(v)<0)u.push(v)});
+  u.sort(function(a,b){return a-b});
+  var out=[],last=null;
+  u.forEach(function(v){
+    if(Math.abs(v)*pxPer<gap*.8)return;
+    if(last!==null&&(v-last)*pxPer<gap)return;
+    out.push(v);last=v});
+  return out;
+}
+var drag=null;
+function build(g,handles){
+  var pts=dataFor(g),v=viewFor(g,pts),tmax=v.tmax,ymin=v.ymin,ymax=v.ymax,free=isFree();
+  var ts=v.ts||niceStep(tmax),ys=v.sy;
+  if(free){ys=v.sy;ts=v.st}
+  var pw=W-ML-MR,ph=H-MT-MB,
+      X=function(t){return ML+t/tmax*pw},Y=function(y){return MT+(ymax-y)/(ymax-ymin)*ph},
+      y0=Y(Math.min(Math.max(0,ymin),ymax)),o=[],k,val;
+  o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-family="system-ui,Roboto,Arial,sans-serif"><rect width="'+W+'" height="'+H+'" rx="14" fill="#16254a"/>');
+  if(S.opt.grid){
+    var ng=0;
+    for(k=Math.ceil(ymin/ys-1e-9);k*ys<=ymax+1e-9&&ng<80;k++,ng++){val=k*ys;if(Math.abs(val)<1e-9)continue;o.push('<line x1="'+ML+'" x2="'+(W-MR)+'" y1="'+Y(val)+'" y2="'+Y(val)+'" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>')}
+    ng=0;
+    for(k=1;k*ts<=tmax+1e-9&&ng<80;k++,ng++){o.push('<line y1="'+MT+'" y2="'+(H-MB)+'" x1="'+X(k*ts)+'" x2="'+X(k*ts)+'" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>')}
+  }
+  o.push('<g stroke="#aab4cc" stroke-width="2.5" stroke-linecap="round">'
+    +'<line x1="'+ML+'" y1="'+(H-MB+8)+'" x2="'+ML+'" y2="'+(MT-4)+'"/>'
+    +'<line x1="'+(ML-8)+'" y1="'+y0+'" x2="'+(W-MR+28)+'" y2="'+y0+'"/></g>');
+  o.push('<path d="M'+ML+' '+(MT-12)+' l-5 10 h10z" fill="#aab4cc"/><path d="M'+(W-MR+36)+' '+y0+' l-10 -5 v10z" fill="#aab4cc"/>');
+  o.push('<text x="'+(ML+8)+'" y="'+(MT-6)+'" font-size="13" fill="#eef2ff">'+LAB[g][0]+'</text>');
+  o.push('<text x="'+(W-3)+'" y="'+(y0-10)+'" font-size="13" fill="#eef2ff" text-anchor="end">'+LAB[g][1]+'</text>');
+  if(S.opt.nums){
+    var yl,tl;
+    if(S.opt.pts){
+      var kp=pts.filter(function(p){return !p.nd});
+      yl=tickPts(kp.map(function(p){return p.y}),ph/(ymax-ymin),15);
+      tl=tickPts(kp.map(function(p){return p.t}),pw/tmax,30);
+    }else{
+      yl=tickList(ymin,ymax,ys,ph/(ymax-ymin),15,true);tl=tickList(0,tmax,ts,pw/tmax,30,false);
+    }
+    yl.forEach(function(val){
+      o.push('<line x1="'+(ML-4)+'" x2="'+(ML+4)+'" y1="'+Y(val)+'" y2="'+Y(val)+'" stroke="#aab4cc" stroke-width="2"/><text x="'+(ML-8)+'" y="'+(Y(val)+4)+'" font-size="11" fill="#cfd8ee" text-anchor="end">'+fmt(val)+'</text>')});
+    tl.forEach(function(val){
+      o.push('<line y1="'+(y0-4)+'" y2="'+(y0+4)+'" x1="'+X(val)+'" x2="'+X(val)+'" stroke="#aab4cc" stroke-width="2"/><text x="'+X(val)+'" y="'+(y0+(y0>H-MB-16?-9:17))+'" font-size="11" fill="#cfd8ee" text-anchor="middle">'+fmt(val)+'</text>')});
+  }
+  o.push('<text x="'+(ML-6)+'" y="'+(y0+(y0>H-MB-16?-8:16))+'" font-size="11" fill="#cfd8ee" text-anchor="end">0</text>');
+  if(S.opt.guides){
+    pts.forEach(function(p){
+      if(p.nd)return;
+      if(p.t>1e-9)o.push('<line x1="'+X(p.t)+'" x2="'+X(p.t)+'" y1="'+Y(p.y)+'" y2="'+y0+'" stroke="#ffffff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 3"/>');
+      if(Math.abs(p.y)>1e-9)o.push('<line x1="'+ML+'" x2="'+X(p.t)+'" y1="'+Y(p.y)+'" y2="'+Y(p.y)+'" stroke="#ffffff" stroke-opacity=".38" stroke-width="1.2" stroke-dasharray="3 3"/>');
+    });
+  }
+  var d="";
+  if(g==="a"&&!free){
+    var P=simulate();
+    P.forEach(function(p,i){
+      o.push('<line x1="'+X(p.t0)+'" x2="'+X(p.t1)+'" y1="'+Y(p.a)+'" y2="'+Y(p.a)+'" stroke="#ffc857" stroke-width="4" stroke-linecap="round"/>');
+      if(i>0){var q=P[i-1];if(Math.abs(q.a-p.a)>1e-9)o.push('<line x1="'+X(p.t0)+'" x2="'+X(p.t0)+'" y1="'+Y(q.a)+'" y2="'+Y(p.a)+'" stroke="#ffc857" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="4 4"/>')}
+    });
+  }else{
+    pts.forEach(function(p,i){
+      if(i===0)d+="M"+X(p.t)+" "+Y(p.y);
+      else if((p.s==="up"||p.s==="down")&&p.t>pts[i-1].t){
+        var y0p=pts[i-1].y,cyv=p.s==="up"?Math.min(y0p,p.y):Math.max(y0p,p.y);
+        d+=" Q"+X((pts[i-1].t+p.t)/2)+" "+Y(cyv)+" "+X(p.t)+" "+Y(p.y)}
+      else if(p.q&&p.c)d+=" Q"+X(p.c.t)+" "+Y(p.c.y)+" "+X(p.t)+" "+Y(p.y);
+      else d+=" L"+X(p.t)+" "+Y(p.y);
+    });
+    if(d)o.push('<path d="'+d+'" fill="none" stroke="#ffc857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
+  }
+  if(S.opt.dots){
+    var seen={};
+    pts.forEach(function(p){if(p.nd)return;var key=p.t+"_"+p.y;if(seen[key])return;seen[key]=1;o.push('<circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="3.6" fill="#ffc857" stroke="#14203d" stroke-width="1.5"/>')});
+  }
+  if(handles){
+    S.free[g].forEach(function(p,i){
+      var on=i===S.sel;
+      o.push('<g data-i="'+i+'"><circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="'+(on?9:7)+'" fill="'+(on?"#ffffff":"#ffc857")+'" stroke="#14203d" stroke-width="2.5"/>'
+        +'<circle cx="'+X(p.t)+'" cy="'+Y(p.y)+'" r="22" fill="transparent"/></g>');
+    });
+  }
+  if(handles&&drag!==null&&S.free[g][drag]){
+    var dp=S.free[g][drag],cx=X(dp.t),cy=Y(dp.y);
+    o.push('<line x1="'+cx+'" x2="'+cx+'" y1="'+cy+'" y2="'+y0+'" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4"/><line x1="'+ML+'" x2="'+cx+'" y1="'+cy+'" y2="'+cy+'" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4"/>');
+    var tx=HN[g]+" = "+fmt(dp.t)+" "+HU[g]+",  "+YN[g]+" = "+fmt(dp.y)+" "+YU[g],bw=tx.length*6.6+14,
+        bx=Math.min(Math.max(cx-bw/2,2),W-bw-2),by=cy-48<MT?cy+18:cy-48;
+    o.push('<g><rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="26" rx="8" fill="#0b1226" stroke="#ffc857" stroke-width="1.5"/><text x="'+(bx+bw/2)+'" y="'+(by+17.5)+'" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">'+tx+'</text></g>');
+  }
+  o.push('</svg>');
+  return {svg:o.join(""),tmax:tmax,ymin:ymin,ymax:ymax,pw:pw,ph:ph};
+}
+
+
+function toSpec(){var g=S.g,v=S.view[g],O=S.opt;
+  return{g:g,m:S.mode,x0:S.x0,u0:S.u0,sg:S.segs.map(function(s){return[s.k,s.d,s.v,s.a]}),
+   p:S.free[g].map(function(p){return p.s?[p.t,p.y,p.s]:[p.t,p.y]}),v:[v.tmax,v.ymin,v.ymax,v.st,v.sy],
+   o:[O.grid,O.nums,O.dots,O.pts,O.guides].map(function(b){return b?1:0})}}
+function fromSpec(sp){var g=LAB[sp.g]?sp.g:"u",s=newS(g);s.mode=sp.m==="free"?"free":"mot";s.x0=+sp.x0||0;s.u0=+sp.u0||0;
+  if(sp.sg&&sp.sg.length)s.segs=sp.sg.map(function(a){return{k:a[0]==="rest"||a[0]==="acc"?a[0]:"uni",d:+a[1]||1,v:+a[2]||0,a:+a[3]||0}});
+  s.free[g]=(sp.p||[]).map(function(a){return{t:+a[0]||0,y:+a[1]||0,s:a[2]==="up"||a[2]==="down"?a[2]:undefined}});
+  if(sp.v&&sp.v.length>=5)s.view[g]={tmax:+sp.v[0]||10,ymin:+sp.v[1]||0,ymax:+sp.v[2]||10,st:+sp.v[3]||.5,sy:+sp.v[4]||1};
+  if(sp.o&&sp.o.length>=5)s.opt={grid:!!sp.o[0],nums:!!sp.o[1],dots:!!sp.o[2],pts:!!sp.o[3],guides:!!sp.o[4]};
+  return s}
+function svgOf(sp){var keep=S;S=fromSpec(sp);try{return build(S.g,false).svg}finally{S=keep}}
+
+return{svg:svgOf}})();
 /* ---- Επεξεργασμένες ερωτήσεις (από τον καθηγητή-admin): αλλάζουν κείμενο χωρίς νέο publish ---- */
 let _qeT=0;
 function qeApply(rows){try{const M={},N=[];(Array.isArray(rows)?rows:[]).forEach(r=>{if(r&&r.id!=null&&r.d){if(r.d.new)N.push(r);else M[r.id]=r.d}});
  LEVELS.forEach(l=>{if(!l._q0)l._q0=l.qs.slice();const out=[];
-  l._q0.forEach(q=>{if(q.num){out.push(q);return}if(q._h===undefined){q._h=hq(q);q._or={q:q.q,o:q.o,a:q.a,why:q.why,diff:q.diff}}const e=M[String(q._h)];if(q._or){q.q=q._or.q;q.o=q._or.o;q.a=q._or.a;q.why=q._or.why;q.diff=q._or.diff}
-   if(e&&e.del)return;if(e&&Array.isArray(e.o)&&e.o.length>=2&&typeof e.q==="string"){q.q=e.q;q.o=e.o;q.a=+e.a;if(e.why)q.why=e.why;if(e.diff)q.diff=+e.diff;q._ed=1}else q._ed=0;out.push(q)});
-  N.forEach(r=>{const d=r.d;if(d.lv===l.id&&Array.isArray(d.o)&&d.o.length>=2&&typeof d.q==="string")out.push({q:d.q,o:d.o,a:+d.a,why:d.why||"",sub:d.sub||undefined,diff:+d.diff||2,_h:String(r.id),_new:1,_ed:1,_or:{q:d.q,o:d.o,a:+d.a,why:d.why||""}})});
+  l._q0.forEach(q=>{if(q.num){out.push(q);return}if(q._h===undefined){q._h=hq(q);q._or={q:q.q,o:q.o,a:q.a,why:q.why,diff:q.diff,svg:q.svg}}const e=M[String(q._h)];if(q._or){q.q=q._or.q;q.o=q._or.o;q.a=q._or.a;q.why=q._or.why;q.diff=q._or.diff;if(q._or.svg===undefined)delete q.svg;else q.svg=q._or.svg;delete q.fig}
+   if(e&&e.del)return;if(e&&Array.isArray(e.o)&&e.o.length>=2&&typeof e.q==="string"){q.q=e.q;q.o=e.o;q.a=+e.a;if(e.why)q.why=e.why;if(e.diff)q.diff=+e.diff;if(e.fig){try{q.svg=QGB.svg(e.fig);q.fig=e.fig}catch(x){}}else if(e.nofig)delete q.svg;q._ed=1}else q._ed=0;out.push(q)});
+  N.forEach(r=>{const d=r.d;if(d.lv===l.id&&Array.isArray(d.o)&&d.o.length>=2&&typeof d.q==="string")out.push({q:d.q,o:d.o,a:+d.a,why:d.why||"",sub:d.sub||undefined,diff:+d.diff||2,_h:String(r.id),_new:1,_ed:1,tf:d.tf?1:undefined,fig:d.fig||undefined,svg:d.fig?(()=>{try{return QGB.svg(d.fig)}catch(x){return undefined}})():undefined,_or:{q:d.q,o:d.o,a:+d.a,why:d.why||""}})});
   l.qs.length=0;out.forEach(x=>l.qs.push(x))})}catch(x){}}
 function qeSync(force){try{if(typeof lrpc!=="function")return;const c=st.get("qe:v",null);if(!qeSync.d){qeSync.d=1;qeApply(c||[])}const now=Date.now();if(!force&&now-_qeT<300000)return;_qeT=now;lrpc("qedit_get",{p_app:"b"}).then(r=>{if(!Array.isArray(r))return;st.set("qe:v",r);qeApply(r)})}catch(x){}}
 const qeFind=t=>{const n=s=>String(s||"").replace(/\s+/g," ").trim(),T=n(t);if(!T)return null;let r=null;try{LEVELS.forEach(l=>l.qs.forEach(x=>{if(r||x.num)return;const Q=n(x.q);if(Q===T||(T.length>20&&(Q.startsWith(T)||T.startsWith(Q))))r=hq(x)}))}catch(e){}return r};
@@ -820,19 +1005,29 @@ const qeBind=(root,cb)=>{if(!root)return;root.querySelectorAll(".qeb").forEach(b
 const qeStars=(v,mx)=>`<div class="qst" data-v="${v}" style="font-size:32px;line-height:1;margin:2px 0 8px;letter-spacing:8px">${Array.from({length:mx},(_,i)=>`<span data-s="${i+1}" style="cursor:pointer;color:${i<v?"#ffc857":"#5b6585"}">★</span>`).join("")}</div>`;
 const qeStarBind=root=>{const w=root.querySelector(".qst");if(!w)return;w.querySelectorAll("[data-s]").forEach(s=>s.onclick=()=>{const v=+s.dataset.s;w.dataset.v=v;w.querySelectorAll("[data-s]").forEach(x=>x.style.color=+x.dataset.s<=v?"#ffc857":"#5b6585")})};
 const qeRef=async()=>{const r=await lrpc("qedit_get",{p_app:APPL});if(Array.isArray(r)){st.set("qe:v",r);qeApply(r)}};
+function qgOpen(init,onMsg){const f=document.createElement("iframe");f.src="qg.html";f.title="Νέα ερώτηση";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#0f1830";
+ const close=()=>{removeEventListener("message",h);f.remove()};
+ const h=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(d.qgReady){f.contentWindow.postMessage(Object.assign({qgInit:1},init),location.origin);return}onMsg(d,close)};
+ addEventListener("message",h);document.body.appendChild(f)}
 function qeNew(L,sub,diff,done){let sec="";try{sec=sessionStorage.getItem("hsec")||""}catch(e){}const mx=APPL==="c"?4:3;
- const o=document.createElement("div");o.className="hcf";o.innerHTML=`<div class="hcc" style="text-align:left;max-height:88vh;overflow:auto;width:min(94vw,440px)"><h3 style="margin:0 0 4px">➕ Νέα ερώτηση</h3><p class="rsn" style="margin:0 0 8px">${esc(L.title||L.id)}</p><label>Ερώτηση</label><textarea id="enq" rows="3" maxlength="600"></textarea><label>Επιλογές <small>(πάτα τον κύκλο ✓ για να ορίσεις τη σωστή)</small></label>${[0,1,2,3].map(i=>`<div class="eqrow" style="display:flex;gap:8px;align-items:center"><input type="radio" name="ena" value="${i}" ${i===0?"checked":""} style="width:auto;margin:0"><input class="eno" maxlength="200" style="margin:0"></div>`).join("")}<label>Εξήγηση</label><textarea id="enw" rows="3" maxlength="1000"></textarea><label>Δυσκολία <small>(★ εύκολη · ★★★ δύσκολη)</small></label>${qeStars(+diff||2,mx)}<p class="rsn">Θα εμφανιστεί σε όλους τους μαθητές στο επόμενο άνοιγμα.</p><button class="btn primary" id="ens">Προσθήκη</button><button class="btn ghost" id="enx">Άκυρο</button></div>`;document.body.appendChild(o);
- const cl=()=>o.remove();o.querySelector("#enx").onclick=cl;qeStarBind(o);
- o.querySelector("#ens").onclick=async()=>{const t=o.querySelector("#enq").value.trim(),op=[...o.querySelectorAll(".eno")].map(x=>x.value.trim()),ck=o.querySelector('input[name="ena"]:checked');if(t.length<3||op.some(x=>!x)||!ck)return miniToast("Συμπλήρωσε ερώτηση και τις 4 επιλογές");const r=await lrpc("host_qedit_add",{p_secret:sec,p_app:APPL,p_lv:L.id,p_sub:sub||"",p_diff:+o.querySelector(".qst").dataset.v,p_data:{q:t,o:op,a:+ck.value,why:o.querySelector("#enw").value.trim()}});if(!r||!r.ok)return miniToast("Δεν αποθηκεύτηκε");await qeRef();cl();miniToast("Προστέθηκε ✓");if(done)done()}}
+ qgOpen({mode:"new",diff:+diff||2,maxDiff:mx,unit:L.title||L.id},async(d,close)=>{
+  if(d.qg==="cancel"){close();return}
+  if(d.qg!=="save"||!d.q)return;const x=d.q,data={q:x.q,o:x.o,a:x.a,why:x.why};if(x.tf)data.tf=1;if(x.fig)data.fig=x.fig;
+  const r=await lrpc("host_qedit_add",{p_secret:sec,p_app:APPL,p_lv:L.id,p_sub:sub||"",p_diff:x.diff,p_data:data});
+  if(!r||!r.ok)return miniToast("Δεν αποθηκεύτηκε");await qeRef();close();miniToast("Προστέθηκε ✓");if(done)done()})}
 function qeDeleted(done){let sec="";try{sec=sessionStorage.getItem("hsec")||""}catch(e){}const o=document.createElement("div");o.className="hcf";document.body.appendChild(o);
  const draw=()=>{const L=(st.get("qe:v",[])||[]).filter(r=>r&&r.d&&r.d.del);o.innerHTML=`<div class="hcc" style="text-align:left;max-height:84vh;overflow:auto;width:min(94vw,440px)"><h3 style="margin:0 0 8px">♻️ Διαγραμμένες ερωτήσεις</h3>${L.length?L.map(r=>`<div class="hst" style="cursor:default;gap:8px"><span style="flex:1;font-size:14px">${esc(String(r.d.q||"(χωρίς κείμενο)").slice(0,160))}</span><button class="qrs" data-i="${esc(String(r.id))}" style="background:none;border:0;color:#7be0ff;font-weight:700">↩</button></div>`).join(""):'<p class="rsn">Καμία διαγραμμένη.</p>'}<button class="btn ghost" id="qdx">Κλείσιμο</button></div>`;
   o.querySelector("#qdx").onclick=()=>o.remove();o.querySelectorAll(".qrs").forEach(b=>b.onclick=async()=>{const r=await lrpc("host_qedit_del",{p_secret:sec,p_app:APPL,p_qid:b.dataset.i});if(!r||!r.ok)return miniToast("Δεν έγινε");await qeRef();miniToast("Επανήλθε ✓");if(done)done();draw()})};draw()}
 function qeOpen(id,done){let q=null,LV=null;LEVELS.forEach(l=>l.qs.forEach(x=>{if(!q&&!x.num&&hq(x)===id){q=x;LV=l}}));if(!q)return;let sec="";try{sec=sessionStorage.getItem("hsec")||""}catch(e){}
  const o=document.createElement("div");o.className="hcf";const n=q.o.length;
- o.innerHTML=`<div class="hcc" style="text-align:left;max-height:88vh;overflow:auto;width:min(94vw,440px)"><h3 style="margin:0 0 8px">✏️ Επεξεργασία ερώτησης${q._ed?" <small style='color:#ffc857'>(αλλαγμένη)</small>":""}</h3><label>Ερώτηση</label><textarea id="eqq" rows="3" maxlength="600">${esc(q.q)}</textarea>${q.svg?`<label>Σχήμα <small>(δεν αλλάζει από εδώ)</small></label><div class="fig" style="max-width:100%;overflow:auto;margin:4px 0 10px">${q.svg}</div>`:""}<label>Επιλογές <small>(πάτα τον κύκλο ✓ για να ορίσεις τη σωστή)</small></label>${q.o.map((t,i)=>`<div class="eqrow" style="display:flex;gap:8px;align-items:center"><input type="radio" name="eqa" value="${i}" ${i===q.a?"checked":""} style="width:auto;margin:0"><input class="eqo" value="${esc(String(t))}" maxlength="200" style="margin:0"></div>`).join("")}<label>Εξήγηση</label><textarea id="eqw" rows="3" maxlength="1000">${esc(q.why||"")}</textarea><label>Δυσκολία <small>(★ εύκολη · ★★★ δύσκολη)</small></label>${qeStars(+q.diff||2,APPL==="c"?4:3)}<p class="rsn">Το ίδιο κείμενο θα το δουν όλοι οι μαθητές στο επόμενο άνοιγμα. Σχήματα και γραφήματα δεν αλλάζουν.</p><button class="btn primary" id="eqs">Αποθήκευση</button>${q._ed?'<button class="btn ghost" id="eqr">↩ Επαναφορά στο αρχικό</button>':""}<button class="btn ghost" id="eqn">➕ Νέα ερώτηση στην ίδια ενότητα</button><button class="btn ghost" id="eqd" style="color:#ff8a9b">🗑 Διαγραφή ερώτησης</button><button class="btn ghost" id="eqz">♻️ Διαγραμμένες</button><button class="btn ghost" id="eqx">Άκυρο</button></div>`;document.body.appendChild(o);
+ o.innerHTML=`<div class="hcc" style="text-align:left;max-height:88vh;overflow:auto;width:min(94vw,440px)"><h3 style="margin:0 0 8px">✏️ Επεξεργασία ερώτησης${q._ed?" <small style='color:#ffc857'>(αλλαγμένη)</small>":""}</h3><label>Ερώτηση</label><textarea id="eqq" rows="3" maxlength="600">${esc(q.q)}</textarea><label>Γραφική / σχήμα</label><div id="eqfg"></div><label>Επιλογές <small>(πάτα τον κύκλο ✓ για να ορίσεις τη σωστή)</small></label>${q.o.map((t,i)=>`<div class="eqrow" style="display:flex;gap:8px;align-items:center"><input type="radio" name="eqa" value="${i}" ${i===q.a?"checked":""} style="width:auto;margin:0"><input class="eqo" value="${esc(String(t))}" maxlength="200" style="margin:0"></div>`).join("")}<label>Εξήγηση</label><textarea id="eqw" rows="3" maxlength="1000">${esc(q.why||"")}</textarea><label>Δυσκολία <small>(★ εύκολη · ★★★ δύσκολη)</small></label>${qeStars(+q.diff||2,APPL==="c"?4:3)}<p class="rsn">Το ίδιο κείμενο θα το δουν όλοι οι μαθητές στο επόμενο άνοιγμα. Σχήματα και γραφήματα δεν αλλάζουν.</p><button class="btn primary" id="eqs">Αποθήκευση</button>${q._ed?'<button class="btn ghost" id="eqr">↩ Επαναφορά στο αρχικό</button>':""}<button class="btn ghost" id="eqn">➕ Νέα ερώτηση στην ίδια ενότητα</button><button class="btn ghost" id="eqd" style="color:#ff8a9b">🗑 Διαγραφή ερώτησης</button><button class="btn ghost" id="eqz">♻️ Διαγραμμένες</button><button class="btn ghost" id="eqx">Άκυρο</button></div>`;document.body.appendChild(o);
+ let fg;const rfg=()=>{const w=o.querySelector("#eqfg");let svg=fg===undefined?(q.svg||""):fg===null?"":QGB.svg(fg);
+  w.innerHTML=(svg?`<div class="fig" style="max-width:100%;overflow:auto;margin:4px 0 8px">${svg}</div>`:"")+`<div style="display:flex;gap:8px"><button class="btn ghost" id="eqg" style="flex:1">${svg?"📈 Αλλαγή γραφικής":"📈 Προσθήκη γραφικής"}</button>${svg?'<button class="btn ghost" id="eqgx" style="flex:0 0 auto;color:#ff8a9b">Αφαίρεση</button>':""}</div>${svg&&!q.fig&&fg===undefined?'<p class="rsn">Αυτό το σχήμα είναι έτοιμο και δεν αλλάζει. Μπορείς να το αντικαταστήσεις με δικό σου.</p>':""}`;
+  w.querySelector("#eqg").onclick=()=>qgOpen({mode:"graph",fig:(fg===undefined?q.fig:fg)||null,maxDiff:3},(d,close)=>{if(d.qg==="cancel"){close();return}if(d.qg==="graph"){fg=d.fig;close();rfg()}});
+  const x=w.querySelector("#eqgx");if(x)x.onclick=()=>{fg=null;rfg()}};rfg();
  const cl=()=>o.remove();o.querySelector("#eqx").onclick=cl;qeStarBind(o);o.querySelector("#eqn").onclick=()=>{cl();qeNew(LV,q.sub,q.diff,done)};o.querySelector("#eqz").onclick=()=>{cl();qeDeleted(done)};o.querySelector("#eqd").onclick=async()=>{if(!confirm("Να διαγραφεί αυτή η ερώτηση για όλους τους μαθητές;"))return;const r=q._new?await lrpc("host_qedit_del",{p_secret:sec,p_app:APPL,p_qid:String(id)}):await lrpc("host_qedit_hide",{p_secret:sec,p_app:APPL,p_qid:String(id),p_q:q._or?q._or.q:q.q});if(!r||!r.ok)return miniToast("Δεν έγινε");await qeRef();cl();miniToast("Διαγράφηκε ✓");if(done)done()};
  const fin=async(q2,msg)=>{if(!q2||!q2.ok)return miniToast("Δεν αποθηκεύτηκε");const r=await lrpc("qedit_get",{p_app:"b"});if(Array.isArray(r)){st.set("qe:v",r);qeApply(r)}cl();miniToast(msg);if(done)done()};
- o.querySelector("#eqs").onclick=async()=>{const t=o.querySelector("#eqq").value.trim(),op=[...o.querySelectorAll(".eqo")].map(x=>x.value.trim()),ck=o.querySelector('input[name="eqa"]:checked');if(t.length<3||op.some(x=>!x)||!ck)return miniToast("Συμπλήρωσε όλα τα πεδία");fin(await lrpc("host_qedit_set",{p_secret:sec,p_app:"b",p_qid:String(id),p_data:{q:t,o:op,a:+ck.value,why:o.querySelector("#eqw").value.trim(),diff:+o.querySelector(".qst").dataset.v}}),"Αποθηκεύτηκε ✓")};
+ o.querySelector("#eqs").onclick=async()=>{const t=o.querySelector("#eqq").value.trim(),op=[...o.querySelectorAll(".eqo")].map(x=>x.value.trim()),ck=o.querySelector('input[name="eqa"]:checked');if(t.length<3||op.some(x=>!x)||!ck)return miniToast("Συμπλήρωσε όλα τα πεδία");fin(await lrpc("host_qedit_set",{p_secret:sec,p_app:"b",p_qid:String(id),p_data:Object.assign({q:t,o:op,a:+ck.value,why:o.querySelector("#eqw").value.trim(),diff:+o.querySelector(".qst").dataset.v},fg===undefined?(q.fig?{fig:q.fig}:{}):(fg?{fig:fg}:{nofig:1}))}),"Αποθηκεύτηκε ✓")};
  if(q._ed)o.querySelector("#eqr").onclick=async()=>{if(!confirm("Επαναφορά στην αρχική ερώτηση;"))return;fin(await lrpc("host_qedit_del",{p_secret:sec,p_app:"b",p_qid:String(id)}),"Επανήλθε ✓")}}
 function clsBindSet(){const e=document.getElementById("pcls");if(!e||!P)return;const m=document.getElementById("pclm"),say=t=>{if(m)m.textContent=t};
  if(P.cls)say(P.clsLbl?"✓ "+P.clsLbl:"✓ Έχεις μπει σε τμήμα");
