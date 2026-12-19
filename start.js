@@ -15,7 +15,7 @@ window.fromShow=function(first){
  if(!document.getElementById("frmcss")){const s=document.createElement("style");s.id="frmcss";s.textContent=css;document.head.appendChild(s)}
  const d=document.createElement("div");d.id="frm";document.body.appendChild(d);
  const cur=st.get(key(),-1);
- const ok=w=>{try{if(typeof rideOK==="function"&&WK().indexOf(w)>0&&!rideOK())return false;return typeof unitOpen!=="function"||unitOpen(w)}catch(e){return true}};
+ const ok=w=>{try{if(typeof rideOK==="function"&&WK().indexOf(w)>0&&!rideOK())return false;return true}catch(e){return true}};
  const rows=WK().map((w,i)=>{const l=LEVELS.find(x=>x.id===w),t=(l&&l.title||WORLDS[w].n).split(" · "),on=i>0&&cur===i;
   return i===0?"":`<button class="fo${on?" on":""}" data-i="${i}" ${ok(w)?"":"disabled"}><span>${WORLDS[w].e}</span><div>${t[1]||t[0]}<small>${t[0]}${ok(w)?"":" · σύντομα"}</small></div></button>`}).join("");
  d.innerHTML=`<h2>Πού είσαι στην ύλη;</h2><p class="fs">Θα ξεκινήσεις από εκεί.</p><button class="fo${cur===0?" on":""}" data-i="0"><span>🏁</span><div>Από την αρχή<small>${(LEVELS.find(x=>x.id===WK()[0])||{}).title||""}</small></div></button>${rows}<button class="fx" type="button">${first?"Παράλειψη":"Κλείσε"}</button>`;

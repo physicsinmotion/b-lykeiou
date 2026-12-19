@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v106";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v107";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1045,7 +1045,7 @@ function clsBindSet(){const e=document.getElementById("pcls");if(!e||!P)return;c
 const unlGet=()=>{const c=st.get("unl:v",null);return c&&Array.isArray(c.u)?c.u:[]};
 const unlLoaded=()=>{const c=st.get("unl:v",null);return !!(c&&c.l)};
 /* Όλα τα κεφάλαια κλειδώνονται/ξεκλειδώνονται από τον καθηγητή. Μόνο μέχρι να φορτώσει για πρώτη φορά η λίστα (π.χ. offline) μένουν ανοιχτά τα βασικά κεφάλαια */
-const fullOpen=id=>TST()||unlGet().indexOf(id)>=0||(!unlLoaded()&&Object.keys(CHAL_Q).indexOf(id)>=0);
+const fullOpen=id=>TST()||unlGet().indexOf(id)>=0||(typeof fromOpen==="function"&&fromOpen(id))||(!unlLoaded()&&Object.keys(CHAL_Q).indexOf(id)>=0);
 const subOpen=(id,k)=>fullOpen(id)||unlGet().indexOf(id+":"+k)>=0;
 const unitOpen=id=>fullOpen(id)||unlGet().some(k=>k.indexOf(id+":")===0);
 let _unlT=0;
