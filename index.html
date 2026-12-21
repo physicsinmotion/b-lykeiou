@@ -624,7 +624,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v112";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v113";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2434,7 +2434,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  const tc=document.createElement("canvas");tc.width=1024;tc.height=256;const x2=tc.getContext("2d");x2.fillStyle="#fff";x2.beginPath();x2.arc(128,128,120,0,7);x2.fill();x2.lineWidth=14;x2.strokeStyle="#111";x2.stroke();x2.fillStyle="#111";x2.font="bold 156px system-ui,Arial";x2.textAlign="center";x2.textBaseline="middle";x2.fillText(String(num||"7"),128,140);
  const tx=gl.createTexture(),upT=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};upT();gl.uniform1i(U.uTex,0);
  let CO=null,seat=null,hy=0,win=null;if(opt.co){const F=figure(opt.co);if(F)CO={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}let DR=null;if(opt.dr){const F=figure(opt.dr);if(F)DR={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}if(DR&&!CO){CO=DR;DR=null}
- const isG=GLBT[sel.t]!=null,SC=2.1,FX={},st={live:true};let ready=!isG,GP=[];
+ const isG=GLBT[sel.t]!=null,SC=2.1*({"kick-scooter":.7,unicycle:.8}[sel.t]||1),FX={},st={live:true};let ready=!isG,GP=[];
  const car=isG?{g:new Geo(),wheels:[],fx:{},T:{L:4.2,W:1.9},hover:false}:build(sel);if(!isG){seat=[(car.T.cf+car.T.cr)/2,car.T.roof-.3];win={y0:car.T.belt+.02,y1:car.T.roof-.03,xc:(car.T.cf+car.T.cr)/2}}let body=up(car.g);const wh=car.wheels.map(w=>({m:up(w.g),w})),fl=new Geo();
  gl.uniform1i(U.uCm,1);gl.uniform2f(U.uKey,0,0);
  if(isG)Promise.all([loadGLB(sel.t),cmapImg(sel.t)]).then(([parts,im])=>{if(!st.live)return;const ct=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ct);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
