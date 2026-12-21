@@ -622,7 +622,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v109";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v110";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1311,7 +1311,7 @@ const CWING=(x,y,an)=>{const f=(r,l,w,fill)=>`<g transform="rotate(${r})"><path 
 const CFIRE=(x,y)=>{const f=(l,h,c,n)=>`<g class="fl ${n}"><path d="M${x} ${y}C${x-l*.2} ${y-h} ${x-l*.7} ${y-h*.7} ${x-l} ${y}C${x-l*.7} ${y+h*.7} ${x-l*.2} ${y+h} ${x} ${y}z" fill="${c}"/></g>`;
  return f(40,6,"#ff7a18","fl1")+f(26,4.4,"#ffc857","fl2")+f(13,2.8,"#fff3b0","fl3")+[0,.2,.4].map((d,i)=>`<circle class="em" cx="${x-14-i*7}" cy="${y-2+i*2}" r="1.1" fill="#ffb347" style="animation-delay:${d}s"/>`).join("")};
 const carNum=()=>{let n="7";try{const v=String(pget().num??"7");if(/^\d{1,2}$/.test(v))n=v}catch(e){}return n};
-const GLBA={"ambulance":0.503,"delivery-flat":0.427,"delivery":0.487,"firetruck":0.478,"garbage-truck":0.468,"hatchback-sports":0.4,"kart-oobi":0.857,"kart-oodi":0.857,"kart-ooli":0.857,"kart-oopi":0.857,"kart-oozi":0.857,"police":0.431,"race":0.297,"race-future":0.32,"sedan":0.485,"sedan-sports":0.447,"suv":0.462,"suv-luxury":0.461,"taxi":0.502,"tractor":0.641,"tractor-police":0.657,"tractor-shovel":0.603,"truck":0.454,"truck-flat":0.464,"van":0.476,"go-kart":0.331,"golf-cart":0.765,"motorcycle":0.654,"old-truck":0.606,"kick-scooter":1.094,"scooter":0.642,"vendor-cart":0.927,"unicycle":2.188},GLBR=["sedan","sedan-sports","hatchback-sports","race","suv","suv-luxury","van","truck","tractor"];
+const GLBA={"ambulance":0.503,"delivery-flat":0.427,"delivery":0.487,"firetruck":0.478,"garbage-truck":0.468,"hatchback-sports":0.4,"kart-oobi":0.857,"kart-oodi":0.857,"kart-ooli":0.857,"kart-oopi":0.857,"kart-oozi":0.857,"police":0.431,"race":0.297,"race-future":0.32,"sedan":0.485,"sedan-sports":0.447,"suv":0.462,"suv-luxury":0.461,"taxi":0.502,"tractor":0.641,"tractor-police":0.657,"tractor-shovel":0.603,"truck":0.454,"truck-flat":0.464,"van":0.476,"go-kart":0.331,"golf-cart":0.765,"motorcycle":0.654,"old-truck":0.606,"kick-scooter":0.6,"scooter":0.642,"vendor-cart":0.927,"unicycle":1.2},GLBR=["sedan","sedan-sports","hatchback-sports","race","suv","suv-luxury","van","truck","tractor"];
 Object.keys(GLBA).forEach(t=>{CARDEF[t]=(g,c)=>{const a=GLBA[t];let w=112,h=w*a;if(h>44){h=44;w=h/a}const x=(120-w)/2,y=47-h,k=GLBR.indexOf(t)<0?"x":((COLS.find(z=>z[1].toLowerCase()===String(c||"").toLowerCase())||COLS[0])[0]);
  return{b:`<image href="cars/side/${t}-${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`,w:"",rear:[x+3,y+h*.35],roof:[x+w*.5-6,y+2],side:y+h*.76,sx:[x+w*.07,x+w*.93],nm:[x+w*.47,y+h*.6],exh:[x+1,y+h*.86],dec:[x+w*.27,y+h*.6]}}});
 const CAR=(c,hero,sel)=>{const g="gc"+(++gid),s=sel||carSel(),d=(CARDEF[s.t]||CARDEF.rally)(g,c),has=k=>s.a.indexOf(k)>=0,[ex,ey]=d.exh,[rx,ry]=d.rear,[ox,oy]=d.roof,[dx,dy]=d.dec;
@@ -2206,12 +2206,24 @@ function torusGeo(Rr,r,col,k){const g=new Geo(),R=[],N=40,M=10;for(let i=0;i<=N;
 function tubeGeo(pts,rad,col,k){const g=new Geo(),R=[],M=8,n=pts.length;pts.forEach((p,i)=>{const u=i/(n-1),r=rad*(1-.65*u),row=[];for(let j=0;j<M;j++){const b=2*Math.PI*j/M;row.push([p[0],p[1]+r*Math.cos(b),p[2]+r*Math.sin(b)])}R.push(row)});grid(g,R,true,()=>[k,col]);
  for(let i=0;i<n;i++)for(let j=0;j<M;j++)g.t[2*(i*M+j)]=i/(n-1),g.t[2*(i*M+j)+1]=j/M;return g}
 function discGeo(sz,col){const g=new Geo();quad(g,[-sz,0,-sz],[sz,0,-sz],[sz,0,sz],[-sz,0,sz],[0,1,0],col,9.3,[[0,0],[1,0],[1,1],[0,1]]);return g}
+const ALTW=/^(go-kart|golf-cart|motorcycle|kick-scooter|scooter|vendor-cart|unicycle|old-truck)$/;
+/* v325: αντί για αεροτομή στα ανοιχτά/ειδικά οχήματα: κάτι που ταιριάζει στο καθένα */
+function altRear(g,t,B,carb){const{x0,x1,y0,y1,z1,top}=B,L=x1-x0,H=y1-y0,D=carb?[.04,.045,.05]:[.13,.14,.18],R=[.92,.14,.2],Y=[1,.82,.2],WH=(B.wh||[]).slice().sort((a,b)=>a[0]-b[0]);
+ const flag=(x,y,h,c)=>{cyl(g,[x,y,0],[x,y+h,0],.014,.014,[.85,.86,.9],3,6);const o=g.p.length/3;[[0,0],[0,-.2],[-.34,-.1]].forEach(p=>g.v([x+p[0],y+h+p[1],0],[0,0,1],c,4));g.i.push(o,o+1,o+2,o,o+2,o+1)};
+ if(t==="motorcycle"||t==="scooter"){const x=x0+L*(t==="scooter"?.12:.1),y=top(x)+.02;box(g,x,y+.14,0,.36,.26,.3,D,5);box(g,x,y+.275,0,.32,.03,.27,carb?R:[.55,.56,.6],5);box(g,x-.19,y+.13,0,.02,.08,.18,R,4)}
+ else if(t==="kick-scooter"){const w=WH[0]||[x0+.15,y0+.2,0],r=Math.max(.1,w[1]-y0),yy=w[1]+r+.035;[-.14,-.07,0,.07,.14].forEach((d,k)=>box(g,w[0]+d,yy-Math.abs(d)*.18,0,.08,.022,.09,D,5));box(g,w[0]-.17,yy-.08,0,.025,.05,.06,R,4)}
+ else if(t==="unicycle"){const xc=(x0+x1)/2;flag(xc-.22,top(xc)-.02,.7,carb?R:Y)}
+ else if(t==="golf-cart"){const x=x0+.3,y=y0+H*.2;cyl(g,[x,y,0],[x-.1,y+.75,0],.1,.1,[.15,.4,.2],5,10);[-.04,0,.04].forEach(d=>sphere(g,x-.12,y+.82,d*2,.045,.045,.045,[.8,.8,.85],5,6));box(g,x,y+.02,0,.3,.04,z1*1.3,D,5)}
+ else if(t==="vendor-cart"){const x=x0+L*.18;flag(x,top(x),.55,carb?R:Y)}
+ else if(t==="old-truck"){let bx=x0,by=-1e9;for(let x=x0;x<=x1;x+=.05){const v=top(x);if(v>by+.02){by=v;bx=x}}box(g,bx,by+.07,0,.14,.06,z1*1.3,D,5);[-.45,-.15,.15,.45].forEach(d=>sphere(g,bx+.03,by+.1,d*z1*.9,.055,.055,.055,Y,4,6))}
+ else if(t==="go-kart"){const x=x0+.04,y=y0+.2;cyl(g,[x,y,-z1*.95],[x,y,z1*.95],.035,.035,CHR,3,8);[-1,1].forEach(s=>cyl(g,[x+.08,y,s*z1*.6],[x,y,s*z1*.6],.03,.03,CHR,3,8))}}
 function accNew(has,B,g,fx){const{x0,x1,y0,y1,z1,top}=B,Hh=y1-y0,wh=B.wh||[];
  if(has("stripe")){const CY=[.1,.92,1],MG=[1,.16,.8],L2=(x1-x0)/2,cx=(x0+x1)/2,ny=Math.max(y0,.16);
   [[cx+L2*.45,CY],[cx-L2*.45,MG]].forEach(([x,c])=>{[1,-1].forEach(s=>box(g,x,ny,s*z1*.9,L2*.86,.045,.06,c,4))});
   box(g,x1-.1,ny,0,.06,.045,z1*1.7,CY,4);box(g,x0+.1,ny,0,.06,.045,z1*1.7,MG,4);
   fx.neon=[[cx+L2*.45,CY],[cx-L2*.45,MG]].map(([x,c])=>({g:(()=>{const d=new Geo();quad(d,[-1,0,-1],[1,0,-1],[1,0,1],[-1,0,1],[0,1,0],c,25,[[0,0],[1,0],[1,1],[0,1]]);return d})(),x,rx:L2*1.05,rz:z1*1.9}))}
- if(has("carbon")){const CF=[.04,.045,.05],x=x0+.24,y=top(x0+.3)+.4,Wd=z1*2;
+ if(has("carbon")&&ALTW.test(B.t||""))altRear(g,B.t,B,true);
+ else if(has("carbon")){const CF=[.04,.045,.05],x=x0+.24,y=top(x0+.3)+.4,Wd=z1*2;
   airfoil(g,x,y,0,.5,.07,Wd*.98,CF,5,.12);airfoil(g,x-.08,y+.09,0,.22,.04,Wd*.98,CF,5,.28);
   [1,-1].forEach(s=>{box(g,x-.01,y,s*Wd*.49,.58,.24,.035,CF,5);box(g,x+.02,y+.1,s*Wd*.49,.5,.025,.04,[.95,.15,.2],4);box(g,x+.03,y-.22,s*Wd*.3,.09,.4,.05,CF,5)});
   box(g,x1-.12,y0+.05,0,.55,.035,z1*1.75,CF,5);box(g,x1-.12,y0+.075,0,.5,.012,z1*1.6,[.95,.15,.2],4)}
@@ -2314,13 +2326,14 @@ function glbAcc(parts,sel,SC,cm){const has=a=>(sel.a||[]).indexOf(a)>=0,V=[];par
  if(!sel.nonum)[1,-1].forEach(s=>{const z=s*(nz+.012),r=Math.min(NP[2],H*.15);quad(g,[nx-r,ny-r,z],[nx+r,ny-r,z],[nx+r,ny+r,z],[nx-r,ny+r,z],[0,0,s],WHT,6,s>0?[[0,1],[.25,1],[.25,0],[0,0]]:[[.25,1],[0,1],[0,0],[.25,0]])});
  if(has("star")){const x=bb.x0+L*.25,cy=ny,zz=side(x,cy,.18);[1,-1].forEach(s=>{const z=s*(zz+.012),o=g.p.length/3;g.v([x,cy,z],[0,0,s],[1,.8,.15],3);for(let k=0;k<10;k++){const an=Math.PI/2+Math.PI*k/5,r=k%2?.07:.17;g.v([x+r*Math.cos(an),cy+r*Math.sin(an),z],[0,0,s],[1,.8,.15],3)}for(let k=0;k<10;k++)g.i.push(o,o+1+k,o+1+(k+1)%10)})}
  if(has("spoiler")&&/^kart/.test(sel.t||"")){}
+ else if(has("spoiler")&&ALTW.test(sel.t||"")){altRear(g,sel.t,{x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,z1:bb.z1,top:topAt,wh:parts.filter(p=>p.wheel).map(p=>{const q=tp(p.M,[0,0,0]);return[q[0]*SC,q[1]*SC,q[2]*SC]})},false)}
  else if(has("spoiler")){const x=bb.x0+.3,y=topAt(bb.x0+.3)+.3,Wd=bb.z1*2;airfoil(g,x,y,0,.34,.06,Wd*.92,DARK,5,.1);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*Wd*.3,.08,.3,.05,DARK,5))}
  
  if(has("wings"))fx.wings=[1,-1].map(s=>{const w=featherWing();
   const y=bb.y0+H*.6;return{g:w,x:bb.x0+L*.5,y,z:s*(side(bb.x0+L*.5,y,.2)+.03),s}});
  if(has("flames"))fx.flames=[0,1,2].map(q=>({g:flameGeo(.62-q*.13,.14-q*.035,FLC[q]),x:bb.x0+.04,y:bb.y0+.2,z:-bb.z1*.5}));
  if(has("spark")){fx.spark=[];for(let k=0;k<26;k++){const s=new Geo(),r=.035+Math.random()*.03;sphere(s,0,0,0,r,r,r,[1,.95,.6],4,4);fx.spark.push({g:s,a:Math.random()*6.28,r:2.2+Math.random()*.9,h:.3+Math.random()*1.8,sp:.2+Math.random()*.5,ph:Math.random()*6})}}
- accNew(has,{x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,z1:bb.z1,top:topAt,wh:parts.filter(p=>p.wheel).map(p=>{const q=tp(p.M,[0,0,0]);return[q[0]*SC,q[1]*SC,q[2]*SC]})},g,fx);
+ accNew(has,{t:sel.t,x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,z1:bb.z1,top:topAt,wh:parts.filter(p=>p.wheel).map(p=>{const q=tp(p.M,[0,0,0]);return[q[0]*SC,q[1]*SC,q[2]*SC]})},g,fx);
  const OPEN=/^(kart|race|go-kart|golf-cart|motorcycle|kick-scooter|scooter|vendor-cart|unicycle)/.test(sel.t||"");const SEATX={"go-kart":.32,"golf-cart":.3,motorcycle:.38,"kick-scooter":.5,scooter:.4,"vendor-cart":.8,unicycle:.5};let sx=bb.x0+L*(SEATX[sel.t]!=null?SEATX[sel.t]:/^kart/.test(sel.t)?.12:.22),sy=topAt(sx);if(!OPEN){let by=-1e9;for(let k=2;k<=18;k++){const x=bb.x0+L*k/20,y=topAt(x);if(y>by+.04){by=y;sx=x}}sy=by}
  let win=null;if(!OPEN&&cm){const gp=[];parts.forEach(pt=>{if(pt.wheel)return;for(let k=0;k<pt.g.p.length/3;k++){const u=pt.g.t[2*k],v=pt.g.t[2*k+1],px=Math.min(cm.w-1,Math.max(0,Math.floor(u*cm.w))),py=Math.min(cm.h-1,Math.max(0,Math.floor(v*cm.h))),o=(py*cm.w+px)*4,r=cm.d[o],g2=cm.d[o+1],b=cm.d[o+2];
    if(Math.min(g2,b)>=217&&r<=b){const q=tp(pt.M,[pt.g.p[3*k],pt.g.p[3*k+1],pt.g.p[3*k+2]]);if(Math.abs(q[2]*SC)>bb.z1*.5)gp.push([q[0]*SC,q[1]*SC])}}});
