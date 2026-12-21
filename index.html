@@ -624,7 +624,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v111";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v112";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2597,7 +2597,7 @@ function rideGo(seed){
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,ow:OW,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:typeof engProf==="function"?engProf(carSel().t):null,engL:()=>typeof engLayFor==="function"?engLayFor(carSel().t):null,sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   gl:rideGL(),onFinish:r=>{const dy=new Date().toISOString().slice(0,10),k="rd:"+P.code+":"+dy,g=r.med==="🥇"?30:r.med==="🥈"?20:10,out=[];let xp=0;if(!st.get(k,0)){st.set(k,1);xp+=g;out.push("+"+g+" XP")}const sk=rideStarKey(sd,dS);if(sk){const o=st.get("rstar:"+P.code,{})||{};if((o[sk]||0)<r.stars){o[sk]=r.stars;st.set("rstar:"+P.code,o)}}const gk="rg:"+P.code+":"+dy;if(r.goal&&!st.get(gk,0)){st.set(gk,1);xp+=15;out.push("🎯 +15 XP"+(fuelAdd(1)?" · ⛽ +1":""))}const sk2="rs:"+P.code+":"+dy;if(r.syl&&!st.get(sk2,0)){st.set(sk2,1);xp+=10;out.push("🎓 +10 XP")}const fk="r3:"+P.code+":"+dy;if(r.stars>=3&&!st.get(fk,0)){st.set(fk,1);if(fuelAdd(1))out.push("⭐⭐⭐ ⛽ +1")}const lg=rideGLupd(r.goal,!!st.get(gk,0));if(lg)out.push(lg);if(xp){st.set("bonus:"+P.code,bonusXP()+xp);try{sfx.streak()}catch(e){}}return out.join(" · ")}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
  const pre=f=>f();
- if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=1";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=2";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
