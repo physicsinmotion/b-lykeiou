@@ -1,0 +1,14 @@
+Μοντέλα οχημάτων (μετατροπή/ανανέωση χρωμάτων από την Physics in Motion):
+
+- Go Kart — Zsky
+- Golf cart — Eric Wilson
+- Motorcycle — Poly by Google
+- Old Truck — Don Carson
+- Scooter (πατίνι) — Julien Savoie
+- Scooter (σκούτερ) — MiniPoly
+- Street Vendor Cart — Alan Zimmerman
+- Unicycle — Poly by Google
+
+Πηγή: Poly Pizza (https://poly.pizza). Τα μοντέλα διατίθενται υπό άδεια Creative Commons Attribution 3.0 (CC-BY 3.0)
+ή CC0, ανάλογα με το μοντέλο· η αναφορά στον δημιουργό είναι απαραίτητη. Τα αρχεία έχουν τροποποιηθεί
+(κανονικοποίηση μεγέθους/προσανατολισμού, χρώματα σε κοινή παλέτα).
