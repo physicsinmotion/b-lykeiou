@@ -114,7 +114,7 @@ function buildMountain(T,G){
   /* οδόστρωμα και κράσπεδα */
   const ribbon=(a,b,y,k,col,v)=>{const o=g.p.length/3;for(let i=0;i<N;i++){const c=col?col(i):[1,1,1],vv=v?i*SP:0;g.v(P3(i,a,H[i]+y),[0,1,0],c,k,[0,vv]);g.v(P3(i,b,H[i]+y),[0,1,0],c,k,[1,vv])}
     for(let i=0;i<N-1;i++){const q=o+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
-  ribbon(-W,W,.03,21,null,true);const curb=i=>(Math.floor(i/4)%2)?[.95,.95,.95]:[.86,.12,.18];ribbon(W,W+1.4,.045,20.3,curb);ribbon(-W-1.4,-W,.045,20.3,curb);push();
+  ribbon(-W,W,.03,21,null,true);const curb=i=>Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14];ribbon(W,W+1.4,.045,20.3,curb);ribbon(-W-1.4,-W,.045,20.3,curb);push();
   /* προστατευτικό στην άκρη του γκρεμού: πέτρινοι στύλοι με δύο ράγες, για να φαίνεται το βάθος ανάμεσα */
   for(let i=2;i<N-4;i+=4){const a=P3(i,W+2,H[i]),j=Math.min(N-1,i+4),b=P3(j,W+2,H[j]);
     G.box(g,a[0],a[1]+.55,a[2],.42,1.1,.42,(i>>2)%2?[.92,.9,.85]:[.82,.2,.14],20);
@@ -529,7 +529,7 @@ function buildWorld(T,G){
   /* οδόστρωμα (δύο κομμάτια για να μην ξεπερνάμε τα 65k) */
   ribbon(-W,W,0,21,null,i=>i*SP,0,N);
   /* κράσπεδα */
-  const curb=i=>(Math.floor(i/4)%2)?[.95,.95,.95]:[.86,.12,.18];
+  const curb=i=>(T.env|0)===1?(Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14]):(Math.floor(i/4)%2)?[.95,.95,.95]:[.86,.12,.18];
   ribbon(W,W+1.4,.012,20.3,curb,null,0,N);ribbon(-W-1.4,-W,.012,20.3,curb,null,0,N);
   /* έδαφος */
   {const gq=(x0,z0,x1,z1)=>{if(g.p.length/3>60000)push();const o=g.p.length/3;[[x0,-.06,z0],[x1,-.06,z0],[x1,-.06,z1],[x0,-.06,z1]].forEach(p=>g.v(p,[0,1,0],[0,0,0],22,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)};
@@ -1160,7 +1160,7 @@ function start(opts){
   const saveV=()=>{try{localStorage.setItem("pim_ride_vol",JSON.stringify({v:vol,m:muted?1:0}))}catch(_){}};
   const cam={e:[0,3,-8],t:[0,1,0],fov:.84};
   const skid={g:new G3.Geo(),dirty:false};const skSeg=[];let lastW=null;
-  const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
+  let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
   /* v217d: κίνηση στη σκηνή: αυτοκίνητα, πεζοί, πουλιά */
   const TRM=!opts.stage&&!T.brake,mkG=()=>new G3.Geo(),Bx=(g,x,y,z,sx,sy,sz,c,k)=>G3.box(g,x,y,z,sx,sy,sz,c,k||20);
   const carGeo=c=>{const g=mkG();Bx(g,0,.65,0,4.2,.6,1.8,c);Bx(g,-.3,1.2,0,2.3,.55,1.6,[c[0]*.55+.2,c[1]*.55+.25,c[2]*.55+.3]);[-.6,.6].forEach(b=>{Bx(g,2.1,.6,b,.1,.2,.35,[1,.95,.7],4);Bx(g,-2.1,.7,b*1.15,.1,.22,.3,[.9,.1,.1],4)});[[1.35,-.95],[-1.35,-.95],[1.35,.95],[-1.35,.95]].forEach(([a,b])=>G3.cyl(g,[a,.32,b],[a,.32,b+Math.sign(b)*.2],.32,.32,[.05,.05,.06],20,6));return g};
@@ -1334,7 +1334,7 @@ function start(opts){
 
   /* κίνηση καμερας + εφέ */
   let ck=1,camP=null,camH=s.h,shk=0,running=false,gstate="ld",cdT=0,rsAcc=0;const rr=rnd(7);
-  const spawnPuff=(x,z,c,a,r)=>{if(puffs.length>=26)puffs.shift();puffs.push({x,y:.25+((T.dip||T.mtn)?T.hy(s.idx):0),z,vy:.7+rr()*.8,vx:(rr()-.5)*1.2,vz:(rr()-.5)*1.2,r,gr:1.8+rr()*1.4,a,a0:a,c,life:0,max:.9+rr()*.5})};
+  const DIRT=(T.env|0)===1,PMAX=DIRT?64:26;const spawnPuff=(x,z,c,a,r)=>{if(puffs.length>=PMAX)puffs.shift();puffs.push({x,y:.25+((T.dip||T.mtn)?T.hy(s.idx):0),z,vy:.7+rr()*.8,vx:(rr()-.5)*1.2,vz:(rr()-.5)*1.2,r,gr:1.8+rr()*1.4,a,a0:a,c,life:0,max:.9+rr()*.5})};
   const addSkid=()=>{const wx=bb.x0*.62,hz=Math.max(.7,bb.z1*.82),sn=Math.sin(s.h),cs=Math.cos(s.h);
     const pL=[s.x+sn*wx+cs*hz,s.z+cs*wx-sn*hz],pR=[s.x+sn*wx-cs*hz,s.z+cs*wx+sn*hz];
     if(lastW&&s.skid&&!T.mtn&&!(T.dip&&drv.shx)){[[lastW[0],pL],[lastW[1],pR]].forEach(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1,nx=-dz/m*.1,nz=dx/m*.1;skSeg.push([a[0]-nx,a[1]-nz,a[0]+nx,a[1]+nz,b[0]+nx,b[1]+nz,b[0]-nx,b[1]-nz,clamp(s.slip/6,.3,.8)])});if(skSeg.length>2400)skSeg.splice(0,skSeg.length-2400);skid.dirty=true;skid.pend=true}
@@ -1795,20 +1795,23 @@ function start(opts){
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(3.5+Math.abs(sl)*3));
     ck+=((gstate==="cd"||gstate==="ld"||gstate==="in")?1-ck:-ck)*Math.min(1,dt*2.2);const v=Math.max(0,s.vF),kk=clamp((drv.len||4.2)/4.2,.9,2.4),dist=(4.7+v*.03)*kk*(1+.9*ck),hgt=Math.max((2.2+v*.007)*(.75+.32*kk),(bb.y1||1.4)*1.6+.9)*(1+.6*ck),fx=Math.sin(camH),fz=Math.cos(camH);
-    const ox=T.mtn?T.nrm[s.idx][0]:0,oz=T.mtn?T.nrm[s.idx][1]:0,jk=(T.dip||T.mtn)?1:.85,tgt=[s.x-fx*dist+ox*.9,hgt*(T.mtn?1.45:1)+(s.jy||0)*jk,s.z-fz*dist+oz*.9];if(!camP)camP=tgt.slice();const k=1-Math.exp(-dt*(8-clamp(v/10,0,3)));camP[0]+=(tgt[0]-camP[0])*k;camP[1]+=(tgt[1]-camP[1])*k;camP[2]+=(tgt[2]-camP[2])*k;
+    const ox=T.mtn?T.nrm[s.idx][0]:0,oz=T.mtn?T.nrm[s.idx][1]:0,jk=(T.dip||T.mtn)?1:.85,tgt=[s.x-fx*dist+ox*.9,hgt*(T.mtn?1.45:1-.14*clamp(v/s.vm,0,1))+(s.jy||0)*jk,s.z-fz*dist+oz*.9];if(!camP)camP=tgt.slice();const k=1-Math.exp(-dt*(8-clamp(v/10,0,3)));camP[0]+=(tgt[0]-camP[0])*k;camP[1]+=(tgt[1]-camP[1])*k;camP[2]+=(tgt[2]-camP[2])*k;
     shk=Math.max(0,shk-dt*2.2);const am=(clamp(v/s.vm,0,1)*.012+(s.off?clamp(v/15,0,1)*.045:0)+shk*.18),tt=performance.now()*.001;
     cam.e=[camP[0]+(Math.sin(tt*37)*am),camP[1]+Math.sin(tt*43)*am,camP[2]+Math.sin(tt*31)*am];
     cam.t=[s.x+Math.sin(camH)*8+ox*.1,.6+(s.jy||0)*jk-(T.mtn?.7:0),s.z+Math.cos(camH)*8+oz*.1];
     if(camMode===2){const L=drv.len||4.2,hx=Math.sin(s.h),hz=Math.cos(s.h);cam.e=[s.x+hx*L*.1+Math.sin(tt*37)*am,(1.05*(.7+.3*kk))+(s.jy||0)+Math.sin(tt*43)*am,s.z+hz*L*.1+Math.sin(tt*31)*am];cam.t=[s.x+hx*30,.85+((T.dip||T.mtn)?(s.jy||0):0),s.z+hz*30]}
+    {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro]}
     const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+.12*ck;cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
     /* σημάδια λάστιχων, καπνός */
     addSkid();rsAcc+=dt;if(rsAcc>.25){rsAcc=0;rebuildSkid()}
     const sn=Math.sin(s.h),cs=Math.cos(s.h);
-    if(s.skid&&Math.random()<.7){const hz=Math.max(.7,bb.z1*.82);[-1,1].forEach(q=>spawnPuff(s.x+sn*bb.x0*.62+cs*hz*q,s.z+cs*bb.x0*.62-sn*hz*q,[.82,.82,.84],.42,.7))}
+    if(s.skid&&!DIRT&&Math.random()<.7){const hz=Math.max(.7,bb.z1*.82);[-1,1].forEach(q=>spawnPuff(s.x+sn*bb.x0*.62+cs*hz*q,s.z+cs*bb.x0*.62-sn*hz*q,[.82,.82,.84],.42,.7))}
     if(s.off&&v>5&&Math.random()<.6)spawnPuff(s.x+sn*bb.x0*.6,s.z+cs*bb.x0*.6,[.48,.4,.26],.5,.8);
     if(s.boost){const hz=Math.max(.5,bb.z1*.5);[-1,1].forEach(q=>spawnPuff(s.x+sn*bb.x0+cs*hz*q*.6,s.z+cs*bb.x0-sn*hz*q*.6,[.35,.62,1],.8,.55))}
     if(running&&inp.gas>0&&v<4&&Math.random()<.4)spawnPuff(s.x+sn*bb.x0,s.z+cs*bb.x0,[.8,.8,.82],.3,.5);
     for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.life+=dt;if(q.life>q.max){puffs.splice(i,1);continue}q.y+=q.vy*dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.r+=q.gr*dt;q.a=q.a0*(1-q.life/q.max)}
+    /* σκόνη χωματόδρομου από τις πίσω ρόδες */
+    if(DIRT&&v>3&&running&&!(s.air>0)){const hz=Math.max(.45,bb.z1*.72),f=clamp(v/s.vm,0,1);dAcc+=dt*(12+34*f+(s.skid?18:0));while(dAcc>=1){dAcc-=1;const q=Math.random()<.5?-1:1,d=Math.random()*.2;spawnPuff(s.x+sn*bb.x0*.95+cs*hz*q,s.z+cs*bb.x0*.95-sn*hz*q,[.74+d*.3,.55+d*.3,.33+d*.25],.42+.3*f,.55+.3*f);const u=puffs[puffs.length-1];u.vx=s.vx*.55+(Math.random()-.5)*2.4;u.vz=s.vz*.55+(Math.random()-.5)*2.4;u.vy=.5+Math.random()*1.1+f*.6;u.gr=2.4+Math.random()*2;u.max=.8+Math.random()*.7}}
     /* φάντασμα */
     if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=s.t/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;let gy=0;if(T.mtn){let bd=1e18;const c=drv.gi||8;for(let d=-30;d<=30;d++){const q=clamp(c+d,0,N-1),m=(T.pts[q][0]-gx)**2+(T.pts[q][1]-gz)**2;if(m<bd){bd=m;drv.gi=q}}gy=T.hy(drv.gi)}drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
     if(drv.rival&&stg){const X=RV.d0+RV.u*s.t,q=stg.q0+X/T.SP,i0=Math.floor(q),f=q-i0,A=T.pts[i0%N],B2=T.pts[(i0+1)%N],tn=T.tan[i0%N],nr=T.nrm[i0%N],rv=drv.rival;
