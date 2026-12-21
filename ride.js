@@ -1395,7 +1395,7 @@ function start(opts){
     const stars=1+(t<=silver?1:0)+(!s.obsHit?1:0),gok=!!GOAL[1](t,s),sy=T.brake||!ut.length?null:sylRes();
     let info="<div>"+(nb?"🏆 Νέο ρεκόρ · ":"")+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+(T.obs?(s.obsHit?" · 💥 "+s.obsHit:" · 🧼"):"")+(TRM&&coins.length?" · 🪙 "+cnN+"/"+coins.length:"")+"</div><div class=\"rvs\">🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver)+"</div><div>🎯 "+GOAL[0]+(gok?" ✅":" ❌")+"</div>"+(sy?"<div>🎓 "+SYLT()+(sy.ok?" ✅":" ❌")+"</div>"+(sy.ok?"<div class=\"rvs\">"+sy.txt+"</div>":""):"");
     $("rv-et").textContent="Τερμάτισες! "+"⭐".repeat(stars)+"☆".repeat(3-stars);
-    let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,top:s.top,record:nb,stars,goal:gok,syl:!!(sy&&sy.ok)});if(r)xpTxt=r}}catch(e){}
+    let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,drift:s.driftD,top:s.top,record:nb,stars,goal:gok,syl:!!(sy&&sy.ok)});if(r)xpTxt=r}}catch(e){}
     $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt||fuelTxt()?"<div class=\"rvs\"><b>"+xpTxt+"</b>"+(xpTxt&&fuelTxt()?" · ":"")+fuelTxt()+"</div>":"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-gb").style.display=ut.length>5?"":"none";$("rv-end").classList.remove("gz");$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
   let lastT=0;const quiz=()=>{const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10,u=Lr/tr,fm=x=>x.toFixed(1).replace(".",","),o=[[u,1],[u/2,0],[u*2,0],[u*3.6,0]],R2=rnd(Math.round(lastT*100)+7);o.sort(()=>R2()-.5);
     const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");
