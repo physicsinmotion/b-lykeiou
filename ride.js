@@ -480,7 +480,7 @@ function buildWorld(T,G){
       for(let i=0;i<m;i++){const q=o2+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}});
     for(let i=tun[0]+3;i<tun[1];i+=10){const j=i%N,P=pts[j],Nr=nrm[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*5.2,H0+Rr*.62*.9,P[1]+Nr[1]*sd*5.2,1.2,.12,.5,[1,.96,.8],4))}}
     /* πύλες */
-    [tun[0],tun[1]].forEach(i=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),3.4,P[1]+Nr[1]*sd*(Rr+1.2),2.2,6.8,2.2,[.42,.42,.46],20));G.box(g,P[0],H0+Rr*.62+1.1,P[1],Rr*2+4,1.6,2.2,[.86,.12,.18],20)})
+    if(!AQ)[tun[0],tun[1]].forEach(i=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),3.4,P[1]+Nr[1]*sd*(Rr+1.2),2.2,6.8,2.2,[.42,.42,.46],20));G.box(g,P[0],H0+Rr*.62+1.1,P[1],Rr*2+4,1.6,2.2,[.86,.12,.18],20)})
     /* v241: περισσότερη λεπτομέρεια στο τούνελ */
     {const D=H0+Rr*.62,wstrip=(sd,y0,y1,col,ins)=>{const o3=g.p.length/3;for(let i=tun[0];i<=tun[1];i++){const j=i%N,P=pts[j],Nr=nrm[j],x=(Rr-ins)*sd;g.v([P[0]+Nr[0]*x,y0,P[1]+Nr[1]*x],[-Nr[0]*sd,0,-Nr[1]*sd],col,20,[0,0]);g.v([P[0]+Nr[0]*x,y1,P[1]+Nr[1]*x],[-Nr[0]*sd,0,-Nr[1]*sd],col,20,[0,0])}for(let i=0;i<m;i++){const q=o3+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
       [-1,1].forEach(sd=>{wstrip(sd,0,AQ?.55:1.15,AQ?[.2,.42,.48]:[.88,.88,.92],.05);wstrip(sd,AQ?.55:1.15,AQ?.72:1.38,[.95,.74,.1],.05);if(!AQ)wstrip(sd,1.38,1.52,[.2,.2,.24],.05)});
@@ -498,6 +498,10 @@ function buildWorld(T,G){
         if((i-tun[0])%24===24-6)G.box(g,P[0]-Nr[0]*(Rr-.15),1,P[1]-Nr[1]*(Rr-.15),.9,1.4,.9,[.95,.45,.1],20)}
       /* πύλες: πλαίσιο αψίδας, ριγέ κολώνες, πινακίδα και πτερυγότοιχοι */
       [[tun[0],-1],[tun[1],1]].forEach(([i,dir])=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];
+        if(AQ){const M=28,arc=(rx,dh,r,col,off)=>{let pv=null;for(let a=0;a<=M;a++){const t=a/M*Math.PI,x=Math.cos(t)*rx,q=[P[0]+Nr[0]*x+T0[0]*off*dir,H0+Math.sin(t)*dh,P[1]+Nr[1]*x+T0[1]*off*dir];if(pv)G.cyl(g,pv,q,r,r,col,20,10);G.sphere(g,q[0],q[1],q[2],r,r,r,col,20,6);pv=q}};
+          arc(Rr+.6,Rr*.62+.5,.75,[.82,.86,.9],.3);arc(Rr+.05,Rr*.62+.02,.22,[.45,.95,1],1.05);
+          [-1,1].forEach(sd=>{const x=sd*(Rr+.6),b=[P[0]+Nr[0]*x+T0[0]*.3*dir,0,P[1]+Nr[1]*x+T0[1]*.3*dir];G.cyl(g,b,[b[0],H0,b[2]],.75,.75,[.82,.86,.9],20,10);G.cyl(g,b,[b[0],.5,b[2]],1.05,.9,[.5,.55,.62],20,10)});
+          const tp=[P[0]+T0[0]*.3*dir,D+1.6,P[1]+T0[1]*.3*dir];G.sphere(g,tp[0],tp[1],tp[2],.9,.9,.9,[1,.82,.2],20,8);return}
         for(let a=0;a<=K;a++){const t=a/K*Math.PI,x=Math.cos(t)*(Rr+.5),y=H0+Math.sin(t)*(Rr*.62+.4);G.box(g,P[0]+Nr[0]*x,y,P[1]+Nr[1]*x,1.5,1.5,1.5,[.36,.36,.4],20)}
         [-1,1].forEach(sd=>{for(let b=0;b<6;b++)G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),.4+b*1.2,P[1]+Nr[1]*sd*(Rr+1.2),2.5,.62,2.5,b%2?[.95,.95,.95]:[.86,.12,.18],20);
           for(let k=0;k<5;k++){const o6=(2.4+k*2.3)*dir,h=6.4-k*1.25;G.box(g,P[0]+Nr[0]*sd*(Rr+1.2)+T0[0]*o6,h/2,P[1]+Nr[1]*sd*(Rr+1.2)+T0[1]*o6,2.2,h,2.2,[.4+k*.03,.4+k*.03,.44+k*.03],20)}});
@@ -882,7 +886,7 @@ function buildWorld(T,G){
         strip(i0,i1,i=>[at(i,sd*(W+1.35),T.hy(i)+.01),at(i,sd*(W+2.9),T.hy(i)+.01)],()=>[.55,.56,.6],20,up);
         strip(i0,i1,i=>[at(i,sd*(W+2.9),BY),at(i,sd*(W+2.9),T.hy(i)+.01)],(i,k)=>k?[.5,.52,.56]:[.2,.3,.34],20,(i)=>{const n=side(sd)(i);return[-n[0],0,-n[2]]});
         /* χειρολισθήρας πάνω στο τζάμι + ακτή γύρω από το νερό */
-        for(let i=i0;i<i1;i+=3){const p=at(i,sd*(W+2.9),T.hy(i)+1.15),q=at(Math.min(i1,i+3),sd*(W+2.9),T.hy(Math.min(i1,i+3))+1.15);G.cyl(g,p,q,.11,.11,[.75,.86,.9],20,5);G.cyl(g,[p[0],p[1]-1.15,p[2]],p,.09,.09,[.55,.72,.76],20,5);if(g.p.length/3>56000)push()}
+        for(let i=i0;i<i1;i+=3){const top=k=>Math.max(T.hy(k)+1.15,-.2),p=at(i,sd*(W+2.9),top(i)),q=at(Math.min(i1,i+3),sd*(W+2.9),top(Math.min(i1,i+3)));G.cyl(g,p,q,.11,.11,[.75,.86,.9],20,5);G.cyl(g,[p[0],T.hy(i),p[2]],p,.09,.09,[.55,.72,.76],20,5);if(g.p.length/3>56000)push()}
         strip(i0,i1,i=>[at(i,sd*(PW-.2),.03),at(i,sd*(PW+1.6),.09),at(i,sd*(PW+5.5),.02)],(i,k)=>[[.55,.58,.6],[.78,.72,.52],[.66,.66,.42]][k],20,up);
         for(let i=i0+2;i<i1;i+=3){const c=at(i,sd*(PW+.6+Q()*1.2),.1),r=.45+Q()*.7;G.sphere(g,c[0],c[1],c[2],r,r*.7,r,[.45+Q()*.12,.44+Q()*.1,.4],20,6);if(g.p.length/3>56000)push()}
         /* φύκια και κοράλλια στον πυθμένα */
@@ -1147,8 +1151,8 @@ function start(opts){
         for(let i=0;i<len;i++)for(let a=0;a<K+2;a++){const q=i*(K+3)+a;g.i.push(q,q+1,q+K+3,q+1,q+K+4,q+K+3)}
         for(let v=1;v<g.p.length;v+=3)g.p[v]-=T.dip.D;
         /* ράμπες: τζάμι δεξιά-αριστερά και επιφάνεια νερού */
-        const{a,b,R}=T.dip,band=(i0,i1,f,n)=>{const o=g.p.length/3;for(let i=i0;i<=i1;i++){const j=i%N,P=T.pts[j],Nr=T.nrm[j];f(i).forEach(([x,y])=>g.v([P[0]+Nr[0]*x,y,P[1]+Nr[1]*x],n,[.6,.9,1],27,[0,0]))}for(let i=0;i<i1-i0;i++){const q=o+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
-        [[a-R,a],[b,b+R]].forEach(([i0,i1])=>[-1,1].forEach(sd=>{band(i0,i1,i=>[[sd*(W+2.9),T.hy(i)],[sd*(W+2.9),T.hy(i)+1.1]],[sd,0,0]);band(i0,i1,i=>[[sd*(W+2.95),-.3],[sd*17,-.3]],[0,1,0])}));AQG=g}
+        const{a,b,R}=T.dip,band=(i0,i1,f,n,kd)=>{const o=g.p.length/3;for(let i=i0;i<=i1;i++){const j=i%N,P=T.pts[j],Nr=T.nrm[j];f(i).forEach(([x,y])=>g.v([P[0]+Nr[0]*x,y,P[1]+Nr[1]*x],n,[.6,.9,1],kd,[0,0]))}for(let i=0;i<i1-i0;i++){const q=o+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
+        [[a-R,a],[b,b+R]].forEach(([i0,i1])=>[-1,1].forEach(sd=>{band(i0,i1,i=>[[sd*(W+2.95),-.3],[sd*17,-.3]],[0,1,0],27);band(i0,i1,i=>[[sd*(W+2.9),T.hy(i)],[sd*(W+2.9),Math.max(T.hy(i)+1.1,-.28)]],[sd,0,0],28)}));AQG=g}
     out.push({id:"aqgl",g:AQG,x:0,y:0,z:0,h:Math.PI/2})};
   let dipFn0=null;
   const trItems=()=>{const out=[];const ph=Math.floor(trT*3);
