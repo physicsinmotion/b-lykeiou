@@ -636,7 +636,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v165";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v166";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2527,8 +2527,16 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
   Promise.all([loadGLB(t),cmapImg(t)]).then(([parts,im])=>{if(!st.live)return;const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);
    o.tex=tx;o.p=parts.map(pt=>({m:up(pt.g),M:M4.mul(M4.sc(2.1,2.1,2.1),pt.M),wheel:pt.wheel,spin:pt.spin}));o.ready=true;rebindP()}).catch(()=>{})})}
- const drawTr=(c,M)=>{if(!TRK.length)return;const o=TRK[(c.ty|0)%TRK.length];if(!o||!o.ready)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.activeTexture(gl.TEXTURE0);
-  const k=GLBT[o.t];o.p.forEach(p=>{gl.uniform2f(U.uKey,k>=0?k:0,!p.wheel&&k>=0?1:0);draw(p.m,M4.mul(M,p.spin?M4.mul(p.M,M4.rx(wa)):p.M))})};
+ /* multiplayer: το όχημα του άλλου παίκτη, με τα αξεσουάρ του */
+ const VC={};const vehFor=v=>{const key=v.t+"|"+v.a.join();if(VC[key])return VC[key];const o=VC[key]={t:v.t,ready:false,p:[],tex:null};
+  if(GLBT[v.t]==null){try{const b=build({t:v.t,a:v.a});o.body=up(b.g);o.wheels=b.wheels.map(w=>({m:up(w.g),w}));o.built=o.ready=true;rebindP()}catch(e){}return o}
+  const k=2.1*({"kick-scooter":.7,unicycle:.8}[v.t]||1);
+  Promise.all([loadGLB(carMdl(v.t,v.a)),cmapImg(v.t)]).then(([parts,im])=>{if(!st.live)return;const tx=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);
+   o.tex=tx;o.p=parts.map(pt=>({m:up(pt.g),M:M4.mul(M4.sc(k,k,k),pt.M),wheel:pt.wheel,spin:pt.spin}));try{const ac=glbAcc(parts,{t:v.t,a:v.a,nonum:1},k,null);if(ac.g.i.length)o.acc=up(ac.g)}catch(e){}o.ready=true;rebindP()}).catch(()=>{});return o};
+ const drawTr=(c,M)=>{const v=c.veh;if(!v&&!TRK.length)return;const o=v?vehFor(v):TRK[(c.ty|0)%TRK.length];
+  if(o&&o.ready&&o.built){gl.uniform2f(U.uKey,0,0);draw(o.body,M);o.wheels.forEach(({m,w})=>draw(m,M4.mul(M,M4.mul(M4.tr(w.x,w.y,w.z),M4.rz(-wa)))));return}if(!o||!o.ready)return;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.tex);gl.activeTexture(gl.TEXTURE0);
+  const k=GLBT[o.t];o.p.forEach(p=>{gl.uniform2f(U.uKey,k>=0?k:0,!p.wheel&&k>=0?1:0);draw(p.m,M4.mul(M,p.spin?M4.mul(p.M,M4.rx(wa)):p.M))});if(o.acc){gl.uniform2f(U.uKey,0,0);draw(o.acc,M)}};
  const drawWorld=()=>{const E=DV.cam.e;{let ev=DV.env||{id:0,ga:[.1,.28,.07],gb:[.3,.5,.14],fog:[.74,.86,.97],skt:[.2,.43,.86],sun:[1,.85,.55]};if(DV.ss)ev=Object.assign({},ev,{fog:[1,.63,.38],skt:[.4,.27,.6],sun:[1,.82,.46]});gl.uniform1f(U.uSet,DV.ss?1:0);gl.uniform1f(U.uEnv,ev.id);gl.uniform3fv(U.uGa,ev.ga);gl.uniform3fv(U.uGb,ev.gb);gl.uniform3fv(U.uFog,ev.fog);gl.uniform1f(U.uFogK,DV&&DV.cam.fogK||1);gl.uniform3fv(U.uSkT,ev.skt);gl.uniform3fv(U.uSun,ev.sun);const ls=DV.ls||[.45,.8,.4];gl.uniform3fv(U.uLs,ls);gl.uniform3fv(U.uLsV,[ls[0],Math.max(ls[1],.45),ls[2]]);gl.uniform1f(U.uWet,DV.wet||0)}gl.depthMask(false);DVP.forEach(p=>{if(p.sky)draw(p.m,M4.tr(E[0],E[1],E[2]))});gl.depthMask(true);DVP.forEach(p=>{if(!p.sky&&!p.src.off)draw(p.m,p.src.M||IDM)});
   if(DV.skid){if(DV.skid.dirty){DV.skid.dirty=false;if(DVS){delBuf(DVS);DVS=null}if(DV.skid.g.i.length)DVS=up(DV.skid.g)}if(DVS){gl.depthMask(false);draw(DVS,IDM);gl.depthMask(true)}}};
  const shadowPass=()=>{gl.uniform1f(U.uShad,1);gl.uniform1f(U.uShadF,1);gl.uniform1f(U.uShA,DV.sha==null?.34:DV.sha);gl.enable(gl.STENCIL_TEST);gl.clearStencil(0);gl.clear(gl.STENCIL_BUFFER_BIT);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);gl.depthMask(false);
@@ -2679,8 +2687,8 @@ function rideMenu(){
  const im=e=>"background-image:url(img/tr"+e+".webp)",dE=Math.floor(Date.now()/864e5)%4,sr=k=>rideStarTxt(k).replace(/<\/?small>/g,"").trim(),cd=(v,e,n,k)=>`<button data-rd="${v}" style="${im(e)}"><span>${n}<small>${sr(k)}</small></span></button>`;
  sheet("🏁 Διάλεξε πίστα",()=>`<div class="rvfu">${fuelTxt()}</div><div class="rvm"><button class="w" data-rd="day" style="${im(dE)}"><span>📅 Πίστα της ημέρας<em>${["Δάσος","Έρημος","Χιόνι","Πόλη"][dE]}</em><small>${sr("d")}</small></span></button>${cd(4,0,"Δάσος","4")}${cd(5,1,"Έρημος","5")}${cd(6,2,"Χιόνι","6")}${cd(3,3,"Πόλη","3")}${TST()?'<button class="w" data-rd="mp" style="background:linear-gradient(120deg,#2a62d0,#7b3fc2)"><span>👥 Με φίλους<em>Δοκιμαστικό</em></span></button>':""}<button class="w" data-rd="9" style="${im(4)}"><span>⛰️ Βουνό της ερήμου<em>Ανάβαση ως την κορυφή</em><small>${sr("9")}</small></span></button><button data-rd="r" class="rn"><span>Τυχαία</span></button></div>`,
  d=>{const k=d.querySelector("#pvk");if(k)k.style.display="none";d.querySelectorAll("[data-rd]").forEach(b=>b.onclick=()=>{const v=b.dataset.rd;d.remove();if(v==="mp")return rideFriends();rideGo(v==="day"?undefined:v==="r"?1+Math.floor(Math.random()*89999):+v)})})}
-function rideFriends(){const go=()=>PIMMP.open({name:P.name,url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
- if(window.PIMMP)return go();const sc=document.createElement("script");sc.src="mp.js?v=1";sc.onload=()=>{sc.onload=sc.onerror=null;go()};sc.onerror=()=>alert("Δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}
+function rideFriends(){const go=()=>PIMMP.open({name:P.name,veh:{t:carSel().t,a:carSel().a,col:carC()},url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
+ if(window.PIMMP)return go();const sc=document.createElement("script");sc.src="mp.js?v=2";sc.onload=()=>{sc.onload=sc.onerror=null;go()};sc.onerror=()=>alert("Δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}
 function rideGo(seed,mp){
  if(!isGuest()&&totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
  if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Συνέχισε με κουίζ και έλα ξανά αύριο!");return}

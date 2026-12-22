@@ -3,6 +3,7 @@
 const COL=["#e5383b","#2a7de1","#f2b705","#2fae6a"],MAX=4,ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const TRACKS=[[4,"🌲 Δάσος"],[5,"🏜️ Έρημος"],[6,"❄️ Χιόνι"],[3,"🏙️ Πόλη"],[9,"⛰️ Βουνό"]];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const veh=v=>v&&typeof v.t==="string"&&/^[a-z0-9-]{2,24}$/.test(v.t)&&/^#[0-9a-f]{6}$/i.test(v.col)&&Array.isArray(v.a)?{t:v.t,col:v.col,a:v.a.filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,24}$/.test(x)).slice(0,12)}:null;
 const fmt=t=>Math.floor(t/60)+":"+(t%60<10?"0":"")+(t%60).toFixed(1);
 let R=null;
 const css=`#mp{position:fixed;inset:0;z-index:99990;background:rgba(6,10,22,.96);color:#fff;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 14px 20px;font:600 15px system-ui,-apple-system,sans-serif}
@@ -41,12 +42,12 @@ function menu(msg){
 function quit(){if(!R)return;const r=R;leave();R=null;const d=el();if(d)d.remove()}
 function leave(){if(!R||!R.sk)return;R.sk.send("bye",{id:R.id});R.sk.close();clearInterval(R.iv);R.sk=null;R.race=null}
 function join(code,host){
-  Object.assign(R,{code,host,roster:host?[R.id]:[],seen:{},seed:R.seed||4,race:null,state:"wait",t0:Date.now()});R.seen[R.id]={name:R.name,at:Date.now()};
+  Object.assign(R,{code,host,roster:host?[R.id]:[],seen:{},seed:R.seed||4,race:null,state:"wait",t0:Date.now()});R.seen[R.id]={name:R.name,veh:R.veh,at:Date.now()};
   panel(`<h2>Σύνδεση…</h2><button id="mpx">Άκυρο</button>`);q("#mpx").onclick=()=>{leave();menu()};
   R.sk=sock(code,recv,st=>{if(st==="ok"){R.state="ok";R.t0=Date.now();hello();lobby()}else if(st==="err"){leave();menu("Δεν έγινε σύνδεση. Δοκίμασε ξανά.")}});
   R.iv=setInterval(tickRoom,1500)}
-function hello(){R.sk&&R.sk.send("hi",{id:R.id,name:R.name})}
-function roster(){R.sk&&R.sk.send("roster",{list:R.roster.map(id=>[id,(R.seen[id]||{}).name||"?"]),seed:R.seed,busy:!!R.race})}
+function hello(){R.sk&&R.sk.send("hi",{id:R.id,name:R.name,veh:R.veh})}
+function roster(){R.sk&&R.sk.send("roster",{list:R.roster.map(id=>[id,(R.seen[id]||{}).name||"?",(R.seen[id]||{}).veh]),seed:R.seed,busy:!!R.race})}
 function tickRoom(){if(!R||!R.sk||R.state!=="ok")return;const now=Date.now();
   if(R.race){if(R.host)hostCheck();return}
   hello();
@@ -62,10 +63,10 @@ function lobby(){if(!R||!R.sk||R.race)return;const inr=R.host||R.roster.includes
       :`<small>Πίστα: ${(TRACKS.find(t=>t[0]===R.seed)||[0,"?"])[1]}<br>Περίμενε τον αρχηγό να ξεκινήσει.</small>`)+`<button id="mpx">Έξοδος</button>`);
   el().dataset.k=key;
   el().querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{R.seed=+b.dataset.s;roster();lobby()});
-  const go=q("#mpgo");if(go)go.onclick=()=>{const list=R.roster.map(id=>[id,R.seen[id].name]),m={list,seed:R.seed,n:Date.now()};R.sk.send("setup",m);startRace(m)};
+  const go=q("#mpgo");if(go)go.onclick=()=>{const list=R.roster.map(id=>[id,R.seen[id].name,R.seen[id].veh]),m={list,seed:R.seed,n:Date.now()};R.sk.send("setup",m);startRace(m)};
   q("#mpx").onclick=quit}
 function startRace(m){
-  const P={};m.list.forEach(([id,name],k)=>P[id]={id,name,col:COL[k],k,ready:false,t:null,gone:false,pr:-1e9,at:Date.now(),x:null});
+  const P={};m.list.forEach(([id,name,v],k)=>P[id]={id,name,veh:veh(v),col:COL[k],k,ready:false,t:null,gone:false,pr:-1e9,at:Date.now(),x:null});
   R.race={P,n:m.n,go:false,t0:Date.now(),last:0};el().style.display="none";
   R.opts.start(m.seed,hooks())}
 function hostCheck(){const r=R.race;if(!r||r.go)return;const ids=Object.keys(r.P),me=r.P[R.id];
@@ -73,8 +74,8 @@ function hostCheck(){const r=R.race;if(!r||r.go)return;const ids=Object.keys(r.P
   if(ids.every(id=>r.P[id].ready||r.P[id].gone)||Date.now()-r.hostReady>20000){R.sk.send("go",{n:r.n});doGo()}}
 function doGo(){const r=R&&R.race;if(!r||r.go)return;r.go=true;Object.values(r.P).forEach(p=>p.at=Date.now());r.onGo&&r.onGo()}
 function recv(ev,m){if(!R||!R.sk)return;const now=Date.now(),r=R.race;
-  if(ev==="hi"){R.seen[m.id]={name:String(m.name).slice(0,16),at:now};if(R.host&&!R.race&&!R.roster.includes(m.id)&&R.roster.length<MAX){R.roster.push(m.id);roster();lobby()}}
-  else if(ev==="roster"&&!R.host){R.hostSeen=now;R.roster=m.list.map(x=>x[0]);m.list.forEach(([id,name])=>R.seen[id]={name,at:now});R.seed=m.seed;lobby()}
+  if(ev==="hi"){R.seen[m.id]={name:String(m.name).slice(0,16),veh:veh(m.veh),at:now};if(R.host&&!R.race&&!R.roster.includes(m.id)&&R.roster.length<MAX){R.roster.push(m.id);roster();lobby()}}
+  else if(ev==="roster"&&!R.host){R.hostSeen=now;R.roster=m.list.map(x=>x[0]);m.list.forEach(([id,name,v])=>R.seen[id]={name,veh:veh(v),at:now});R.seed=m.seed;lobby()}
   else if(ev==="setup"&&!R.host){R.hostSeen=now;if(m.list.some(x=>x[0]===R.id)&&!(r&&r.n===m.n))startRace(m)}
   else if(ev==="bye"){if(r&&r.P[m.id]){if(r.P[m.id].t==null)r.P[m.id].gone=true;results()}else if(R.host){R.roster=R.roster.filter(i=>i!==m.id);lobby()}else if(m.id===R.roster[0]){leave();menu("Ο αρχηγός έφυγε από το δωμάτιο.")}}
   else if(!r)return;
@@ -100,7 +101,7 @@ function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
         if(Math.hypot(tx-o.sx,tz-o.sz)>30){o.sx=tx;o.sz=tz}else{o.sx+=(tx-o.sx)*k;o.sz+=(tz-o.sz)*k}let dh=o.h-o.sh;dh-=2*Math.PI*Math.round(dh/(2*Math.PI));o.sh+=dh*k}
       let b=document.getElementById("mpb");const root=document.getElementById("rideov");if(!root)return;if(!b){b=document.createElement("div");b.id="mpb";root.appendChild(b)}
       b.style.display=running?"":"none";if(now-(r.ui||0)>400){r.ui=now;b.innerHTML=order().map((o,k)=>`<div><span class="mpdot" style="background:${o.col}"></span>${k+1}. ${esc(o.name)}${o.gone?" ✖":o.t!=null?" 🏁":""}</div>`).join("")}},
-    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,z:o.sz,h:o.sh,col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
+    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
     finish(t){const r=R&&R.race;if(!r)return;me().t=t;R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100});setTimeout(()=>R&&R.sk&&R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100}),1200);results()},
     results,
     left(){const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;
@@ -108,6 +109,6 @@ function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
       R.race=null;R.hostSeen=Date.now();R.t0=Date.now();R.roster.forEach(id=>R.seen[id]&&(R.seen[id].at=Date.now()));const d=el();if(d){d.style.display="";d.dataset.k=""}lobby()}
   }}
 window.PIMMP={open(opts){if(!document.getElementById("mpcss")){const s=document.createElement("style");s.id="mpcss";s.textContent=css;document.head.appendChild(s)}
-  leave();R={opts,name:String(opts.name||"Παίκτης").slice(0,16),url:opts.url,id:Math.random().toString(36).slice(2,9)};menu()},
+  leave();R={opts,veh:veh(opts.veh),name:String(opts.name||"Παίκτης").slice(0,16),url:opts.url,id:Math.random().toString(36).slice(2,9)};menu()},
   close:quit};
 })();
