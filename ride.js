@@ -1814,15 +1814,17 @@ function start(opts){
   try{window.__fsKeep=0;const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{});else try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}catch(_){}
 
   /* βρόχος παιχνιδιού: σταθερό βήμα φυσικής 1/60 */
-  let acc=0;
+  let acc=0,prv=null;
   let fpsN=0,fpsT=0,fpsAvg=0,fpsW=0,slowSent=false,lmShown=false;const fpsH=[];let fpsL=0;const tOpen=Date.now();
   drv.tick=dt=>{
      if(paused)return;
      ;
      const _n=performance.now(),_r=(_n-(fpsL||_n))/1000;fpsL=_n;if(!document.hidden&&_r<1){fpsT+=_r;fpsN++;if(fpsT>=6){fpsAvg=fpsN/fpsT;fpsW++;fpsH.push(fpsAvg);if(fpsW>=3&&fpsAvg<26&&drv.sh)drv.sh=false;if(fpsW>=2&&fpsAvg<16&&!slowSent){slowSent=true;try{opts.onSlow&&opts.onSlow(fpsAvg)}catch(e){}}fpsN=0;fpsT=0}}
+    /* v362: η θέση ζωγραφίζεται ανάμεσα στα βήματα φυσικής, για ομαλή κίνηση σε οθόνες 90/120 Hz */
+    if(s._x){s.x-=s._x[0];s.z-=s._x[1];s.h-=s._x[2];s._x=null}
     if(!$("rv-rot").classList.contains("on")){
       acc+=dt;let n=0;
-      while(acc>=1/60&&n<4){acc-=1/60;n++;
+      while(acc>=1/60&&n<4){acc-=1/60;n++;prv=[s.x,s.z,s.h];
         const i=auto?autoInput(s,T,.5):inp;if(auto)i.go=inp.go;
         const ev=running?step(s,i,1/60,T):step(s,{steer:0,gas:0,brake:0,go:false},1/60,T);
         if(s.hitO){const o=s.hitO;s.hitO=null;const v=Math.hypot(s.hitVx,s.hitVz),hx=s.hitVx,hz=s.hitVz,lt=(Math.random()<.5?-1:1);
@@ -1846,6 +1848,7 @@ function start(opts){
         if(running&&s.started){utA+=1/60;if(utA>=.1){utA-=.1;ut.push(Math.hypot(s.vx,s.vz))}recT+=1/60;if(recT>=.05){recT-=.05;rec.push([+s.x.toFixed(2),+s.z.toFixed(2),+s.h.toFixed(3)])}}
       }
       if(n>=4)acc=0;
+      if(prv){const al=clamp(acc*60,0,1),dx=(s.x-prv[0])*al,dz=(s.z-prv[1])*al,dh=wrapPi(s.h-prv[2])*al;if(Math.abs(dx)+Math.abs(dz)<2&&Math.abs(dh)<.3){s._x=[dx,dz,dh];s.x+=dx;s.z+=dz;s.h+=dh}}
       if(gstate==="tut"){if(s.started){tutT+=dt;tutEl.textContent="🎮 Δοκιμή · "+Math.max(0,Math.ceil(5-tutT))+"″";if(tutT>=5)endTut()}}
     }
     /* ύψος, κλίση, αναρτήσεις */
@@ -1892,7 +1895,7 @@ function start(opts){
     /* σκόνη χωματόδρομου από τις πίσω ρόδες */
     if(DIRT&&v>3&&running&&!(s.air>0)){const hz=Math.max(.45,bb.z1*.72),f=clamp(v/s.vm,0,1);dAcc+=dt*(12+34*f+(s.skid?18:0));while(dAcc>=1){dAcc-=1;const q=Math.random()<.5?-1:1,d=Math.random()*.2;spawnPuff(s.x+sn*bb.x0*.95+cs*hz*q,s.z+cs*bb.x0*.95-sn*hz*q,(T.env|0)===0?[.5+d*.3,.38+d*.25,.24+d*.2]:[.74+d*.3,.55+d*.3,.33+d*.25],(T.env|0)===0?.28+.2*f:.42+.3*f,.55+.3*f);const u=puffs[puffs.length-1];u.vx=s.vx*.55+(Math.random()-.5)*2.4;u.vz=s.vz*.55+(Math.random()-.5)*2.4;u.vy=.5+Math.random()*1.1+f*.6;u.gr=2.4+Math.random()*2;u.max=.8+Math.random()*.7}}
     /* φάντασμα */
-    if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=s.t/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;let gy=0;if(T.mtn){let bd=1e18;const c=drv.gi||8;for(let d=-30;d<=30;d++){const q=clamp(c+d,0,N-1),m=(T.pts[q][0]-gx)**2+(T.pts[q][1]-gz)**2;if(m<bd){bd=m;drv.gi=q}}gy=T.hy(drv.gi)}drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
+    if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=(s.t+(s._x?acc:0))/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;let gy=0;if(T.mtn){let bd=1e18;const c=drv.gi||8;for(let d=-30;d<=30;d++){const q=clamp(c+d,0,N-1),m=(T.pts[q][0]-gx)**2+(T.pts[q][1]-gz)**2;if(m<bd){bd=m;drv.gi=q}}gy=T.hy(drv.gi)}drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
     if(drv.rival&&stg){const X=RV.d0+RV.u*s.t,q=stg.q0+X/T.SP,i0=Math.floor(q),f=q-i0,A=T.pts[i0%N],B2=T.pts[(i0+1)%N],tn=T.tan[i0%N],nr=T.nrm[i0%N],rv=drv.rival;
       rv.x=A[0]+(B2[0]-A[0])*f+nr[0]*RV.lat;rv.z=A[1]+(B2[1]-A[1])*f+nr[1]*RV.lat;rv.h=Math.atan2(tn[0],tn[1]);rv.u=(s.started&&!stg.done&&!stg.ph.startsWith("w")?RV.u:0);rv.dt+=dt}
     /* HUD */
