@@ -1247,7 +1247,7 @@ function start(opts){
             const a=(v[0]*R[0]+v[2]*R[2])/(z*th*asp),b=(v[0]*U[0]+v[1]*U[1]+v[2]*U[2])/(z*th);x=Math.max(x,Math.abs(a));y0=Math.min(y0,b);y1=Math.max(y1,b)}
           const sh=clamp(((y0+y1)/2-.27)*D*th/se,-D*.4,D*.4);t[0]+=sn*sh;t[2]+=cs*sh}
       if(x>.8||y1-y0>.66)lo=D;else hi=D}
-    return{t,D,az,ce,se,fogK:Math.max(1.05,D*3.6/380)}};
+    let top=0;for(let i=0;i<n;i++)top=Math.max(top,hy(i));return{t,D,az,ce,se,top:top+60,fogK:Math.max(1.05,D*3.6/380)}};
   let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
   /* v217d: κίνηση στη σκηνή: αυτοκίνητα, πεζοί, πουλιά */
   const TRM=!opts.stage&&!T.brake,mkG=()=>new G3.Geo(),Bx=(g,x,y,z,sx,sy,sz,c,k)=>G3.box(g,x,y,z,sx,sy,sz,c,k||20);
@@ -1954,8 +1954,8 @@ function start(opts){
     /* v367: πανοραμική σαν drone: ξεκινά από το αμάξι και ανεβαίνει ώσπου να φανεί όλη η πίστα */
     if(gstate==="in"&&!STG&&!BRK){const V=droneV||(droneV=droneFit()),now=performance.now(),tt=(now-(flyT||(flyT=now)))/1000,u=clamp((tt-.7)/6.5,0,1),ease=x=>x*x*x*(x*(x*6-15)+10),k=ease(u),ky=ease(Math.pow(u,.75)),
         az=V.az+.1*Math.sin(Math.max(0,tt-7.2)*.16),E=[V.t[0]-Math.sin(az)*V.D*V.ce,V.t[1]+V.D*V.se,V.t[2]-Math.cos(az)*V.D*V.ce];
-      cam.e=[cam.e[0]+(E[0]-cam.e[0])*k,cam.e[1]+(E[1]-cam.e[1])*ky,cam.e[2]+(E[2]-cam.e[2])*k];cam.t=[0,1,2].map(q=>cam.t[q]+(V.t[q]-cam.t[q])*k);cam.up=[0,1,0];cam.fov+=(.62-cam.fov)*k;cam.far=700+V.D*3*k;cam.fogK=1+(V.fogK-1)*ky}
-    else{cam.far=0;cam.fogK=1}
+      cam.e=[cam.e[0]+(E[0]-cam.e[0])*k,cam.e[1]+(E[1]-cam.e[1])*ky,cam.e[2]+(E[2]-cam.e[2])*k];cam.t=[0,1,2].map(q=>cam.t[q]+(V.t[q]-cam.t[q])*k);cam.up=[0,1,0];cam.fov+=(.62-cam.fov)*k;cam.far=700+V.D*3*k;cam.fogK=1+(V.fogK-1)*ky;cam.near=Math.max(.5,(cam.e[1]-V.top)*.5)}
+    else{cam.far=0;cam.fogK=1;cam.near=0}
     /* σημάδια λάστιχων, καπνός */
     addSkid();rsAcc+=dt;if(rsAcc>.25){rsAcc=0;rebuildSkid()}
     const sn=Math.sin(s.h),cs=Math.cos(s.h);
