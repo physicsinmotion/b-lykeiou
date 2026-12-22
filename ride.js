@@ -968,7 +968,7 @@ function buildWorld(T,G){
     if(E===1){
       /* στύλοι τηλεφώνου με καλώδια */
       const pole=[];for(let i=40;i<N-30;i+=26){if(!okI(i)||!okI(i+26)){pole.push(null);continue}const a=at(i,-1,W+6.5);pole.push(a);G.cyl(g,[a[0],0,a[1]],[a[0],8.2,a[1]],.16,.12,[.45,.32,.2],20,5);OB(a[0],a[1],a[2],a[3],.2,2.6,.22,7.7,[.4,.28,.18])}
-      for(let k=0;k+1<pole.length;k++){const a=pole[k],b=pole[k+1];if(!a||!b)continue;[-1.1,0,1.1].forEach(o=>{G.cyl(g,[a[0]-a[3]*o,7.9,a[1]+a[2]*o],[b[0]-b[3]*o,7.9,b[1]+b[2]*o],.03,.03,[.1,.1,.12],20,3)})}
+      for(let k=0;k+1<pole.length;k++){const a=pole[k],b=pole[k+1];if(!a||!b)continue;[-1.1,0,1.1].forEach(o=>{G.cyl(g,[a[0]-a[3]*o,7.9,a[1]+a[2]*o],[b[0]-b[3]*o,7.9,b[1]+b[2]*o],.03,.03,[.1,.1,.12],20.1,3)})}
       /* ξερά χόρτα, τσουκνίδες, κρανία ζώων, βαρέλια */
       for(let k=0;k<30;k++){const i=30+Math.floor(R()*(N-60));if(!okI(i))continue;const a=at(i,R()<.5?-1:1,W+3.5+R()*10);if(k%3===0){G.sphere(g,a[0],.5,a[1],.55,.5,.55,[.62,.5,.3],20,5)}else if(k%3===1){for(let m=0;m<5;m++)G.cyl(g,[a[0]+(R()-.5),0,a[1]+(R()-.5)],[a[0]+(R()-.5)*1.3,.7,a[1]+(R()-.5)*1.3],.03,.01,[.7,.6,.3],20,3)}else{G.cyl(g,[a[0],0,a[1]],[a[0],1,a[1]],.4,.4,[.55,.25,.15],20,8);G.cyl(g,[a[0],.4,a[1]],[a[0],.45,a[1]],.43,.43,[.25,.25,.28],20,8)}}
     }
