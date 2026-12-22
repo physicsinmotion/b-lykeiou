@@ -1092,7 +1092,7 @@ function start(opts){
 @media(max-height:430px){#rv-end .rvg{padding:7px 11px;font-size:13px;margin:5px 3px 0}#rv-end>div:last-child{display:flex;flex-wrap:wrap;justify-content:center}}
 @media(max-height:340px){#rv-et{display:none}#rv-end .rvbig{font-size:26px}#rv-ei{font-size:12px;line-height:1.3}#rv-ei>div{margin:2px 0}.rvbig{font-size:30px}#rv-md{font-size:26px!important}.rvo p{font-size:12px}#rv-ic{height:min(88vh,260px);width:min(88vh,260px)}}
 .rvb{position:absolute;top:10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,16,32,.55);color:#fff;font:700 13px system-ui;padding:8px 12px}
-#rv-x{right:max(16px,env(safe-area-inset-right,0px))}
+#rv-x{right:max(16px,env(safe-area-inset-right,0px))} #rideov.flyin #rv-x{z-index:60}
 #rv-sn{right:calc(max(16px,env(safe-area-inset-right,0px)) + 52px)}#rv-ps{right:calc(max(16px,env(safe-area-inset-right,0px)) + 104px)}#rv-fu{pointer-events:none;display:none}
 #rv-vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%);opacity:0}
 #rv-lz{position:absolute;left:0;top:0;bottom:0;width:46%;touch-action:none}
