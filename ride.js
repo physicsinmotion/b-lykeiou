@@ -84,43 +84,46 @@ function buildMountain(T,G){
   const quad=(A,B,C,D,col)=>{tri(A,B,C,col);tri(A,C,D,col)};
   const BAND=[[.76,.43,.24],[.6,.31,.18],[.87,.6,.35],[.69,.39,.22],[.8,.5,.28]],SAND=[.82,.63,.38],GRAV=[.64,.52,.37];
   const rock=(y,i,k)=>{const c=BAND[((Math.floor((y+nz(i>>2,3)*1.2)/4.5)%5)+5)%5],s=.93+.07*nz(i,k*3);return[c[0]*s,c[1]*s,c[2]*s]};
-  const NF=9;
-  /* διατομή προς τα έξω (γκρεμός) και, στις τελευταίες στροφές, προς το κέντρο (κορυφή) */
-  const outer=i=>{const th=ths[i],r=rs[i],h=H[i],base=W+10+h*.55;let hf=0,dF=base;
-    if(th>=TAU){const p=atT(th-TAU),u=smt(clamp((th-TAU)/.5,0,1));hf=p.h*u;const tg=p.r-W-2.1-r;dF=Math.min(tg,base+(tg-base)*u)}
-    const c=[[W+1.4,h+.004],[W+2.2,h]],yb=hf+(h-hf)*.1;
-    for(let k=1;k<=NF;k++){const t=k/NF,o=W+2.2+Math.pow(t,.7)*4.6+nz(i,k)*1.3*Math.sin(Math.PI*t*.95);c.push([Math.min(o,dF-.6),h-(h-yb)*t])}
-    c.push([Math.min(W+9.5+nz(i,11),dF-.3),hf+(h-hf)*.03]);c.push([dF,hf-.02]);return c};
-  const hasCap=i=>ths[i]>TH-TAU;
-  const inner=i=>{const h=H[i],r=rs[i],d=HM-h,c=[[-(W+1.4),h+.004],[-(W+2.2),h]];
-    for(let k=1;k<=6;k++){const t=k/6,o=W+2.2+Math.pow(t,.7)*5+nz(i,k+20)*1.1*Math.sin(Math.PI*t*.95)*Math.min(1,d/8);c.push([-o,h+d*t])}
-    c.push([-(W+11),HM]);c.push([-r,HM]);return c};
-  const P3=(i,o,y)=>[pts[i][0]+nrm[i][0]*o,y,pts[i][1]+nrm[i][1]*o];
-  const strip=(i,A,B,isIn)=>{const j=i+1;for(let k=0;k<A.length-1;k++){
-      const y=(A[k][1]+A[k+1][1]+B[k][1]+B[k+1][1])/4,dy=Math.abs(A[k][1]-A[k+1][1]),dx=Math.abs(A[k][0]-A[k+1][0]);
-      const col=k===0?GRAV:(dy>dx*.55?rock(y,i,k):(isIn&&k>=7?(y>HM-1?[.86,.68,.42]:SAND):SAND));
-      quad(P3(i,A[k][0],A[k][1]),P3(j,B[k][0],B[k][1]),P3(j,B[k+1][0],B[k+1][1]),P3(i,A[k+1][0],A[k+1][1]),col)}};
-  let pO=outer(0),pI=hasCap(0)?inner(0):null;
-  for(let i=0;i<N-1;i++){const nO=outer(i+1),nI=hasCap(i+1)?inner(i+1):null;strip(i,pO,nO,false);
-    if(nI){strip(i,pI||inner(i),nI,true)}else{quad(P3(i,-(W+1.4),H[i]),P3(i+1,-(W+1.4),H[i+1]),P3(i+1,-(W+2.3),H[i+1]),P3(i,-(W+2.3),H[i]),GRAV)}
-    pO=nO;pI=nI;chk()}
-  /* κλείσιμο της «ραφής» στο τέρμα ώστε να μην φαίνεται κενό μέσα στο βουνό */
-  {const e=N-1,th=ths[e],p=atT(th-TAU);let pi=0;while(pi<N-2&&ths[pi]<th-TAU)pi++;
-    const prof=c=>{const a=c.slice().sort((u,v)=>u[0]-v[0]);return q=>{if(q<=a[0][0])return a[0][1];for(let k=1;k<a.length;k++)if(q<=a[k][0]){const f=(q-a[k-1][0])/(a[k][0]-a[k-1][0]||1);return a[k-1][1]+(a[k][1]-a[k-1][1])*f}return a[a.length-1][1]}};
-    const A=prof(inner(e).concat([[-(W+1.4),H[e]],[W+1.4,H[e]]]).concat(outer(e).map(q=>[q[0],q[1]]))),B=prof(inner(pi).map(q=>[q[0]+p.r-rs[e],q[1]]).concat([[p.r-rs[e],p.h]]));
-    const c=Math.cos(th),s=Math.sin(th),at=(q,y)=>{const rr=rs[e]+q;return[c*rr,y,s*rr]};
-    for(let q=-rs[e];q<p.r-rs[e]-W-2;q+=1.5){const q1=Math.min(q+1.5,p.r-rs[e]-W-2),a0=A(q),a1=A(q1),b0=B(q),b1=B(q1);if(Math.abs(a0-b0)<.05&&Math.abs(a1-b1)<.05)continue;quad(at(q,a0),at(q1,a1),at(q1,b1),at(q,b0),rock((a0+b0)/2,q|0,2))}}
+  /* v346: όλο το βουνό είναι ΜΙΑ συνεχής επιφάνεια σε πολικό πλέγμα (γωνία × ακτίνα), ώστε να μη μένουν κενά ανάμεσα σε δρόμο και βράχο */
+  const h3=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v)},n3=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=t=>t*t*(3-2*t),a=f(x-X),b=f(y-Y),c=f(z-Z),L=(p,q,t)=>p+(q-p)*t;
+    return L(L(L(h3(X,Y,Z),h3(X+1,Y,Z),a),L(h3(X,Y+1,Z),h3(X+1,Y+1,Z),a),b),L(L(h3(X,Y,Z+1),h3(X+1,Y,Z+1),a),L(h3(X,Y+1,Z+1),h3(X+1,Y+1,Z+1),a),b),c)};
+  const base=sv=>R0+(R1-R0)*sv/TH;
+  const turn=sv=>{if(sv>TH){return{r:Math.max(12,base(sv)),h:HM,we:W+2,i:-1}}
+    let a=0,b=N-1;while(b-a>1){const m=(a+b)>>1;if(ths[m]<=sv)a=m;else b=m}const f=clamp((sv-ths[a])/(ths[b]-ths[a]||1),0,1),r=rs[a]+(rs[b]-rs[a])*f,dr=(rs[b]-rs[a])/((ths[b]-ths[a])||1);
+    return{r,h:H[a]+(H[b]-H[a])*f,we:(W+1.55)*Math.hypot(1,dr/r)+.35,i:a}};
+  const roadH=(x,z,i)=>{let bd=1e18,bi=i;for(let k=Math.max(0,i-14);k<=Math.min(N-1,i+14);k++){const q=(pts[k][0]-x)**2+(pts[k][1]-z)**2;if(q<bd){bd=q;bi=k}}
+    const u=clamp(((x-pts[bi][0])*tan[bi][0]+(z-pts[bi][1])*tan[bi][1])/SP,-1,1),j=clamp(bi+(u<0?-1:1),0,N-1);return H[bi]+(H[j]-H[bi])*Math.abs(u)};
+  const profile=th=>{const cs=Math.cos(th),sn=Math.sin(th),P=[],T4=[0,1,2,3].map(m=>turn(th+m*TAU));
+    const add=(r,y,t)=>P.push({x:cs*r,y,z:sn*r,r,t});
+    let ra=T4[0].r+T4[0].we+14,ha=-.08;add(ra,ha,0);
+    T4.forEach((q,m)=>{const rb=Math.min(ra-.7,q.r+q.we),hb=Math.max(ha,q.h-.06),dh=hb-ha,gap=ra-rb,run=Math.min(gap-.4,3+dh*.2),amp=Math.min(1,dh/9);
+      add(rb+run+(gap-run)*.5,ha,1);add(rb+run,ha,1);
+      [[.84,.1],[.66,.24],[.57,.4],[.5,.53],[.4,.66],[.31,.8],[.22,.92]].forEach(([fr,fy],k)=>{const y=ha+dh*fy,rr=rb+run*fr,n=n3(cs*rr*.22,y*.3,sn*rr*.22)-.5,n2=n3(cs*rr*.8,y*.9,sn*rr*.8)-.5;
+        add(clamp(rr+amp*(n*5+n2*1.6),rb+.5,ra-.3),y+amp*n2*1.1,k<1?2:3)});
+      add(rb+Math.min(.7,gap*.3),hb-Math.min(.5,dh*.1),3);add(rb,hb,4);
+      const real=q.i>=0&&th+m*TAU<=TH,mid=Math.max(2,q.r),inn=Math.max(1,q.r-q.we),yat=r=>real?roadH(cs*r,sn*r,q.i)-.06:hb;
+      if(real){P[P.length-1].y=yat(rb)}
+      add(Math.min(rb,mid),yat(mid),4);add(Math.min(rb,inn),yat(inn),4);ra=Math.min(rb,inn);ha=real?yat(inn):hb});
+    add(0,HM-.06,5);return P};
+  const M=470,rows=[];for(let k=0;k<=M;k++)rows.push(profile(TAU*k/M));
+  const flat=(t,y)=>t===5?[.86,.68,.42]:t===4?GRAV:SAND;
+  for(let k=0;k<M;k++){const A=rows[k],B=rows[k+1];for(let j=0;j<A.length-1;j++){const a=A[j],b=B[j],c=B[j+1],e=A[j+1];
+      const y=(a.y+b.y+c.y+e.y)/4,dy=Math.abs(e.y-a.y)+Math.abs(c.y-b.y),dx=Math.abs(e.r-a.r)+Math.abs(c.r-b.r),steep=dy>dx*.45,t=e.t;
+      if(dx<.02&&dy<.02)continue;
+      const col=steep?rock(y,(k>>2)+j*3,j):t===2&&dy>.4?[.72,.48,.29]:flat(t,y);
+      const Q=(p,q,r)=>{let ux=q.x-p.x,uy=q.y-p.y,uz=q.z-p.z,vx=r.x-p.x,vy=r.y-p.y,vz=r.z-p.z,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nzz=ux*vy-uy*vx;const m=Math.hypot(nx,ny,nzz);if(m<1e-5)return;nx/=m;ny/=m;nzz/=m;if(ny<0){nx=-nx;ny=-ny;nzz=-nzz}
+        const o=g.p.length/3;[p,q,r].forEach(v=>g.v([v.x,v.y,v.z],[nx,ny,nzz],col,20.45,[0,0]));g.i.push(o,o+1,o+2)};
+      Q(a,b,c);Q(a,c,e)}chk()}
+  /* βραχάκια που εξέχουν στα πρανή και πεσμένες πέτρες στη βάση τους */
+  for(let n=0;n<520;n++){const k=Math.floor(R()*M),P=rows[k],j=Math.floor(R()*(P.length-2)),a=P[j],b=P[j+1];if(a.t===4||b.t===4||a.t===5||b.t===5)continue;
+    const face=Math.abs(b.y-a.y)>1.2,sz=face?.5+R()*1.3:.3+R()*.9;if(!face&&Math.abs(a.r-b.r)<3)continue;const u=R();
+    G.sphere(g,a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u+(face?0:sz*.25),a.z+(b.z-a.z)*u,sz,sz*(face?.55:.6),sz*.85,BAND[n%5],20.45,5);chk()}
   push();
+  const P3=(i,o,y)=>[pts[i][0]+nrm[i][0]*o,y,pts[i][1]+nrm[i][1]*o];
   /* οδόστρωμα και κράσπεδα */
   const ribbon=(a,b,y,k,col,v)=>{const o=g.p.length/3;for(let i=0;i<N;i++){const c=col?col(i):[1,1,1],vv=v?i*SP:0;g.v(P3(i,a,H[i]+y),[0,1,0],c,k,[0,vv]);g.v(P3(i,b,H[i]+y),[0,1,0],c,k,[1,vv])}
     for(let i=0;i<N-1;i++){const q=o+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
   ribbon(-W,W,.03,21,null,true);const curb=i=>Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14];ribbon(W,W+1.4,.045,20.3,curb);ribbon(-W-1.4,-W,.045,20.3,curb);push();
-  /* προστατευτικό στην άκρη του γκρεμού: πέτρινοι στύλοι με δύο ράγες, για να φαίνεται το βάθος ανάμεσα */
-  for(let i=2;i<N-4;i+=4){const a=P3(i,W+2,H[i]),j=Math.min(N-1,i+4),b=P3(j,W+2,H[j]);
-    G.box(g,a[0],a[1]+.55,a[2],.42,1.1,.42,(i>>2)%2?[.92,.9,.85]:[.82,.2,.14],20);
-    [.55,.98].forEach(yy=>G.cyl(g,[a[0],a[1]+yy,a[2]],[b[0],b[1]+yy,b[2]],.07,.07,[.75,.77,.8],20,4));
-    if(hasCap(i)&&HM-H[i]<1.5){const c=P3(i,-(W+2),H[i]),d=P3(j,-(W+2),H[j]);G.box(g,c[0],c[1]+.55,c[2],.42,1.1,.42,[.92,.9,.85],20);G.cyl(g,[c[0],c[1]+.9,c[2]],[d[0],d[1]+.9,d[2]],.07,.07,[.75,.77,.8],20,4)}
-    chk()}
   /* έδαφος της ερήμου */
   {const o=g.p.length/3;[[-2500,-.08,-2500],[2500,-.08,-2500],[2500,-.08,2500],[-2500,-.08,2500]].forEach(p=>g.v(p,[0,1,0],[0,0,0],22,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)}
   push();
@@ -147,11 +150,15 @@ function buildMountain(T,G){
   const cactus=(x,y,z,s)=>{const c=[.22,.48,.24];G.cyl(g,[x,y,z],[x,y+3.4*s,z],.3*s,.3*s,c,20,6);G.sphere(g,x,y+3.4*s,z,.3*s,.3*s,.3*s,c,20,5);const a=R()*TAU,ca=Math.cos(a),sa=Math.sin(a);[[1,1.6],[-1,2.1]].forEach(([sd,hh])=>{const ax=x+ca*sd*.9*s,az=z+sa*sd*.9*s;G.cyl(g,[x,y+hh*s,z],[ax,y+hh*s,az],.18*s,.18*s,c,20,5);G.cyl(g,[ax,y+hh*s,az],[ax,y+(hh+1)*s,az],.18*s,.18*s,c,20,5);G.sphere(g,ax,y+(hh+1)*s,az,.18*s,.18*s,.18*s,c,20,4)});chk()};
   for(let k=0;k<150;k++){const a=R()*TAU,d=R0+W+42+R()*230;cactus(Math.cos(a)*d,0,Math.sin(a)*d,.8+R()*.9)}
   for(let k=0;k<70;k++){const a=R()*TAU,d=R0+W+40+R()*260,s=.8+R()*3;G.sphere(g,Math.cos(a)*d,s*.25,Math.sin(a)*d,s,s*.6,s*.8,BAND[k%5],20,5);chk()}
-  for(let i=20;i<N-20;i+=6){const c=outer(i),a=c[c.length-2],b=c[c.length-1];if(b[0]-a[0]<9)continue;const t=.25+R()*.55,o=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,p=P3(i,o,y);
-    if(R()<.45)cactus(p[0],y-.1,p[2],.7+R()*.5);else{const s=.5+R()*1.2;G.sphere(g,p[0],y+s*.2,p[2],s,s*.65,s*.85,BAND[i%5],20,5);chk()}}
+  for(let n=0;n<110;n++){const k=Math.floor(R()*M),P=rows[k],c=[];for(let j=0;j<P.length-1;j++)if(P[j].t===1&&P[j+1].t===1&&Math.abs(P[j].r-P[j+1].r)>4&&P[j].y>1)c.push(j);
+    if(!c.length)continue;const j=c[Math.floor(R()*c.length)],a=P[j],b=P[j+1],u=.2+R()*.6,x=a.x+(b.x-a.x)*u,z=a.z+(b.z-a.z)*u;
+    if(R()<.5)cactus(x,a.y-.1,z,.6+R()*.5);else{const sz=.6+R()*1.4;G.sphere(g,x,a.y+sz*.2,z,sz,sz*.65,sz*.85,BAND[n%5],20.45,5);chk()}}
   /* αερόστατα: δείχνουν πόσο ψηλά ανεβαίνεις */
   [[.6,R0+90,48,[.95,.3,.25]],[2.4,R0+120,82,[.2,.65,.95]],[4.3,R0+70,30,[1,.8,.2]],[5.4,R0+150,104,[.45,.8,.4]]].forEach(([a,d,y,c])=>{const x=Math.cos(a)*d,z=Math.sin(a)*d;G.sphere(g,x,y,z,6,7,6,c,20,12);G.sphere(g,x,y,z,6.15,2,6.15,[.97,.97,.97],20,12);G.box(g,x,y-10.5,z,2,1.6,2,[.45,.3,.18],20);[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,v])=>G.cyl(g,[x+u*.9,y-9.8,z+v*.9],[x+u*3,y-5.6,z+v*3],.06,.06,[.3,.25,.2],20,3));chk()});
   push();T.pads=[];return parts}
+/* προς τα πού είναι ο γκρεμός και πόσο βαθύς, σε κάθε σημείο της ανάβασης */
+function mtnDrop(T){const{pts,nrm,N,mtn}=T,{H,ths}=mtn;mtn.out=[];mtn.drop=[];
+  for(let i=0;i<N;i++){mtn.out.push(Math.sign(nrm[i][0]*pts[i][0]+nrm[i][1]*pts[i][1])||1);const s=ths[i]-Math.PI*2;let low=0;if(s>0){let a=0;while(a<N-1&&ths[a]<s)a++;low=H[a]}mtn.drop.push(H[i]-low)}}
 function makeTrack(seed){
   if(seed===9)return mtnTrack();
   const BR=seed==="brake",ctl=BR?BRAKE_CTL:((seed?genControl(seed):null)),c=ctl||CLASSIC;let{pts,L}=spline(c);
@@ -166,9 +173,13 @@ function makeTrack(seed){
 }
 /* ============ ΦΥΣΙΚΗ (καθαρή, δοκιμάζεται και στο node) ============ */
 function carPerf(rank,wet){const r=clamp(rank||0,0,29);return{vm:26+r*30/29,ac:21+r*.35,wet:wet?1:0}}
-function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,x:T.pts[q][0],z:T.pts[q][1],y:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
+function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,x:T.pts[q][0],z:T.pts[q][1],y:0,fallT:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
 function step(s,inp,dt,T){
   const{pts,tan,nrm}=T;let ev=null;
+  if(s.fallT>0){ /* πτώση στον γκρεμό: ο χρόνος τρέχει, το αμάξι πέφτει, μετά γυρίζει στον δρόμο */
+    s.fallT+=dt;if(s.started&&!s.done)s.t+=dt;s.fv-=22*dt;s.fy+=s.fv*dt;s.x+=s.vx*dt;s.z+=s.vz*dt;s.vx*=1-.5*dt;s.vz*=1-.5*dt;
+    if(s.fallT>1.7){const i=s.idx;s.x=pts[i][0];s.z=pts[i][1];s.h=Math.atan2(tan[i][0],tan[i][1]);s.vx=s.vz=s.vF=s.lat=0;s.steer=0;s.fallT=0;s.jy=null;s.air=0;s.pitch=s.roll=s.pv=s.rv=s.yv=s.y=0;if(s.started)s.t+=3;return"respawn"}
+    return null}
   if(!s.started&&inp.gas>0&&inp.go)s.started=true;
   if(s.started&&!s.done)s.t+=dt;
   const road=!s.off,boost=!!(inp.nitro&&inp.go&&s.nitro>0),vmax=(road?s.vm:15+(s.vm-44)*.1)+(boost?(road?14:6):0);s.boost=boost;
@@ -211,7 +222,9 @@ function step(s,inp,dt,T){
       const hh=Math.atan2(s.vx,s.vz);if(sp>3)s.h+=wrapPi(hh-s.h)*.25}
   }
   if(T.dip&&!(bi>=T.tun[0]&&bi<=T.tun[1])&&bi>T.tun[0]-T.dip.R&&bi<T.tun[1]+T.dip.R&&ad>W+1.9){const sd=d>0?1:-1,nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz;s.x-=nx*(ad-W-1.9);s.z-=nz*(ad-W-1.9);if(vn>0){s.vx-=1.3*vn*nx;s.vz-=1.3*vn*nz;s.vx*=.92;s.vz*=.92;s.hit=clamp(vn/14,.15,1);ev="wall"}}
-  if(T.cw&&ad>T.cw){const sd=d>0?1:-1,nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz;s.x-=nx*(ad-T.cw);s.z-=nz*(ad-T.cw);if(vn>0){s.vx-=1.3*vn*nx;s.vz-=1.3*vn*nz;s.vx*=.9;s.vz*=.9;s.hit=clamp(vn/14,.15,1);ev="wall"}}
+  if(T.mtn&&T.mtn.out&&!s.done&&!s.lab&&d*T.mtn.out[bi]>W+2.3&&T.mtn.drop[bi]>3){
+    const sd=T.mtn.out[bi],nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz,push=Math.max(0,6-vn);s.vx+=nx*push;s.vz+=nz*push;s.fallT=1e-3;s.fy=T.mtn.H[bi];s.fv=0;s.fell=(s.fell||0)+1;s.obsHit=(s.obsHit||0)+1;s.skid=false;s.boost=false;return"fall"}
+  if(T.cw&&ad>T.cw&&!(T.mtn&&T.mtn.out&&d*T.mtn.out[bi]>0&&T.mtn.drop[bi]>3)){const sd=d>0?1:-1,nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz;s.x-=nx*(ad-T.cw);s.z-=nz*(ad-T.cw);if(vn>0){s.vx-=1.3*vn*nx;s.vz-=1.3*vn*nz;s.vx*=.9;s.vz*=.9;s.hit=clamp(vn/14,.15,1);ev="wall"}}
   if(T.cliff&&!s.lab&&!s.done&&bi>=T.cliff.a&&bi<=T.cliff.b&&d*T.cliff.side>W+3.2){
     s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;s.steer=0;s.hit=1;s.idx=bi;
     if(s.started)s.t+=5;s.fell=(s.fell||0)+1;s.obsHit=(s.obsHit||0)+1;ev="fall"}
@@ -1012,7 +1025,7 @@ function start(opts){
   if(T.env===0&&!opts.stage&&!T.brake&&(window.PIM_AQ!=null?window.PIM_AQ:Math.random()<.45)){T.tun=[T.tun[0]-16,T.tun[1]+16];const a=T.tun[0],b=T.tun[1],R=44,D=7;
     T.dip={a,b,R,D,h:i=>{const u=((i%N)+N)%N;return u<=a-R||u>=b+R?0:u<a?-D*smt((u-a+R)/R):u>b?-D*smt((b+R-u)/R):-D}}}
   zoneInit(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9),!!opts.stage||!!T.brake||!!T.mtn);
-  if(T.mtn){const Hh=T.mtn.H;T.hy=i=>{i=clamp(i,0,N-1);const a=Math.floor(i),b=Math.min(N-1,a+1);return Hh[a]+(Hh[b]-Hh[a])*(i-a)};T.cw=W+1.9}
+  if(T.mtn){const Hh=T.mtn.H;T.hy=i=>{i=clamp(i,0,N-1);const a=Math.floor(i),b=Math.min(N-1,a+1);return Hh[a]+(Hh[b]-Hh[a])*(i-a)};T.cw=W+1.9;mtnDrop(T)}
   if(T.dip){const h0=T.hy;T.hy=i=>h0(i)+(T.dip?T.dip.h(i):0)}
   if(!opts.stage&&!T.brake&&!T.mtn)genObs(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9));if(T.env===3&&!opts.stage&&!T.brake)T.cw=W+8.4;if((T.env<=2&&!opts.stage&&!T.brake&&!T.mtn)&&typeof opts.seed==="number")mkShort(T);let parts=null;const RK=opts.rank==null?17:opts.rank;
   const root=document.createElement("div");root.id="rideov";root.innerHTML=`
@@ -1762,7 +1775,7 @@ function start(opts){
           else{const c=traf.find(q=>q.cs.indexOf(o)>=0);if(c&&!c.k){c.cs.forEach(q=>{const i=T.obs?T.obs.indexOf(q):-1;if(i>=0)T.obs.splice(i,1)});const sdv=(c.x-s.x)*(-hz)+(c.z-s.z)*hx>0?1:-1;c.k={vx:hx*.55,vz:hz*.55,vy:1.2+v*.04,w:sdv*(1.5+v*.08),t:0,y:0}}}}
         if(ev==="smash"){shk=Math.max(shk,.5);thump();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
         if(ev==="obs"){shk=1;thump();try{navigator.vibrate&&navigator.vibrate([40,30,40])}catch(e){}for(let k=0;k<7;k++)spawnPuff(s.x,s.z,[1,.55,.15],.8,.7);const ob=$("rv-ob");if(ob){ob.textContent="💥 Εμπόδιο!";ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),1100)}}
-        if(ev==="fall"){shk=1;thump();try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}for(let k=0;k<8;k++)spawnPuff(s.x,s.z,[.7,.6,.45],.9,.8);const ob=$("rv-ob");if(ob){ob.textContent="🪂 Έπεσες στον γκρεμό! +5 s";ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),1800)}}
+        if(ev==="fall"){shk=1;thump();try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}for(let k=0;k<8;k++)spawnPuff(s.x,s.z,[.7,.6,.45],.9,.8);const ob=$("rv-ob");if(ob){ob.textContent=(T.mtn?"🪂 Έπεσες στον γκρεμό! +3 s ποινή":"🪂 Έπεσες στον γκρεμό! +5 s");ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),1800)}}
         if(ev==="wall"){shk=Math.max(shk,s.hit);thump();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}for(let k=0;k<3;k++)spawnPuff(s.x,s.z,[1,.8,.4],.6,.5)}
         if(!STG&&!BRK&&T.pads&&running&&!s.off){for(const a of T.pads){let d=s.idx-a;if(d>N/2)d-=N;if(d<-N/2)d+=N;if(Math.abs(d)<=3&&(!s.padT||s.t-s.padT>3)){s.padT=s.t;s.nitro=Math.min(1,(s.nitro||0)+.5);const sn=Math.sin(s.h),cs=Math.cos(s.h);s.vx+=sn*5;s.vz+=cs*5;beep(880,.12);shk=Math.max(shk,.25);for(let k=0;k<4;k++)spawnPuff(s.x,s.z,[.2,.9,1],.5,.6)}}}
         if(ev==="finish"&&gstate!=="tut"&&!T.brake)finish();
@@ -1785,7 +1798,8 @@ function start(opts){
       if(T.jz!=null&&!s.jh&&s.idx>=T.jz-34&&s.idx<T.jz-20){s.jh=1;const ob=$("rv-ob");if(ob){ob.textContent="🚀 Ράμπα! Γκάζι πάνω από 70 km/h";ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),2400)}}}
     {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0068,-.15,.15)+(s.slope||0)*.6+((T.jz!=null||T.wb!=null||T.dip||T.mtn)?clamp((s.air?s.jv:(s.hv||0))/Math.max(10,s.vF||0),-.35,.35)*.9:0),tr=clamp(-s.lat*.015-s.steer*s.vF*.0034,-.2,.2),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035)+((T.dip||T.mtn)?0:(s.jy||0))+((!s.air&&Math.abs(s.ld)>W-.35)?Math.sin(performance.now()*.06)*.022*clamp(s.vF/18,0,1):0);
       s.y-=s.dy||0;
-      s.pv=(s.pv||0)+((tp-s.pitch)*95-(s.pv||0)*8.5)*d2;s.pitch+=s.pv*d2;s.rv=(s.rv||0)+((tr-s.roll)*85-(s.rv||0)*8)*d2;s.roll+=s.rv*d2;s.yv=(s.yv||0)+((ty-s.y)*130-(s.yv||0)*10)*d2;s.y+=s.yv*d2;s.dy=(T.dip||T.mtn)?(s.jy||0):0;s.y+=s.dy;drv.shx=!!T.mtn||(!!T.dip&&s.idx>T.tun[0]-T.dip.R-30&&s.idx<T.tun[1]+T.dip.R+30)}
+      s.pv=(s.pv||0)+((tp-s.pitch)*95-(s.pv||0)*8.5)*d2;s.pitch+=s.pv*d2;s.rv=(s.rv||0)+((tr-s.roll)*85-(s.rv||0)*8)*d2;s.roll+=s.rv*d2;s.yv=(s.yv||0)+((ty-s.y)*130-(s.yv||0)*10)*d2;s.y+=s.yv*d2;s.dy=(T.dip||T.mtn)?(s.jy||0):0;s.y+=s.dy;if(s.fallT>0){s.jy=s.fy;s.dy=s.fy;s.y=s.fy;s.pitch=Math.min(1.1,s.fallT*.85);s.roll=s.fallT*1.9*(T.mtn.out[s.idx]>0?1:-1)}
+      drv.shx=!!T.mtn||(!!T.dip&&s.idx>T.tun[0]-T.dip.R-30&&s.idx<T.tun[1]+T.dip.R+30)}
     /* v338: μαρσάρισμα: στροφές, τρέμουλο, καυσαέρια */
     {const tg=gstate==="cd"&&inp.gas>0?1:0;rev+=(tg-rev)*Math.min(1,dt*(tg?5.5:3.2));if(rev<.004)rev=0;if(gstate==="cd")s.rpm=revRpm();
       const o=s._r||(s._r=[0,0,0]),q=performance.now()*.001,A=gstate==="cd"?.12+rev*.88:rev*.5;s.y-=o[0];s.pitch-=o[1];s.roll-=o[2];
@@ -1795,11 +1809,12 @@ function start(opts){
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(3.5+Math.abs(sl)*3));
     ck+=((gstate==="cd"||gstate==="ld"||gstate==="in")?1-ck:-ck)*Math.min(1,dt*2.2);const v=Math.max(0,s.vF),kk=clamp((drv.len||4.2)/4.2,.9,2.4),dist=(4.7+v*.03)*kk*(1+.9*ck),hgt=Math.max((2.2+v*.007)*(.75+.32*kk),(bb.y1||1.4)*1.6+.9)*(1+.6*ck),fx=Math.sin(camH),fz=Math.cos(camH);
-    const ox=T.mtn?T.nrm[s.idx][0]:0,oz=T.mtn?T.nrm[s.idx][1]:0,jk=(T.dip||T.mtn)?1:.85,tgt=[s.x-fx*dist+ox*.9,hgt*(T.mtn?1.45:1-.14*clamp(v/s.vm,0,1))+(s.jy||0)*jk,s.z-fz*dist+oz*.9];if(!camP)camP=tgt.slice();const k=1-Math.exp(-dt*(8-clamp(v/10,0,3)));camP[0]+=(tgt[0]-camP[0])*k;camP[1]+=(tgt[1]-camP[1])*k;camP[2]+=(tgt[2]-camP[2])*k;
+    const ox=T.mtn?T.nrm[s.idx][0]:0,oz=T.mtn?T.nrm[s.idx][1]:0,jk=(T.dip||T.mtn)?1:.85,tgt=[s.x-fx*dist+ox*.9,hgt*(T.mtn?1.45:1-.14*clamp(v/s.vm,0,1))+(s.jy||0)*jk,s.z-fz*dist+oz*.9];if(s.fallT>0){const i=s.idx,o=T.mtn.out[i];tgt[0]=T.pts[i][0]+T.nrm[i][0]*o*(W+1)-fx*5;tgt[1]=T.mtn.H[i]+9;tgt[2]=T.pts[i][1]+T.nrm[i][1]*o*(W+1)-fz*5}else if(drv.wf)camP=null;drv.wf=s.fallT>0;if(!camP)camP=tgt.slice();const k=1-Math.exp(-dt*(8-clamp(v/10,0,3)));camP[0]+=(tgt[0]-camP[0])*k;camP[1]+=(tgt[1]-camP[1])*k;camP[2]+=(tgt[2]-camP[2])*k;
     shk=Math.max(0,shk-dt*2.2);const am=(clamp(v/s.vm,0,1)*.012+(s.off?clamp(v/15,0,1)*.045:0)+shk*.18),tt=performance.now()*.001;
     cam.e=[camP[0]+(Math.sin(tt*37)*am),camP[1]+Math.sin(tt*43)*am,camP[2]+Math.sin(tt*31)*am];
     cam.t=[s.x+Math.sin(camH)*8+ox*.1,.6+(s.jy||0)*jk-(T.mtn?.7:0),s.z+Math.cos(camH)*8+oz*.1];
     if(camMode===2){const L=drv.len||4.2,hx=Math.sin(s.h),hz=Math.cos(s.h);cam.e=[s.x+hx*L*.1+Math.sin(tt*37)*am,(1.05*(.7+.3*kk))+(s.jy||0)+Math.sin(tt*43)*am,s.z+hz*L*.1+Math.sin(tt*31)*am];cam.t=[s.x+hx*30,.85+((T.dip||T.mtn)?(s.jy||0):0),s.z+hz*30]}
+    if(s.fallT>0){cam.e=camP.slice();cam.t=[s.x,s.fy+.6,s.z];cam.up=[0,1,0]}
     {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro]}
     const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+.12*ck;cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
     /* σημάδια λάστιχων, καπνός */

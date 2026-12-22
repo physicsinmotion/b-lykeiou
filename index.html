@@ -626,7 +626,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v132";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v133";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2374,7 +2374,11 @@ void main(){if(uShadF>.5){gl_FragColor=vec4(.02,.03,.07,uShA);return;}float k=vK
   if(k>25.5){float ca=pow(vn(vW.xz*.22+vec2(uTime*.35,0.))*vn(vW.zy*.3-vec2(0.,uTime*.28))*1.9,3.);float up=clamp(vW.y/16.,0.,1.);gl_FragColor=vec4(vC+vec3(.12,.3,.32)*ca*(.25+up),1.);return;}
   if(k>24.5){float d=length(vT*2.-1.);gl_FragColor=vec4(k>25.1?uPaint:vC,(1.-smoothstep(.05,1.,d))*uGlow);return;}
   vec3 c;
-  if(k<20.5){vec3 b=lin(vC);float dl=max(dot(N0,Ls),0.);c=b*(mix(vec3(.3,.32,.36),vec3(.62,.68,.76),N0.y*.5+.5)+dl*1.05);}
+  if(k>20.4&&k<20.5){vec3 an=abs(N0);an*=an;an/=an.x+an.y+an.z;vec3 t=texture2D(uDirt,vW.zy/6.5).rgb*an.x+texture2D(uDirt,vW.xz/6.5).rgb*an.y+texture2D(uDirt,vW.xy/6.5).rgb*an.z;float gr=dot(t,vec3(.333))/.45;float big=dot(texture2D(uDirt,vec2(vW.x+vW.z,vW.y*2.)/47.).rgb,vec3(.333))/.45;
+    float wall=1.-smoothstep(.45,.8,N0.y),w=vn(vW.xz*.11)*2.4;float ly=vW.y*.62+w;float st=vn(vec2(floor(ly),3.7));float line=smoothstep(.16,.0,fract(ly))+.6*smoothstep(.1,.0,fract(ly*3.1+.4));
+    float al=(vW.x*N0.z-vW.z*N0.x);float crack=smoothstep(.71,.86,vn(vec2(al*.9,vW.y*.13+w)));vec3 b=vC*mix(1.,.8+.42*st,wall);b*=mix(1.,clamp(gr,.45,1.45),.62)*mix(1.,clamp(big,.7,1.3),.5);b*=1.-wall*(.26*line+.34*crack);
+    c=lin(b)*(mix(vec3(.3,.29,.33),vec3(.6,.64,.72),N0.y*.5+.5)+max(dot(N0,Ls),0.)*1.15);}
+  else if(k<20.5){vec3 b=lin(vC);float dl=max(dot(N0,Ls),0.);c=b*(mix(vec3(.3,.32,.36),vec3(.62,.68,.76),N0.y*.5+.5)+dl*1.05);}
   else if(k<21.5&&uEnv>.5&&uEnv<1.5){float u=vT.x,v=vT.y;vec2 q=vec2(u*14.,v)/4.5;vec3 t=texture2D(uDirt,q).rgb;t*=.86+.28*vn(vW.xz*.09);float rut=max(smoothstep(.085,.02,abs(u-.32)),smoothstep(.085,.02,abs(u-.68)));vec3 sm=texture2D(uDirt,q*vec2(1.,.12)).rgb;t=mix(t,mix(vec3(.5,.34,.21),sm,.35),rut*.78);float ed=smoothstep(.16,.0,min(u,1.-u)+(vn(vW.xz*.8)-.5)*.09);t=mix(t,vec3(.74,.57,.36)*(.9+.2*vn(vW.xz*3.)),ed);c=lin(t)*(.6+.62*max(dot(N0,Ls),0.));}
   else if(k<21.5){float u=vT.x,v=vT.y;float n=vn(vW.xz*2.5)*.5+vn(vW.xz*9.)*.5;vec3 b=vec3(.17,.175,.19)+n*.05;
    float tr=smoothstep(.12,.0,abs(u-.3))+smoothstep(.12,.0,abs(u-.7));b*=1.-tr*.18*vn(vec2(v*.15,u*4.));
@@ -2611,7 +2615,7 @@ function rideGo(seed){
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:typeof engProf==="function"?engProf(carSel().t):null,engL:()=>typeof engLayFor==="function"?engLayFor(carSel().t):null,sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   gl:rideGL(),onFinish:r=>{if(r.drift>0)medBump("dr",Math.min(1500,Math.round(r.drift)));const dy=new Date().toISOString().slice(0,10),k="rd:"+P.code+":"+dy,g=r.med==="🥇"?30:r.med==="🥈"?20:10,out=[];let xp=0;if(!st.get(k,0)){st.set(k,1);xp+=g;out.push("+"+g+" XP")}const sk=rideStarKey(sd,dS);if(sk){const o=st.get("rstar:"+P.code,{})||{};if((o[sk]||0)<r.stars){o[sk]=r.stars;st.set("rstar:"+P.code,o)}}const gk="rg:"+P.code+":"+dy;if(r.goal&&!st.get(gk,0)){st.set(gk,1);xp+=15;out.push("🎯 +15 XP"+(fuelAdd(1)?" · ⛽ +1":""))}const sk2="rs:"+P.code+":"+dy;if(r.syl&&!st.get(sk2,0)){st.set(sk2,1);xp+=10;out.push("🎓 +10 XP")}const fk="r3:"+P.code+":"+dy;if(r.stars>=3&&!st.get(fk,0)){st.set(fk,1);if(fuelAdd(1))out.push("⭐⭐⭐ ⛽ +1")}const lg=rideGLupd(r.goal,!!st.get(gk,0));if(lg)out.push(lg);if(xp){st.set("bonus:"+P.code,bonusXP()+xp);try{sfx.streak()}catch(e){}}return out.join(" · ")}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
  const pre=f=>f();
- if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=19";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=20";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
