@@ -303,6 +303,10 @@ body.hbig main{max-width:1180px}.rtmr~#rtr .r3.h{width:min(80vw,calc(36vh*2))}bo
 .xpg{display:flex;align-items:center;gap:8px}.gb{font:inherit;font-size:20px;line-height:1;color:var(--text);background:rgba(23,40,63,.78);border:1.5px solid var(--line);border-radius:12px;padding:3px 10px 7px;cursor:pointer;position:relative}.gb i{position:absolute;top:3px;right:5px;width:8px;height:8px;border-radius:50%;background:#e0475b}
 .mnl{display:grid;gap:6px}.mnl .btn{margin:0;text-align:left;padding:11px 14px;font-size:15px;border-radius:14px;min-height:0}#pov .wc h2{margin:0 0 10px;font-size:20px}#pvk{padding:11px 14px!important;font-size:15px!important}
 body.hb main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* ταμπλετ όρθιο: μεγαλύτερο μενού για να γεμίζει η οθόνη */
+@media (orientation:portrait) and (min-width:680px) and (min-height:900px){body.hb main,body.hb .gbar{zoom:1.16}}
+@media (orientation:portrait) and (min-width:760px) and (max-width:899px) and (min-height:1150px){body.hb main,body.hb .gbar{zoom:1.28}}
+@media (orientation:portrait) and (min-width:900px) and (min-height:1150px){body.hb main,body.hb .gbar{zoom:1.2}}
 .fav{display:inline-block;width:54px;height:26px;flex:none;margin-right:8px;vertical-align:middle}.fav svg{width:100%;height:100%;display:block}.fri .fav{margin-right:10px}.tgl2{display:flex;gap:4px;padding:4px;margin:2px 0 10px;border-radius:16px;background:rgba(10,16,40,.45);border:1px solid rgba(255,255,255,.12)}.tgl2 button{flex:1;border:0;border-radius:12px;padding:10px 8px;font:700 14px system-ui;color:var(--mute);background:transparent;cursor:pointer;min-height:42px}.tgl2 button.on{color:#2a1700;background:linear-gradient(180deg,#ffd86b,#ff9a3d)}.tgl2 button:focus-visible{outline:2px solid #fff;outline-offset:2px}.gbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:4px;width:min(100%,520px);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(66,82,126,.94),rgba(18,26,50,.96));border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 28px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .gbar .gb{position:relative;flex:1 1 0;min-width:34px;height:46px;display:flex;align-items:center;justify-content:center;gap:0;padding:0;border:0;border-radius:20px;background:transparent;color:#dfe6f7;font:700 13px system-ui,sans-serif;letter-spacing:.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:flex-grow .25s,background .2s,transform .12s}
 .gbar .gb .gi{display:block;width:28px;height:28px;flex:none;transition:transform .18s}
@@ -626,7 +630,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v149";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v150";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1217,7 +1221,7 @@ function heroInit(){const h=document.getElementById("hero");if(!h||!h.classList.
  if(modes.length>1)$$("hmd").onclick=e=>{e.stopPropagation();st.set("herom",nx[0]);heroInit()}}
  let W=0,H=0;const fit=()=>{const d=Math.min(2,window.devicePixelRatio||1);W=h.clientWidth;H=h.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};fit();
  cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=null;
- const CW=()=>car.getBoundingClientRect().width||68,GY=()=>H-12,col=getComputedStyle(document.body).getPropertyValue("--glow").trim()||"#22D3EE";
+ const CW=()=>car.offsetWidth||68,GY=()=>H-12,col=getComputedStyle(document.body).getPropertyValue("--glow").trim()||"#22D3EE";
  const f2=v=>(Math.abs(v)<.005?0:v).toFixed(2).replace(".",","),f1=v=>(+v).toFixed(1).replace(".",",");
  const place=(px,tilt)=>{car.style.transform=`translateX(${px}px)${tilt?` rotate(${tilt}deg)`:""}`};
  const spin=s=>car.style.setProperty("--ws",s>.05?(1.2/(s+.2))+"s":"99s");
