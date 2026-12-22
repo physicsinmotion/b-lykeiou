@@ -626,7 +626,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v139";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v140";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2311,7 +2311,7 @@ const GLBT={sedan:.0278,"sedan-sports":.0278,"hatchback-sports":.4167,race:.0278
  taxi:-1,police:-1,ambulance:-1,firetruck:-1,"garbage-truck":-1,delivery:-1,"delivery-flat":-1,"truck-flat":-1,"tractor-shovel":-1,"tractor-police":-1,"kart-oobi":-1,"kart-oodi":-1,"kart-ooli":-1,"kart-oopi":-1,"kart-oozi":-1,"go-kart":-1,"golf-cart":-1,"motorcycle":-1,"old-truck":-1,"kick-scooter":-1,"scooter":-1,"vendor-cart":-1,"unicycle":-1,"q-sport":-1,"q-sport-armor":-1,"q-pickup":-1,"q-pickup-armor":-1,"q-truck":-1,"q-truck-armor":-1,"q-tank1":-1,"q-tank2":-1,"q-tank3":-1,"q-tank4":-1};
 const GLB_BASE=(window.G3_BASE||"cars/"),GLBC={};
 function q2m(q){const[x,y,z,w]=q;return[1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,0,0,0,1]}
-function loadGLB(id){if(GLBC[id])return GLBC[id];return GLBC[id]=fetch(GLB_BASE+id+".glb").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{
+function loadGLB(id){if(GLBC[id])return GLBC[id];return GLBC[id]=fetch(GLB_BASE+id+".glb"+(/^q-tank/.test(id)?"?3":"")).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{
  const dv=new DataView(buf),jl=dv.getUint32(12,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bo=20+jl+8;
  const CT={5126:[Float32Array,4],5123:[Uint16Array,2],5125:[Uint32Array,4],5121:[Uint8Array,1]},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
  const acc=i=>{const a=J.accessors[i],bv=J.bufferViews[a.bufferView],[T,sz]=CT[a.componentType],n=NC[a.type],off=bo+(bv.byteOffset||0)+(a.byteOffset||0),st=bv.byteStride||sz*n,o=new (T===Float32Array?Float32Array:Uint32Array)(a.count*n);
@@ -2352,7 +2352,7 @@ function glbAcc(parts,sel,SC,cm){const has=a=>(sel.a||[]).indexOf(a)>=0,V=[];par
    const gx=c.map(q=>q[0]),gy=c.map(q=>q[1]).sort((a,b)=>a-b),pc=(A,p)=>A[Math.floor((A.length-1)*p)];
    win={y0:pc(gy,.04),y1:pc(gy,.97),x0:gx[0],x1:gx[gx.length-1]};win.xc=win.x0+(win.x1-win.x0)*(sel.t==='police'?.6:.42);if(win.y1-win.y0<.15)win=null}}
  return{g,fx,bb,win,seat:[sx,sy-(OPEN?(/^kart/.test(sel.t)?.32:.12):.3)]}}
-const CMAPS={},NEWC=/^(go-kart|golf-cart|motorcycle|old-truck|kick-scooter|scooter|vendor-cart|unicycle)$/;const cmapImg=id=>{const f=/^q-tank/.test(id||"")?"colormap4.png":/^q-/.test(id||"")?"colormap3.png":NEWC.test(id||"")?"colormap2.png":"colormap.png";return CMAPS[f]||(CMAPS[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=GLB_BASE+f}))};
+const CMAPS={},NEWC=/^(go-kart|golf-cart|motorcycle|old-truck|kick-scooter|scooter|vendor-cart|unicycle)$/;const cmapImg=id=>{const f=/^q-tank/.test(id||"")?"colormap4.png?3":/^q-/.test(id||"")?"colormap3.png":NEWC.test(id||"")?"colormap2.png":"colormap.png";return CMAPS[f]||(CMAPS[f]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=GLB_BASE+f}))};
 /* ---------- WebGL ---------- */
 const VS=`attribute vec3 aP,aN,aC;attribute float aK;attribute vec2 aT;uniform mat4 uM,uVP;uniform float uShad;uniform vec3 uLsV;varying vec3 vW,vN,vC;varying float vK;varying vec2 vT;
 void main(){vec4 w=uM*vec4(aP,1.);if(uShad>.5){if(abs(aK-20.)>.05){gl_Position=vec4(3.,3.,3.,1.);return;}w.y=max(w.y,0.);w.xz-=uLsV.xz*(w.y/uLsV.y);w.y=.06;}vW=w.xyz;vN=mat3(uM)*aN;vC=aC;vK=aK;vT=aT;gl_Position=uVP*w;}`;
@@ -2484,11 +2484,12 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  cv.addEventListener("pointerdown",pd);cv.addEventListener("pointermove",pm);cv.addEventListener("pointerup",pu);cv.addEventListener("pointercancel",pu);
  cv.addEventListener("wheel",e=>{e.preventDefault();st.dist=Math.max(opt.minD||5.2,Math.min(opt.maxD||12,st.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
  let last=performance.now(),wa=0;const fs=()=>(opt.co||opt.dr)?(win&&!opt.portrait?Math.max(.55,Math.min(.85,(win.y1-win.y0)*(win.xc!==undefined&&!win.x0?1.9:1.2))):opt.fsc||(car.bb?Math.max(.9,Math.min(1.5,(car.bb.x1-car.bb.x0)/4.2)):Math.max(.9,Math.min(1.25,car.T.L/4.4)))):1;
+  let trkP=0,trkL=0;
  function frame(now){if(!st.live)return;if(!opt.sprite&&!document.body.contains(cv)){destroy();return}
   const raw=now-last,dt=Math.min(.05,raw/1000);last=now;const t=now/1000;if(DV){DV.ft=DV.ft*.93+raw*.07;if(now-DV.t0>1200){DV.t0=now;if(DV.ft>27&&DV.rs>.7){DV.dn=(DV.dn||0)+1;DV.up=0;if(DV.dn>=3){DV.rs=Math.max(.7,DV.rs-.1);DV.dn=0}}else if(DV.ft<13&&DV.rs<DV.rsMax){DV.up=(DV.up||0)+1;DV.dn=0;if(DV.up>=8){DV.rs=Math.min(DV.rsMax,DV.rs+.05);DV.up=0}}else{DV.dn=0;DV.up=0}}DV.tick(dt)}if(CO){let tg=opt.sprite?(opt.hyS||.2):DV?-DV.s.steer*.7:st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
   const dpr=Math.min(2,window.devicePixelRatio||1)*(DV?DV.rs:1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!st.drag){st.idle+=dt;st.yaw+=st.vy;st.vy*=.92;if(st.idle>2.2&&!opt.still)st.yaw+=dt*.32*Math.min(1,(st.idle-2.2))}
-  st.glow=Math.max(0,st.glow-dt*.8);st.spin=Math.max(0,st.spin-dt*.45);wa=DV?DV.s.spin:wa+dt*(.6+st.spin*14);
+  {const d=wa-trkL;trkP+=Math.sign(d)*Math.min(Math.abs(d)*.35,.5);trkL=wa}st.glow=Math.max(0,st.glow-dt*.8);st.spin=Math.max(0,st.spin-dt*.45);wa=DV?DV.s.spin:wa+dt*(.6+st.spin*14);
   gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(opt.sprite){st.yaw=opt.yawS||0;st.pitch=opt.pitchS||.04;st.dist=40}
   if(CO&&seat&&!st.fr&&ready){st.fr=1;if(!opt.portrait&&!opt.sprite&&!opt.dist)st.dist*=1.2}
@@ -2499,7 +2500,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
    if(CO&&seat&&ready&&!GB){const out=!opt.portrait&&!DV,F=out?.9:fs(),jy=Math.sin(t*2.6)*.015+(st.glow>0?Math.sin((1-st.glow)*Math.PI*3)*.1*st.glow:0),fx0=car.bb?car.bb.x1:car.T.L/2,gy=car.bb?car.bb.y0:0,Bg=mir?M4.sc(1,-1,1):M4.tr(0,0,0),ox=out?(car.bb?(car.bb.x0+car.bb.x1)/2+(car.bb.x1-car.bb.x0)*.15:0):seat[0],zs=car.bb?car.bb.z1:(car.T.W||1.9)/2,oy=out?gy+jy:seat[1]+.3,zc=DR?.58:0,
     place=(z)=>M4.mul(out?Bg:B,M4.mul(M4.tr(ox+(out?z*.85:0),oy,out?zs+.62:0),M4.sc(F,F,F))),Mo=place(-zc),Mh=M4.mul(Mo,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(CO.b,Mo);draw(CO.h,Mh);draw(CO.pb,Mo);draw(CO.ph,Mh);if(DR){const Md=place(zc),Mdh=M4.mul(Md,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(DR.b,Md);draw(DR.h,Mdh);draw(DR.pb,Md);draw(DR.ph,Mdh)}}
    if(opt.portrait)return;
-   GP.forEach(p=>{if(p.fr!=null&&p.fr!==((Math.floor(wa*.6)%4)+4)%4)return;gl.uniform2f(U.uKey,GLBT[sel.t]>=0?GLBT[sel.t]:0,!p.wheel&&GLBT[sel.t]>=0?1:0);draw(p.m,M4.mul(B,p.spin?M4.mul(p.M,M4.rx(wa)):p.M))});draw(body,B);
+   GP.forEach(p=>{if(p.fr!=null&&p.fr!==((Math.floor(trkP)%8)+8)%8)return;gl.uniform2f(U.uKey,GLBT[sel.t]>=0?GLBT[sel.t]:0,!p.wheel&&GLBT[sel.t]>=0?1:0);draw(p.m,M4.mul(B,p.spin?M4.mul(p.M,M4.rx(wa)):p.M))});draw(body,B);
    wh.forEach(({m,w})=>draw(m,M4.mul(B,M4.mul(M4.tr(w.x,w.y,w.z),M4.mul(DV&&w.x>0?M4.ry(-DV.s.steer*.5):IDM,M4.rz(-wa))))));
    if(FX.wings)FX.wings.forEach(o=>draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,o.z),(o.s<0?M4.mul(M4.sc(1,1,-1),M4.rx(-(1.0+Math.sin(t*5)*.35))):M4.rx(-(1.0+Math.sin(t*5)*.35)))))));
    if(FX.flames)FX.flames.forEach((o,q)=>{const f=1+Math.sin(t*25+q*2)*.18+st.spin*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-(f-1)*.3,o.y,o.z),M4.sc(f,1,1))))});
@@ -2619,7 +2620,7 @@ function rideGo(seed){
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:typeof engProf==="function"?engProf(carSel().t):null,engL:()=>typeof engLayFor==="function"?engLayFor(carSel().t):null,sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   gl:rideGL(),onFinish:r=>{if(r.drift>0)medBump("dr",Math.min(1500,Math.round(r.drift)));const dy=new Date().toISOString().slice(0,10),k="rd:"+P.code+":"+dy,g=r.med==="🥇"?30:r.med==="🥈"?20:10,out=[];let xp=0;if(!st.get(k,0)){st.set(k,1);xp+=g;out.push("+"+g+" XP")}const sk=rideStarKey(sd,dS);if(sk){const o=st.get("rstar:"+P.code,{})||{};if((o[sk]||0)<r.stars){o[sk]=r.stars;st.set("rstar:"+P.code,o)}}const gk="rg:"+P.code+":"+dy;if(r.goal&&!st.get(gk,0)){st.set(gk,1);xp+=15;out.push("🎯 +15 XP"+(fuelAdd(1)?" · ⛽ +1":""))}const sk2="rs:"+P.code+":"+dy;if(r.syl&&!st.get(sk2,0)){st.set(sk2,1);xp+=10;out.push("🎓 +10 XP")}const fk="r3:"+P.code+":"+dy;if(r.stars>=3&&!st.get(fk,0)){st.set(fk,1);if(fuelAdd(1))out.push("⭐⭐⭐ ⛽ +1")}const lg=rideGLupd(r.goal,!!st.get(gk,0));if(lg)out.push(lg);if(xp){st.set("bonus:"+P.code,bonusXP()+xp);try{sfx.streak()}catch(e){}}return out.join(" · ")}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
  const pre=f=>f();
- if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=23";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=24";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
