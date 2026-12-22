@@ -1,0 +1,113 @@
+/* Multiplayer βόλτας: δωμάτιο με κωδικό πάνω σε Supabase Realtime (broadcast). Καμία εγγραφή στη βάση. */
+(function(){
+const COL=["#e5383b","#2a7de1","#f2b705","#2fae6a"],MAX=4,ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const TRACKS=[[4,"🌲 Δάσος"],[5,"🏜️ Έρημος"],[6,"❄️ Χιόνι"],[3,"🏙️ Πόλη"],[9,"⛰️ Βουνό"]];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>Math.floor(t/60)+":"+(t%60<10?"0":"")+(t%60).toFixed(1);
+let R=null;
+const css=`#mp{position:fixed;inset:0;z-index:99990;background:rgba(6,10,22,.96);color:#fff;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 14px 20px;font:600 15px system-ui,-apple-system,sans-serif}
+#mp .mpw{width:min(440px,100%);text-align:center}#mp h2{margin:6px 0 12px;font-size:22px}
+#mp button{font:800 16px system-ui,sans-serif;border:0;border-radius:14px;padding:13px 16px;margin:5px 0;width:100%;background:#1d2b4a;color:#fff}
+#mp button.p{background:#ffc857;color:#1a1200}#mp button:disabled{opacity:.45}
+#mp input{font:900 28px system-ui,sans-serif;letter-spacing:.25em;text-align:center;text-transform:uppercase;width:100%;box-sizing:border-box;border-radius:14px;border:2px solid #2a4163;background:#0f1b2d;color:#fff;padding:10px}
+#mp .mpcode{font-size:46px;font-weight:900;letter-spacing:.22em;color:#ffc857;margin:2px 0}
+#mp .mppl{display:flex;align-items:center;gap:10px;background:#12203a;border-radius:12px;padding:9px 12px;margin:5px 0;text-align:left}
+#mp .mpdot,#mpb .mpdot{width:14px;height:14px;border-radius:50%;flex:none}
+#mp .mptr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#mp .mptr button{width:auto;font-size:14px;padding:9px 11px;margin:0}#mp .mptr button.on{outline:3px solid #19e6c1}
+#mp small{display:block;color:#9db0c9;font-weight:600;margin:8px 0}
+#mpb{position:absolute;left:max(10px,env(safe-area-inset-left));top:38px;z-index:40;background:rgba(6,10,22,.6);border-radius:12px;padding:6px 10px;font:700 13px system-ui,sans-serif;color:#fff;pointer-events:none;min-width:110px}
+#mpb div{display:flex;align-items:center;gap:6px;white-space:nowrap}#mpb .mpdot{width:10px;height:10px}
+#mpres{margin:6px auto;max-width:420px}#mpres div{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(18,32,58,.92);border-radius:10px;padding:6px 12px;margin:3px 0;font:700 15px system-ui,sans-serif}#mpres .mpdot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+#rideov.mp :is(#rv-ag,#rv-nt2,#rv-nt3,#rv-iw,#rv-md){display:none!important}#rideov.mp #rv-end :is(.rvcards,.rvthr,.rvchips){display:none!important}`;
+function sock(code,onMsg,onState){
+  const topic="realtime:pimmp-"+code;let ws,ref=1,hb,dead=false,ok=false,tries=0;
+  const raw=(t,ev,pl)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:t,event:ev,payload:pl,ref:String(++ref),join_ref:"1"}))};
+  const open=()=>{ws=new WebSocket(R.url);
+    ws.onopen=()=>raw(topic,"phx_join",{config:{broadcast:{self:false,ack:false},presence:{key:""},private:false}});
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(m.topic!==topic)return;
+      if(m.event==="phx_reply"&&!ok&&m.payload){if(m.payload.status==="ok"){ok=true;tries=0;onState("ok")}else onState("err")}
+      else if(m.event==="broadcast"&&m.payload)onMsg(m.payload.event,m.payload.payload||{})};
+    ws.onclose=()=>{ok=false;if(dead)return;if(++tries>5)return onState("err");onState("wait");setTimeout(()=>{if(!dead)open()},1000*tries)};ws.onerror=()=>{}};
+  open();hb=setInterval(()=>raw("phoenix","heartbeat",{}),25000);
+  return{send:(ev,pl)=>{if(ok)raw(topic,"broadcast",{type:"broadcast",event:ev,payload:pl})},close:()=>{dead=true;clearInterval(hb);try{ws.close()}catch(_){}}}}
+const el=()=>document.getElementById("mp");
+function panel(h){let d=el();if(!d){d=document.createElement("div");d.id="mp";document.body.appendChild(d)}d.style.display="";delete d.dataset.k;d.innerHTML='<div class="mpw">'+h+'</div>';return d}
+const q=s=>el().querySelector(s);
+function menu(msg){
+  panel(`<h2>👥 Κούρσα με φίλους</h2><button class="p" id="mpn">Φτιάξε δωμάτιο</button><small>ή γράψε τον κωδικό του φίλου σου</small><input id="mpc" maxlength="4" autocomplete="off" autocapitalize="characters"><button id="mpj">Μπες στο δωμάτιο</button><small style="color:#ff8a80">${msg?esc(msg):""}</small><button id="mpx">Κλείσιμο</button>`);
+  q("#mpn").onclick=()=>join(Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),true);
+  q("#mpj").onclick=()=>{const c=q("#mpc").value.trim().toUpperCase();if(c.length!==4)return menu("Ο κωδικός έχει 4 χαρακτήρες.");join(c,false)};
+  q("#mpx").onclick=quit}
+function quit(){if(!R)return;const r=R;leave();R=null;const d=el();if(d)d.remove()}
+function leave(){if(!R||!R.sk)return;R.sk.send("bye",{id:R.id});R.sk.close();clearInterval(R.iv);R.sk=null;R.race=null}
+function join(code,host){
+  Object.assign(R,{code,host,roster:host?[R.id]:[],seen:{},seed:R.seed||4,race:null,state:"wait",t0:Date.now()});R.seen[R.id]={name:R.name,at:Date.now()};
+  panel(`<h2>Σύνδεση…</h2><button id="mpx">Άκυρο</button>`);q("#mpx").onclick=()=>{leave();menu()};
+  R.sk=sock(code,recv,st=>{if(st==="ok"){R.state="ok";R.t0=Date.now();hello();lobby()}else if(st==="err"){leave();menu("Δεν έγινε σύνδεση. Δοκίμασε ξανά.")}});
+  R.iv=setInterval(tickRoom,1500)}
+function hello(){R.sk&&R.sk.send("hi",{id:R.id,name:R.name})}
+function roster(){R.sk&&R.sk.send("roster",{list:R.roster.map(id=>[id,(R.seen[id]||{}).name||"?"]),seed:R.seed,busy:!!R.race})}
+function tickRoom(){if(!R||!R.sk||R.state!=="ok")return;const now=Date.now();
+  if(R.race){if(R.host)hostCheck();return}
+  hello();
+  if(R.host){R.seen[R.id].at=now;R.roster=R.roster.filter(id=>id===R.id||now-(R.seen[id]||{at:0}).at<7000);roster();lobby()}
+  else if(!R.roster.includes(R.id)&&now-R.t0>7000){leave();menu(R.hostSeen?"Το δωμάτιο είναι γεμάτο.":"Δεν βρέθηκε δωμάτιο με αυτόν τον κωδικό.")}
+  else if(R.hostSeen&&now-R.hostSeen>9000){leave();menu("Ο αρχηγός έφυγε από το δωμάτιο.")}}
+function lobby(){if(!R||!R.sk||R.race)return;const inr=R.host||R.roster.includes(R.id);
+  if(!inr){panel(`<h2>Ψάχνω το δωμάτιο ${esc(R.code)}…</h2><button id="mpx">Άκυρο</button>`);q("#mpx").onclick=()=>{leave();menu()};return}
+  const list=R.roster.map((id,k)=>`<div class="mppl"><span class="mpdot" style="background:${COL[k]}"></span>${esc((R.seen[id]||{}).name||"?")}${id===R.id?" (εσύ)":""}${k===0?" 👑":""}</div>`).join("");
+  const key=R.code+R.seed+R.roster.join()+list;if(el()&&el().dataset.k===key&&el().style.display!=="none")return;
+  panel(`<small>Κωδικός δωματίου</small><div class="mpcode">${esc(R.code)}</div>${list}<small>${R.roster.length}/${MAX} παίκτες</small>`+
+    (R.host?`<div class="mptr">${TRACKS.map(([s,n])=>`<button data-s="${s}" class="${s===R.seed?"on":""}">${n}</button>`).join("")}</div><button class="p" id="mpgo" ${R.roster.length<2?"disabled":""}>${R.roster.length<2?"Περίμενε να μπει κι άλλος":"🏁 Ξεκινάμε"}</button>`
+      :`<small>Πίστα: ${(TRACKS.find(t=>t[0]===R.seed)||[0,"?"])[1]}<br>Περίμενε τον αρχηγό να ξεκινήσει.</small>`)+`<button id="mpx">Έξοδος</button>`);
+  el().dataset.k=key;
+  el().querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{R.seed=+b.dataset.s;roster();lobby()});
+  const go=q("#mpgo");if(go)go.onclick=()=>{const list=R.roster.map(id=>[id,R.seen[id].name]),m={list,seed:R.seed,n:Date.now()};R.sk.send("setup",m);startRace(m)};
+  q("#mpx").onclick=quit}
+function startRace(m){
+  const P={};m.list.forEach(([id,name],k)=>P[id]={id,name,col:COL[k],k,ready:false,t:null,gone:false,pr:-1e9,at:Date.now(),x:null});
+  R.race={P,n:m.n,go:false,t0:Date.now(),last:0};el().style.display="none";
+  R.opts.start(m.seed,hooks())}
+function hostCheck(){const r=R.race;if(!r||r.go)return;const ids=Object.keys(r.P),me=r.P[R.id];
+  if(!me.ready)return;r.hostReady=r.hostReady||Date.now();
+  if(ids.every(id=>r.P[id].ready||r.P[id].gone)||Date.now()-r.hostReady>20000){R.sk.send("go",{n:r.n});doGo()}}
+function doGo(){const r=R&&R.race;if(!r||r.go)return;r.go=true;Object.values(r.P).forEach(p=>p.at=Date.now());r.onGo&&r.onGo()}
+function recv(ev,m){if(!R||!R.sk)return;const now=Date.now(),r=R.race;
+  if(ev==="hi"){R.seen[m.id]={name:String(m.name).slice(0,16),at:now};if(R.host&&!R.race&&!R.roster.includes(m.id)&&R.roster.length<MAX){R.roster.push(m.id);roster();lobby()}}
+  else if(ev==="roster"&&!R.host){R.hostSeen=now;R.roster=m.list.map(x=>x[0]);m.list.forEach(([id,name])=>R.seen[id]={name,at:now});R.seed=m.seed;lobby()}
+  else if(ev==="setup"&&!R.host){R.hostSeen=now;if(m.list.some(x=>x[0]===R.id)&&!(r&&r.n===m.n))startRace(m)}
+  else if(ev==="bye"){if(r&&r.P[m.id]){if(r.P[m.id].t==null)r.P[m.id].gone=true;results()}else if(R.host){R.roster=R.roster.filter(i=>i!==m.id);lobby()}else if(m.id===R.roster[0]){leave();menu("Ο αρχηγός έφυγε από το δωμάτιο.")}}
+  else if(!r)return;
+  else if(ev==="ready"&&r.P[m.id]){r.P[m.id].ready=true;if(R.host){if(r.go)R.sk.send("go",{n:r.n});else hostCheck()}}
+  else if(ev==="go"&&m.n===r.n){R.hostSeen=now;doGo()}
+  else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}Object.assign(p,{x:m.x,y:m.y,z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
+  else if(ev==="fin"&&r.P[m.id]){r.P[m.id].t=+m.t;results()}}
+function order(){return Object.values(R.race.P).sort((a,b)=>a.t!=null&&b.t!=null?a.t-b.t:a.t!=null?-1:b.t!=null?1:a.gone-b.gone||b.pr-a.pr)}
+function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)return;
+  b.innerHTML=order().map((p,k)=>`<div><span><span class="mpdot" style="background:${p.col}"></span>${k+1}. ${esc(p.name)}</span><span>${p.t!=null?fmt(p.t):p.gone?"έφυγε":"τρέχει…"}</span></div>`).join("")}
+/* όσα καλεί η βόλτα */
+function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
+  return{
+    color:me().col,
+    grid(s,T){const r=R&&R.race;if(!r)return;const n=Object.keys(r.P).length,lat=(me().k-(n-1)/2)*3,N=T.nrm[s.idx];s.x+=N[0]*lat;s.z+=N[1]*lat},
+    ready(cb){const r=R.race;if(!r)return;r.onGo=cb;me().ready=true;
+      const say=()=>{if(!R||R.race!==r||r.go){clearInterval(r.rv);return}R.sk.send("ready",{id:R.id});if(R.host)hostCheck()};say();r.rv=setInterval(say,1000);
+      if(!R.host&&r.go)cb()},
+    tick(s,running,y,dt){const r=R&&R.race;if(!r||!R.sk)return;const now=Date.now(),p=me();p.pr=s.prog;
+      if(running&&now-r.last>=300){r.last=now;const f=v=>Math.round(v*10)/10;R.sk.send("p",{id:R.id,x:f(s.x),y:f(y),z:f(s.z),h:Math.round(s.h*100)/100,vx:f(s.vx),vz:f(s.vz),pr:Math.round(s.prog)})}
+      const k=1-Math.exp(-10*dt);
+      for(const o of Object.values(r.P)){if(o.id===R.id||o.x==null)continue;const age=Math.min(.45,(now-o.at)/1000),tx=o.x+(o.t!=null?0:o.vx*age),tz=o.z+(o.t!=null?0:o.vz*age);
+        if(Math.hypot(tx-o.sx,tz-o.sz)>30){o.sx=tx;o.sz=tz}else{o.sx+=(tx-o.sx)*k;o.sz+=(tz-o.sz)*k}let dh=o.h-o.sh;dh-=2*Math.PI*Math.round(dh/(2*Math.PI));o.sh+=dh*k}
+      let b=document.getElementById("mpb");const root=document.getElementById("rideov");if(!root)return;if(!b){b=document.createElement("div");b.id="mpb";root.appendChild(b)}
+      b.style.display=running?"":"none";if(now-(r.ui||0)>400){r.ui=now;b.innerHTML=order().map((o,k)=>`<div><span class="mpdot" style="background:${o.col}"></span>${k+1}. ${esc(o.name)}${o.gone?" ✖":o.t!=null?" 🏁":""}</div>`).join("")}},
+    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,z:o.sz,h:o.sh,col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
+    finish(t){const r=R&&R.race;if(!r)return;me().t=t;R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100});setTimeout(()=>R&&R.sk&&R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100}),1200);results()},
+    results,
+    left(){const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;
+      if(!done){leave();const d=el();if(d)d.remove();R=null;return}
+      R.race=null;R.hostSeen=Date.now();R.t0=Date.now();R.roster.forEach(id=>R.seen[id]&&(R.seen[id].at=Date.now()));const d=el();if(d){d.style.display="";d.dataset.k=""}lobby()}
+  }}
+window.PIMMP={open(opts){if(!document.getElementById("mpcss")){const s=document.createElement("style");s.id="mpcss";s.textContent=css;document.head.appendChild(s)}
+  leave();R={opts,name:String(opts.name||"Παίκτης").slice(0,16),url:opts.url,id:Math.random().toString(36).slice(2,9)};menu()},
+  close:quit};
+})();
