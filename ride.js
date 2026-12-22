@@ -484,7 +484,7 @@ function zoneInit(T,sd,off){T.zs=[];T.jz=null;T.wb=null;T.inZ=(i,m)=>{m=m||0;ret
   T.hy=i=>{i=((i%N)+N)%N;let h=0;if(T.jz!=null){const u=i-T.jz;if(u>=0&&u<=8)h=JH*u/8}if(T.wb!=null){const u=Math.abs(i-T.wb);h=u<=9?BH:u<27?BH*smt(1-(u-9)/18):h}return h};
   T.gap=i=>T.jz!=null&&i>T.jz+8.3&&i<T.jz+15.7}
 function genObs(T,sd){const R=rnd((Math.imul(sd|0,2246822519)^0x9E3779B9)>>>0),{pts,tan,nrm,curv,tun}=T,gr=[],ci=[];
-  const bad=i=>(i>=tun[0]-(T.dip?56:18)&&i<=tun[1]+(T.dip?56:18))||(T.inZ&&T.inZ(i,16)),E=T.env|0,kinds=E===2?["cone","barrel","tyres","crate","jersey","drift","car"]:E===1?["cone","barrel","tyres","crate","rock","rock","car"]:E>=3?["cone","barrel","crate","jersey","car","jersey","tyres"]:["cone","barrel","tyres","crate","rock","jersey","car"],RR={cone:1.55,barrel:1.2,tyres:1.25,crate:1.0,rock:1.25,drift:1.6,jersey:1,car:1};
+  const bad=i=>(i>=tun[0]-(T.dip?56:18)&&i<=tun[1]+(T.dip?56:18))||(T.inZ&&T.inZ(i,16)),E=T.env|0,kinds=E===2?["cone","barrel","tyres","crate","jersey","drift","crate"]:E===1?["cone","barrel","tyres","crate","rock","rock","crate"]:E>=3?["cone","barrel","crate","jersey","barrel","jersey","tyres"]:["cone","barrel","tyres","crate","rock","jersey","tyres"],RR={cone:1.55,barrel:1.2,tyres:1.25,crate:1.0,rock:1.25,drift:1.6,jersey:1,car:1};
   let i=96+Math.floor(R()*22),prev=0,g=0;
   while(i<N-90&&gr.length<13){if(bad(i)||Math.abs(curv[i])>.02){i+=5;continue}
     const kind=kinds[Math.floor(R()*kinds.length)];let lat=(R()*2-1)*(W-2.7);if(prev*lat>0&&R()<.75)lat=-lat*(.55+R()*.45);prev=lat;
@@ -724,15 +724,36 @@ function buildWorld(T,G){
       A=[c(-hl,-hw,y0),c(hl,-hw,y0),c(hl,hw,y0),c(-hl,hw,y0)],B=[c(-hl,-hw,y1),c(hl,-hw,y1),c(hl,hw,y1),c(-hl,hw,y1)];
     G.quad(g,B[0],B[1],B[2],B[3],[0,1,0],col,20);G.quad(g,A[0],A[1],A[2],A[3],[0,-1,0],col.map(v=>v*.6),20);
     for(let k=0;k<4;k++){const k2=(k+1)%4;G.quad(g,A[k],A[k2],B[k2],B[k],[Nn[0]*(k%2?1:0)+Tn[0]*(k%2?0:1),0,Nn[1]*(k%2?1:0)+Tn[1]*(k%2?0:1)],col.map(v=>v*.85),20)}};
-  /* πεζογέφυρα πάνω από το δρόμο */
+  /* v347: πέτρινη τοξωτή γέφυρα πάνω από τον δρόμο (λιθοδομή, θολίτες, στηθαίο, φανάρια· χιόνι και σταλακτίτες στον χειμώνα) */
   {let bi=-1;for(let a=Math.floor(N*.55);a<N-40&&bi<0;a++){let ok=true;for(let d=-10;d<=10;d++){const j=a+d;if(Math.abs(T.curv[j])>.006||(j>=tun[0]-8&&j<=tun[1]+8)||inZ(j,12)){ok=false;break}}if(ok)bi=a}
     if(bi<0)for(let a=40;a<N-40&&bi<0;a++){let ok=true;for(let d=-10;d<=10;d++){const j=a+d;if(j<0||j>=N||Math.abs(T.curv[j])>.008||(j>=tun[0]-8&&j<=tun[1]+8)||inZ(j,12)){ok=false;break}}if(ok)bi=a}
-    if(bi>=0){const P=pts[bi],Nr=nrm[bi],Tn=tan[bi],Wd=W+7;
-      obox(P,Tn,Nr,3.2,Wd*2,6.2,7.0,[.62,.64,.7]);obox(P,Tn,Nr,3.2,Wd*2+.2,7.0,8.0,[.78,.8,.85]);
-      [-1,1].forEach(sd=>{G.box(g,P[0]+Nr[0]*sd*(W+3.6),3.1,P[1]+Nr[1]*sd*(W+3.6),1.8,6.2,2.6,[.55,.56,.6],20)});
-      for(let k=0;k<7;k++){const o=(k-3)*(W*.9);G.cyl(g,[P[0]+Nr[0]*o,8,P[1]+Nr[1]*o],[P[0]+Nr[0]*o,9.3,P[1]+Nr[1]*o],.05,.05,[.8,.8,.85],20,4)}
-      obox([P[0]-Tn[0]*1.7,P[1]-Tn[1]*1.7],Tn,Nr,.12,Wd*1.7,5.2,6.2,[.15,.35,.7]);
-      G.box(g,P[0]-Tn[0]*1.8+Nr[0]*0,5.7,P[1]-Tn[1]*1.8,.1,.5,5,[1,1,1],4);T.bridge=bi}}
+    if(bi>=0){const P=pts[bi],Nr=nrm[bi],Tn=tan[bi],S=W+3.3,E=S+4.2,SY=3.6,RI=4.6,TOP=10.2,D=1.9,snow=(T.env|0)===2,desert=(T.env|0)===1,R2=rnd(4711);
+      const base=desert?[.72,.53,.34]:[.56,.53,.49],tint=k=>{const v=.82+R2()*.32;return[base[0]*v*k,base[1]*v*k,base[2]*v*k]},mortar=[base[0]*.55,base[1]*.55,base[2]*.55],snowC=[.95,.97,1];
+      const at=(o,y,t)=>[P[0]+Nr[0]*o+Tn[0]*t,y,P[1]+Nr[1]*o+Tn[1]*t],bx=(o,w,y0,y1,dp,c,t)=>obox([P[0]+Nr[0]*o+Tn[0]*(t||0),P[1]+Nr[1]*o+Tn[1]*(t||0)],Tn,Nr,dp,w,y0,y1,c);
+      const arch=o=>SY+RI*Math.sqrt(Math.max(0,1-(o/S)*(o/S)));
+      /* λιθοδομή: στρώσεις με εναλλασσόμενους αρμούς σε βάθρα και τύμπανα */
+      const CH=.62;for(let row=0,y=0;y<TOP-.05;row++,y+=CH){const y1=Math.min(TOP,y+CH);let o=-E+(row%2?-.6:0);while(o<E){const w=1.15+R2()*.55,a=Math.max(-E,o),b=Math.min(E,o+w);o+=w;if(b-a<.25)continue;
+          const parts=[[a,b]];const cut=[];parts.forEach(([u,v])=>{const inside=q=>Math.abs(q)<S&&y1<=arch(q)+.75||Math.abs(q)<S&&y<arch(q)+.45;const m=(u+v)/2;
+            if(!inside(u+.04)&&!inside(m)&&!inside(v-.04))cut.push([u,v]);else{let st=null;for(let q=u;q<=v+1e-6;q+=.2){const free=!inside(Math.min(q,v));if(free&&st===null)st=q;if((!free||q+.2>v+1e-6)&&st!==null){const e=free?v:q;if(e-st>.2)cut.push([st,e]);st=null}}}});
+          cut.forEach(([u,v])=>{bx((u+v)/2,v-u-.07,y+.04,y1-.03,D*2,tint(1))})}}
+      /* αρμοκονίαμα πίσω από τις πέτρες */
+      [-1,1].forEach(sd=>bx(sd*(S+E)/2,E-S-.16,0,TOP-.1,D*2-.16,mortar));
+      for(let k=0;k<20;k++){const u=-S+2*S*k/20,v=-S+2*S*(k+1)/20,m=(u+v)/2;bx(m,v-u+.02,Math.max(arch(u),arch(v))+.3,TOP-.1,D*2-.16,mortar)}
+      /* θολίτες και εσωράχιο */
+      const NV=25;for(let k=0;k<NV;k++){const a0=Math.PI*k/NV,a1=Math.PI*(k+1)/NV,key=k===(NV-1)/2,th=key?1.35:.95,c=k%2?tint(1.18):tint(.92),p=(a,r,t)=>at(-Math.cos(a)*(S+r),SY+Math.sin(a)*(RI+r),t),g0=.008;
+        [-1,1].forEach(sd=>{const t=sd*(D+(key?.3:.18)),n=[Tn[0]*sd,0,Tn[1]*sd];G.quad(g,p(a0+g0,0,t),p(a1-g0,0,t),p(a1-g0,th,t),p(a0+g0,th,t),n,c,20);G.quad(g,p(a0+g0,th,t),p(a1-g0,th,t),p(a1-g0,th,sd*(D-.05)),p(a0+g0,th,sd*(D-.05)),[0,1,0],c,20)});
+        G.quad(g,p(a0,0,-D-.18),p(a1,0,-D-.18),p(a1,0,D+.18),p(a0,0,D+.18),[0,-1,0],k%2?tint(.62):tint(.52),20)}
+      /* βάσεις, αντηρίδες και κιονόκρανα στην αρχή του τόξου */
+      [-1,1].forEach(sd=>{bx(sd*(S+2.1),4.5,0,.75,D*2+.9,tint(.75));bx(sd*(S+.55),1.3,SY-.35,SY+.05,D*2+.7,tint(1.15));
+        [-1,1].forEach(td=>{bx(sd*(S+2.6),1.5,0,5.4,.7,tint(.9),td*(D+.3));bx(sd*(S+2.6),1.7,5.4,5.75,.9,tint(1.15),td*(D+.3))})});
+      /* γείσο, στηθαίο με πεσσίσκους και καπάκια */
+      bx(0,E*2+.5,TOP,TOP+.45,D*2+.7,tint(1.12));
+      [-1,1].forEach(td=>{const t=td*(D+.1);for(let o=-E+.3;o<E;o+=.95)bx(o,.34,TOP+.45,TOP+1.25,.34,tint(1),t);bx(0,E*2,TOP+1.25,TOP+1.55,.6,tint(1.15),t);
+        [-E,-E/3,E/3,E].forEach(o=>{bx(o,.85,TOP+.45,TOP+1.85,.85,tint(.95),t);bx(o,1.05,TOP+1.85,TOP+2.05,1.05,tint(1.15),t)});
+        [-E/3,E/3].forEach(o=>{G.cyl(g,at(o,TOP+2.05,t),at(o,TOP+3.1,t),.08,.08,[.12,.12,.14],20,5);bx(o,.45,TOP+3.1,TOP+3.55,.45,[1,.85,.45],t);bx(o,.65,TOP+3.55,TOP+3.7,.65,[.12,.12,.14],t)});
+        if(snow){bx(0,E*2,TOP+1.55,TOP+1.72,.7,snowC,t);[-E,-E/3,E/3,E].forEach(o=>G.sphere(g,at(o,0,t)[0],TOP+2.05,at(o,0,t)[2],.55,.25,.55,snowC,20,6));bx(0,E*2+.5,TOP+.45,TOP+.56,.4,snowC,td*(D+.45))}});
+      if(snow)[-1,1].forEach(td=>{for(let o=-S+.8;o<S-.7;o+=.45+R2()*.7){const y=arch(o)+.02,l=.15+R2()*R2()*.9;G.cyl(g,at(o,y,td*D),at(o,y-l,td*D),.08,.005,[.8,.92,1],20,4)}});
+      T.bridge=bi}}
   /* v217e: γέφυρα με ποτάμι + ράμπα άλματος πάνω από νερό */
   if(T.zs&&T.zs.length){const pp=(i,l,y)=>{const j=((Math.round(i)%N)+N)%N;return[pts[j][0]+nrm[j][0]*l,y,pts[j][1]+nrm[j][1]*l]},ASP=[.2,.2,.23],CON=[.62,.62,.66],wc=SNOW?[.68,.84,.95]:[.2,.5,.82],sand=SNOW?[.9,.93,.97]:[.8,.74,.52];
     const water=(i0,i1,lw)=>{G.quad(g,pp(i0,-lw-2,.045),pp(i1,-lw-2,.045),pp(i1,lw+2,.045),pp(i0,lw+2,.045),[0,1,0],sand,20.3);G.quad(g,pp(i0,-lw,.07),pp(i1,-lw,.07),pp(i1,lw,.07),pp(i0,lw,.07),[0,1,0],wc,20.3)};
@@ -772,10 +793,7 @@ function buildWorld(T,G){
     for(let i=6;i<N;i+=24){if(!okI(i))continue;const P=pts[i],Nr=nrm[i];[-1,1].forEach(sd=>{const x=P[0]+Nr[0]*sd*(W+3.9),z=P[1]+Nr[1]*sd*(W+3.9);G.cyl(g,[x,0,z],[x,2.4,z],.14,.1,[.35,.25,.15],20,5);G.sphere(g,x,3.6,z,1.5,1.3,1.5,[.14+R()*.08,.38+R()*.1,.16],20,6)})}
     for(let i=18;i<N;i+=48){if(!okI(i))continue;const P=pts[i],Nr=nrm[i],Tn=tan[i],sd=R()<.5?-1:1,pp=[P[0]+Nr[0]*sd*(W+3.1),P[1]+Nr[1]*sd*(W+3.1)];obox(pp,Tn,Nr,1.8,.5,.45,.55,[.45,.3,.18]);obox([pp[0]+Nr[0]*sd*.2,pp[1]+Nr[1]*sd*.2],Tn,Nr,1.8,.1,.55,1.0,[.45,.3,.18])}}}
   /* v217c: εμπόδια + πινακίδες προειδοποίησης */
-  if(T.og){const carAt=(pp,Tn,Nr,c)=>{obox(pp,Tn,Nr,4.3,1.8,.35,.95,c);obox([pp[0]-Tn[0]*.2,pp[1]-Tn[1]*.2],Tn,Nr,2.3,1.6,.95,1.5,[c[0]*.55+.2,c[1]*.55+.25,c[2]*.55+.3]);
-      [[-1.4,-.95],[1.4,-.95],[-1.4,.95],[1.4,.95]].forEach(([a,b])=>{const e=b+Math.sign(b)*.2;G.cyl(g,[pp[0]+Tn[0]*a+Nr[0]*b,.32,pp[1]+Tn[1]*a+Nr[1]*b],[pp[0]+Tn[0]*a+Nr[0]*e,.32,pp[1]+Tn[1]*a+Nr[1]*e],.32,.32,[.05,.05,.06],20,6)});
-      [-.7,.7].forEach(b=>G.box(g,pp[0]-Tn[0]*2.15+Nr[0]*b,.7,pp[1]-Tn[1]*2.15+Nr[1]*b,.12,.26,.3,[1,.55,0],4))};
-    T.og.forEach(o=>{const x=o.x,z=o.z,Tn=[o.tx,o.tz],Nr=[o.nx,o.nz],k=o.kind;
+  if(T.og){T.og.forEach(o=>{const x=o.x,z=o.z,Tn=[o.tx,o.tz],Nr=[o.nx,o.nz],k=o.kind;
       if(k==="cone")[[0,0],[.9,.55],[-.9,.55],[.45,-.7],[-.45,-.7]].forEach(([a,b])=>{const cx=x+Tn[0]*a*.7+Nr[0]*b*.95,cz=z+Tn[1]*a*.7+Nr[1]*b*.95;obox([cx,cz],Tn,Nr,.95,.95,0,.05,[.1,.1,.12]);G.cyl(g,[cx,.05,cz],[cx,1.15,cz],.38,.05,[1,.42,.08],20,8);G.cyl(g,[cx,.48,cz],[cx,.74,cz],.26,.2,[1,1,1],20,8)});
       else if(k==="barrel")[-.55,.55].forEach(b=>{const bx=x+Nr[0]*b,bz=z+Nr[1]*b;G.cyl(g,[bx,0,bz],[bx,1.15,bz],.55,.55,[.95,.35,.1],20,10);[.3,.78].forEach(h=>G.cyl(g,[bx,h,bz],[bx,h+.12,bz],.57,.57,[.95,.95,.95],20,10));G.cyl(g,[bx,1.15,bz],[bx,1.17,bz],.5,.5,[.2,.2,.22],20,10)});
       else if(k==="tyres")[-.6,.6].forEach((b,j)=>{const bx=x+Nr[0]*b,bz=z+Nr[1]*b,hh=3+j;for(let h=0;h<hh;h++)G.cyl(g,[bx+(h%2)*.05,h*.34,bz],[bx+(h%2)*.05,h*.34+.32,bz],.62,.62,[.09,.09,.1],20,12);G.cyl(g,[bx,hh*.34,bz],[bx,hh*.34+.02,bz],.36,.36,[.8,.1,.1],20,10)});
@@ -783,7 +801,6 @@ function buildWorld(T,G){
       else if(k==="jersey")[0,1].forEach(q=>{const o2=(q-.5)*2.3;obox([x+Nr[0]*o2,z+Nr[1]*o2],Nr,Tn,2.25,.7,0,.9,q?[.92,.92,.9]:[.95,.5,.12])});
       else if(k==="rock"){const c=DES?[.62,.38,.26]:[.5,.5,.52];G.sphere(g,x,.55,z,1.3,.95,1.1,c,20,7);G.sphere(g,x+Nr[0]*.7,.4,z+Nr[1]*.7,.7,.55,.7,c.map(v=>v*.9),20,6)}
       else if(k==="drift"){G.sphere(g,x,.2,z,1.9,.75,1.4,[.94,.96,1],20,7);G.sphere(g,x+Nr[0]*.8,.18,z+Nr[1]*.8,1.1,.5,.9,[.9,.93,.98],20,6)}
-      else if(k==="car")carAt([x,z],Tn,Nr,[[.8,.1,.1],[.1,.3,.8],[.9,.9,.9],[.9,.75,.1],[.3,.5,.35]][(o.i>>3)%5]);
       const sj=((o.i-30)%N+N)%N,Ps=pts[sj],Ns=nrm[sj],Ts=tan[sj],sp=[Ps[0]+Ns[0]*(W+2.2),Ps[1]+Ns[1]*(W+2.2)];
       G.cyl(g,[sp[0],0,sp[1]],[sp[0],2.1,sp[1]],.06,.06,[.55,.56,.6],20,5);obox(sp,Ts,Ns,.1,1.35,2.0,3.35,[1,.62,.1]);obox([sp[0]-Ts[0]*.07,sp[1]-Ts[1]*.07],Ts,Ns,.06,.2,2.35,3.0,[.08,.08,.1]);obox([sp[0]-Ts[0]*.07,sp[1]-Ts[1]*.07],Ts,Ns,.06,.2,2.1,2.25,[.08,.08,.1]);chk()})}
   /* ελαστικά και μπάλες άχυρου στις εξωτερικές των στροφών, κώνοι */
