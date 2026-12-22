@@ -1174,6 +1174,14 @@ function start(opts){
 .rvc div{min-width:0}.rvc small{display:block;font:800 10.5px system-ui;letter-spacing:.08em;color:#9db4ee}.rvc b{display:block;font:700 13.5px/1.3 system-ui}.rvc em{display:block;font:600 11.5px/1.3 system-ui;font-style:normal;color:#b9c8ee;margin-top:2px}
 .rvc i{flex:none;width:40px;height:40px}.rvc i svg{width:100%;height:100%;display:block}.rvc i path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:0}
 .rvthr{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center;font:600 12px system-ui;color:#b9c8ee}.rvthr .rvmed{width:18px;height:18px;vertical-align:-4px}
+/* v367: πιο καθαρά γράμματα στις καρτέλες */
+.rvc{font-family:Roboto,"Segoe UI",system-ui,sans-serif;text-shadow:none}
+#rv-end .rvc small,#rv-in.fly .rvc small{font:800 11.5px/1.2 Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:.09em;color:#ffc857;margin-bottom:3px}
+#rv-end .rvc b,#rv-in.fly .rvc b{font:800 17px/1.22 Roboto,"Segoe UI",system-ui,sans-serif;color:#fff;letter-spacing:0}
+#rv-end .rvc em,#rv-in.fly .rvc em{font:500 13px/1.3 Roboto,"Segoe UI",system-ui,sans-serif;color:#c9d6f5;margin-top:4px}
+#rv-end .rvc em b{display:inline;font-size:inherit;color:#7ff0c1}
+#rv-in.fly .rvc{align-items:flex-start}#rv-in.fly .rvc>span{width:38px;height:38px;font-size:30px;line-height:38px}
+@media(max-height:430px){#rv-end .rvc small,#rv-in.fly .rvc small{font-size:10px;margin-bottom:2px}#rv-end .rvc b,#rv-in.fly .rvc b{font-size:14.5px}#rv-end .rvc em,#rv-in.fly .rvc em{font-size:11.5px;margin-top:2px}#rv-in.fly .rvc>span{width:30px;height:30px;font-size:24px;line-height:30px}}
 #rv-end.anim>:not(#rv-md):not(#rv-ei):not(#rv-qz){animation:rvup .5s 1.55s both}
 #rv-end.anim>div:last-child{animation-delay:2.5s}
 #rv-end.anim .rvchips>span{animation:rvup .4s both;animation-delay:calc(1.55s + var(--k)*.09s)}
@@ -1230,7 +1238,17 @@ function start(opts){
   const saveV=()=>{try{localStorage.setItem("pim_ride_vol",JSON.stringify({v:vol,m:muted?1:0}))}catch(_){}};
   const cam={e:[0,3,-8],t:[0,1,0],fov:.84};
   const skid={g:new G3.Geo(),dirty:false};const skSeg=[];let lastW=null;
-  let flyT=0,flyH=13;let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
+  let flyT=0,droneV=null;
+  /* θέση του drone: η πίστα να χωράει ανάμεσα στον τίτλο και τις καρτέλες */
+  const droneFit=()=>{const P=T.pts,n=P.length,hy=i=>(T.mtn||T.dip)?T.hy(i):0;let mx=0,mz=0;P.forEach(p=>{mx+=p[0]/n;mz+=p[1]/n});let xx=0,zz=0,xz=0;P.forEach(p=>{const a=p[0]-mx,b=p[1]-mz;xx+=a*a;zz+=b*b;xz+=a*b});
+    const axis=.5*Math.atan2(2*xz,xx-zz),az=Math.atan2(-Math.sin(axis),Math.cos(axis)),el=.95,ce=Math.cos(el),se=Math.sin(el),th=Math.tan(.31),asp=Math.max(1,innerWidth/Math.max(1,innerHeight)),sn=Math.sin(az),cs=Math.cos(az),
+      F=[sn*ce,-se,cs*ce],R=[-cs,0,sn],U=[sn*se,ce,cs*se],t=[mx,0,mz];let lo=40,hi=4000,D=600;
+    for(let it=0;it<28;it++){D=(lo+hi)/2;let x=0,y0=9,y1=-9;for(let q=0;q<5;q++){x=0;y0=9;y1=-9;for(let i=0;i<n;i+=3){const v=[P[i][0]-(t[0]-F[0]*D),hy(i)-(t[1]-F[1]*D),P[i][1]-(t[2]-F[2]*D)],z=v[0]*F[0]+v[1]*F[1]+v[2]*F[2];if(z<1){x=9;continue}
+            const a=(v[0]*R[0]+v[2]*R[2])/(z*th*asp),b=(v[0]*U[0]+v[1]*U[1]+v[2]*U[2])/(z*th);x=Math.max(x,Math.abs(a));y0=Math.min(y0,b);y1=Math.max(y1,b)}
+          const sh=clamp(((y0+y1)/2-.27)*D*th/se,-D*.4,D*.4);t[0]+=sn*sh;t[2]+=cs*sh}
+      if(x>.8||y1-y0>.66)lo=D;else hi=D}
+    return{t,D,az,ce,se,fogK:Math.max(1.05,D*3.6/380)}};
+  let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
   /* v217d: κίνηση στη σκηνή: αυτοκίνητα, πεζοί, πουλιά */
   const TRM=!opts.stage&&!T.brake,mkG=()=>new G3.Geo(),Bx=(g,x,y,z,sx,sy,sz,c,k)=>G3.box(g,x,y,z,sx,sy,sz,c,k||20);
   const carGeo=c=>{const g=mkG();Bx(g,0,.65,0,4.2,.6,1.8,c);Bx(g,-.3,1.2,0,2.3,.55,1.6,[c[0]*.55+.2,c[1]*.55+.25,c[2]*.55+.3]);[-.6,.6].forEach(b=>{Bx(g,2.1,.6,b,.1,.2,.35,[1,.95,.7],4);Bx(g,-2.1,.7,b*1.15,.1,.22,.3,[.9,.1,.1],4)});[[1.35,-.95],[-1.35,-.95],[1.35,.95],[-1.35,.95]].forEach(([a,b])=>G3.cyl(g,[a,.32,b],[a,.32,b+Math.sign(b)*.2],.32,.32,[.05,.05,.06],20,6));return g};
@@ -1780,7 +1798,7 @@ function start(opts){
       if(BRK){$("rv-im2").textContent="Φτάσε τουλάχιστον 80 km/h, πέρασε την κόκκινη γραμμή και φρέναρε μέχρι να σταματήσεις. Μετράμε την απόσταση φρεναρίσματος."}else if(!STG){$("rv-is").textContent+=" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-im2").innerHTML=introCards()}};
     const wb=$("rv-iw");wb.innerHTML="";[["d","☀️ Ημέρα"],["r","🌧️ Βροχή"],["n","🌙 Νύχτα"]].forEach(([k,l])=>{const b=document.createElement("button"),ok=wxOK(k);b.className="rvw"+(wx===k?" on":"")+(ok?"":" lk");b.textContent=ok?l:"🔒 "+l.slice(3)+" "+WXU[k]+" XP";
       b.onclick=()=>{if(!ok){$(STG||BRK?"rv-im2":"rv-is").textContent="Ξεκλειδώνει στα "+WXU[k]+" XP";return}setWx(k);wb.querySelectorAll(".rvw").forEach(x=>x.classList.remove("on"));b.classList.add("on");info()};wb.appendChild(b)});
-    info();if(STG)introStg();e.classList.add("on");if(!STG&&!BRK){flyT=0;e.classList.add("fly","anim");root.classList.add("flyin")}
+    info();if(STG)introStg();e.classList.add("on");if(!STG&&!BRK){flyT=0;droneV=null;e.classList.add("fly","anim");root.classList.add("flyin")}
     $("rv-go").onclick=()=>{e.classList.remove("on","fly","anim");root.classList.remove("flyin");audio();if(ac&&ac.state==="suspended")ac.resume();STG?startStg():BRK?startBrk():tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close(1);try{opts.onNew&&opts.onNew()}catch(_){}};if(BRK){$("rv-nt2").style.display="none";$("rv-go").textContent="ΞΕΚΙΝΑ ▶"}if(STG){const b=$("rv-bk2");b.style.display="";b.textContent="‹ Πίσω στην Αποστολή";b.onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(_){}}}};
 
   const GL=Math.max(0,Math.min(3,+opts.gl||0)),GSP=[90,110,130,150][GL],GDR=[100,200,300,450][GL],GK=Math.floor(Date.now()/864e5)%4,gsp=()=>Math.min(GSP,Math.max(60,Math.floor(s.vm*3.6*.9/10)*10)),
@@ -1933,10 +1951,11 @@ function start(opts){
     if(s.fallT>0){cam.e=camP.slice();cam.t=[s.x,s.fy+.6,s.z];cam.up=[0,1,0]}
     {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro]}
     const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+.12*ck;cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
-    /* v366: πανοραμική πτήση πάνω από την πίστα πριν την εκκίνηση */
-    if(gstate==="in"&&!STG&&!BRK){const n=T.pts.length;flyT+=Math.min(dt,.05);const f=(s.idx+flyT*24/T.SP)%n,at=q=>{const i=Math.floor(q)%n,j=(i+1)%n,u=q-Math.floor(q),A=T.pts[(i+n)%n],B=T.pts[(j+n)%n];return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u]},
-        hy=q=>(T.mtn||T.dip)?T.hy(q%n):0,fi=Math.floor(f),low=T.tun&&fi>T.tun[0]-24&&fi<T.tun[1]+12;flyH+=((low?4.2:13)-flyH)*Math.min(1,dt*2.4);const bk=low?5:16,a=at((f-bk/T.SP+n)%n),b=at((f+18/T.SP)%n);
-      cam.e=[a[0],hy((f-bk/T.SP+n)%n)+flyH,a[1]];cam.t=[b[0],hy(f+18/T.SP)+1,b[1]];cam.up=[0,1,0]}
+    /* v367: πανοραμική σαν drone: ξεκινά από το αμάξι και ανεβαίνει ώσπου να φανεί όλη η πίστα */
+    if(gstate==="in"&&!STG&&!BRK){const V=droneV||(droneV=droneFit()),now=performance.now(),tt=(now-(flyT||(flyT=now)))/1000,u=clamp((tt-.7)/6.5,0,1),ease=x=>x*x*x*(x*(x*6-15)+10),k=ease(u),ky=ease(Math.pow(u,.75)),
+        az=V.az+.1*Math.sin(Math.max(0,tt-7.2)*.16),E=[V.t[0]-Math.sin(az)*V.D*V.ce,V.t[1]+V.D*V.se,V.t[2]-Math.cos(az)*V.D*V.ce];
+      cam.e=[cam.e[0]+(E[0]-cam.e[0])*k,cam.e[1]+(E[1]-cam.e[1])*ky,cam.e[2]+(E[2]-cam.e[2])*k];cam.t=[0,1,2].map(q=>cam.t[q]+(V.t[q]-cam.t[q])*k);cam.up=[0,1,0];cam.fov+=(.62-cam.fov)*k;cam.far=700+V.D*3*k;cam.fogK=1+(V.fogK-1)*ky}
+    else{cam.far=0;cam.fogK=1}
     /* σημάδια λάστιχων, καπνός */
     addSkid();rsAcc+=dt;if(rsAcc>.25){rsAcc=0;rebuildSkid()}
     const sn=Math.sin(s.h),cs=Math.cos(s.h);
