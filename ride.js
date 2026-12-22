@@ -173,7 +173,7 @@ function makeTrack(seed){
 }
 /* ============ ΦΥΣΙΚΗ (καθαρή, δοκιμάζεται και στο node) ============ */
 function carPerf(rank,wet,dk){const r=clamp(rank||0,-5,29);return{vm:26+r*30/29,ac:21+r*.35,wet:wet?1:0,dk:dk||3}}
-function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,dk:cp.dk||3,x:T.pts[q][0],z:T.pts[q][1],y:0,fallT:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
+function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{tyB:cp.tyB||1,tyG:cp.tyG||1,offK:cp.offK||1,real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,dk:cp.dk||3,x:T.pts[q][0],z:T.pts[q][1],y:0,fallT:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
 function step(s,inp,dt,T){
   const{pts,tan,nrm}=T;let ev=null;
   if(s.fallT>0){ /* πτώση στον γκρεμό: ο χρόνος τρέχει, το αμάξι πέφτει, μετά γυρίζει στον δρόμο */
@@ -182,7 +182,7 @@ function step(s,inp,dt,T){
     return null}
   if(!s.started&&inp.gas>0&&inp.go)s.started=true;
   if(s.started&&!s.done)s.t+=dt;
-  const road=!s.off,boost=!!(inp.nitro&&inp.go&&s.nitro>0),vmax=(road?s.vm:15+(s.vm-44)*.1)+(boost?(road?14:6):0);s.boost=boost;
+  const road=!s.off,boost=!!(inp.nitro&&inp.go&&s.nitro>0),vmax=(road?s.vm:Math.min(s.vm,(15+(s.vm-44)*.1)*(s.offK||1)))+(boost?(road?14:6):0);s.boost=boost;
   s.steer+=(inp.steer-s.steer)*Math.min(1,dt*10);
   const sp0=Math.hypot(s.vx,s.vz);
   let vFo=s.vx*Math.sin(s.h)+s.vz*Math.cos(s.h);
@@ -192,17 +192,17 @@ function step(s,inp,dt,T){
   let vF=s.vx*sn+s.vz*cs,vL=s.vx*cs-s.vz*sn;
   if(inp.go){
     if(inp.gas>0){if(s.lab===4){}else if(s.lab){vF+=inp.gas*3*dt;if(s.lab===1&&vF>20)vF=20}else vF+=inp.gas*(s.air?0:1)*s.ac*(s.wet?.82:1)*(s.sn?.9:1)*(1-Math.max(0,vF)/vmax)*dt}
-    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.brA||(s.real?(s.wet?4.2:7):(s.wet?30:40)))*(s.sn?.75:1)*(s.air?0:1)*dt;else vF-=inp.brake*(s.brA||7)*dt}
+    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.brA||(s.real?(s.wet?4.2:7):(s.wet?30:40)))*(s.tyB||1)*(s.sn?.75:1)*(s.air?0:1)*dt;else vF-=inp.brake*(s.brA||7)*dt}
     if(s.lab===4){const m=s.m||1000,G=m*10*Math.sin(s.slope||0),Fn=inp.gas>0?(s.Fe||0):0,Tf=s.Tf||0;let net=Fn-G;if(vF<=.02){if(net>0)net=Math.max(0,net-Tf);else net=0}else net-=Tf;if(vF<=.02&&net===0&&!inp.brake)vF=Math.max(0,vF);else vF+=net/m*dt;if(vF<0&&!(net<0&&G>0))vF=0}
   }
   if(boost){vF+=18*(1-Math.max(0,vF)/vmax)*dt;s.nitro=Math.max(0,s.nitro-dt*.34)}
   if(s.lab===4){}
   else if(s.lab){if(!(inp.gas>0&&inp.go)&&Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),.4*dt)}
   else if(s.brA&&inp.brake>0&&inp.go){}
-  else{vF-=vF*(road?.035:.9)*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt)}
+  else{vF-=vF*(road?.035:.9/(s.offK||1))*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt)}
   if(s.lab!==4)vF-=Math.abs(s.steer)*vF*Math.abs(vF)*.0022*dt;
   vF=clamp(vF,-8,vmax+8);
-  const hard=inp.brake>.5&&vF>16,grip=road?(hard?3.4:6.8)*(s.wet?.66:1)*(s.sn?.68:1)*(s.air?.08:1):2.1;
+  const hard=inp.brake>.5&&vF>16,grip=road?(hard?3.4:6.8)*(s.wet?.66:1)*(s.sn?.68:1)*(s.air?.08:1)*(s.tyG||1):2.1*(s.offK||1);
   vL*=Math.exp(-grip*(drA?[.62,.52,.42,.34,.27][(s.dk||3)-1]:1)*dt);
   s.aL+=((vF-vFo)/dt-s.aL)*Math.min(1,dt*8);
   s.vx=sn*vF+cs*vL;s.vz=cs*vF-sn*vL;s.vF=vF;s.lat=vL;
@@ -1235,7 +1235,9 @@ function start(opts){
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
   document.body.appendChild(root);
   const $=id=>root.querySelector("#"+id);
-  const S0=newState(T,carPerf(RK,false,opts.drift)),s=S0,inp={steer:0,gas:0,brake:0,go:false};
+  /* βελτιώσεις (δοκιμαστικό): κινητήρας → τελική και επιτάχυνση, λάστιχα → κράτημα και φρένο */
+  const PERF=w=>{const c=carPerf(RK,w,opts.drift),u=opts.up;if(!u||T.brake||opts.stage)return c;c.ac*=u.acK;c.vm=c.ac/((c.ac-1.1)/(u.top/3.6)-.035);c.tyB=c.tyG=w?u.w/.6:u.d/.9;c.offK=u.off;return c};
+  const S0=newState(T,PERF(false)),s=S0,inp={steer:0,gas:0,brake:0,go:false};
   let vol=.8,auto=!!opts.auto,muted=true,paused=false,camMode=0,raf=0,closed=false,mount=null,bb={x0:-2.1,x1:2.1,z1:.95};
   try{const q=JSON.parse(localStorage.getItem("pim_ride_vol")||"null");if(q){vol=clamp(+q.v>=0?+q.v:.8,0,1);muted=!!q.m}}catch(_){}
   if(opts.sndOn===false)muted=true;
@@ -1424,7 +1426,7 @@ function start(opts){
   let wx="d";const XPv=opts.xp||0,WXU={d:0,r:300,n:600};
   let gold=30,silver=38,best=null,bestT=0,rec=[],recT=0,ghostI=0,ut=[],utA=0;
   const bkey=()=>"pim_ride:"+(P.code||"x")+":"+(T.seed||0)+":"+Math.round(RK)+":"+wx;
-  const medals=()=>{if(T.brake)return;let r=null;try{r=apLap(Object.assign({},T,{obs:null}),carPerf(RK,wx==="r",opts.drift))}catch(e){}const ap=r?r.t:T.L/(s.vm*.62);gold=Math.ceil(ap*1.14*10)/10;silver=Math.ceil(ap*1.43*10)/10};
+  const medals=()=>{if(T.brake)return;let r=null;try{r=apLap(Object.assign({},T,{obs:null}),PERF(wx==="r"))}catch(e){}const ap=r?r.t:T.L/(s.vm*.62);gold=Math.ceil(ap*1.14*10)/10;silver=Math.ceil(ap*1.43*10)/10};
   const lblB=()=>{$("rv-b").textContent=(bestT?"καλύτερος "+fmt(bestT)+" · 🥇 ≤ "+fmt(gold):"στόχος χρυσό ≤ "+fmt(gold))};
   const loadBest=()=>{try{best=JSON.parse(localStorage.getItem(bkey())||"null")}catch(e){best=null}bestT=best&&best.t||0;lblB();drv.ghost=best&&best.rec&&best.rec.length?{x:best.rec[0][0],y:0,z:best.rec[0][1],h:best.rec[0][2]}:null};
   const STG=opts.stage||null,BRK=!!T.brake&&!STG;if(T.brake)root.classList.add("brk");if(STG)root.classList.add("stg");
@@ -1432,7 +1434,7 @@ function start(opts){
   {const td=$("rv-td"),r0=Math.random(),ti=r0<.45?0:r0<.78?1:2;if(td)td.className=ti===0?"":ti===1?"g":"c";const L=ti===0?[.45,.8,.4]:ti===1?[.86,.2,.45]:[.2,.9,.15],m=Math.hypot(L[0],L[1],L[2]);drv.ls=L.map(v=>v/m);drv.sha=ti===0?.46:ti===1?.52:.16;drv.sh=true;drv.tod=ti;drv.ss=ti===1}
   const setWx=w=>{wx=w;s.wet=w==="r"?1:0;const e=$("rv-wx");e.className=w==="d"?"":w;$("rv-rn").className=w==="r"?"on":"";medals();loadBest();try{localStorage.setItem("pim_ride_wx",w)}catch(_){}};
   const topV=()=>(s.ac-1.1)/(s.ac/s.vm+.035);
-  const cpNow=()=>carPerf(RK,wx==="r",opts.drift);
+  const cpNow=()=>PERF(wx==="r");
 
   /* ήχος */
   let eP=null,mg=null,esrc=[],elp=null,ac=null,eo=null,eo2=null,eg=null,tg=null,wg=null,ns=null;
