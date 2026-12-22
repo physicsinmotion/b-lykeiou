@@ -125,7 +125,7 @@ function buildMountain(T,G){
     for(let i=0;i<N-1;i++){const q=o+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
   ribbon(-W,W,.03,21,null,true);const curb=i=>Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14];ribbon(W,W+1.4,.045,20.3,curb);ribbon(-W-1.4,-W,.045,20.3,curb);push();
   /* έδαφος της ερήμου */
-  {const o=g.p.length/3;[[-2500,-.08,-2500],[2500,-.08,-2500],[2500,-.08,2500],[-2500,-.08,2500]].forEach(p=>g.v(p,[0,1,0],[0,0,0],22,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)}
+  {const o=g.p.length/3;[[-2500,-.4,-2500],[2500,-.4,-2500],[2500,-.4,2500],[-2500,-.4,2500]].forEach(p=>g.v(p,[0,1,0],[0,0,0],22,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)}
   push();
   /* τοπίο κάτω χαμηλά: ποτάμι με φοίνικες, χωριό, σκούρες κηλίδες άμμου και επίπεδα υψώματα */
   {const flat=(A,B,wd,y,col)=>{const dx=B[0]-A[0],dz=B[1]-A[1],m=Math.hypot(dx,dz)||1,nx=-dz/m*wd,nz2=dx/m*wd;quad([A[0]-nx,y,A[1]-nz2],[A[0]+nx,y,A[1]+nz2],[B[0]+nx,y,B[1]+nz2],[B[0]-nx,y,B[1]-nz2],col)},
@@ -133,7 +133,7 @@ function buildMountain(T,G){
     const riv=a=>R0+95+Math.sin(a*3)*28+Math.sin(a*7)*9;
     for(let k=0;k<150;k++){const a0=k/150*TAU,a1=(k+1)/150*TAU,p0=ringPt(a0,riv(a0)),p1=ringPt(a1,riv(a1));flat(p0,p1,13,-.05,[.55,.68,.36]);flat(p0,p1,7,-.02,[.16,.55,.78]);
       if(k%3===0){const q=ringPt(a0,riv(a0)+(k%2?11:-11)),h=3+R()*2.5;G.cyl(g,[q[0],0,q[1]],[q[0]+.5,h,q[1]],.28,.2,[.5,.34,.18],20,5);for(let m=0;m<6;m++){const b=m*1.05;G.cyl(g,[q[0]+.5,h,q[1]],[q[0]+.5+Math.cos(b)*2,h-.6,q[1]+Math.sin(b)*2],.22,.03,[.2,.55,.22],20,3)}}chk()}
-    for(let k=0;k<60;k++){const a=R()*TAU,d=R0+W+45+R()*360,c=ringPt(a,d),r=8+R()*22,col=R()<.5?[.66,.46,.27]:[.88,.73,.47],o=g.p.length/3;g.v([c[0],-.065+R()*.012,c[1]],[0,1,0],col,20,[0,0]);for(let m=0;m<=9;m++){const b=m/9*TAU,rr=r*(.75+.35*Math.sin(m*2.3+k));g.v([c[0]+Math.cos(b)*rr,-.065,c[1]+Math.sin(b)*rr*.7],[0,1,0],col,20,[0,0])}for(let m=0;m<9;m++)g.i.push(o,o+2+m,o+1+m);chk()}
+    for(let k=0;k<60;k++){const a=R()*TAU,d=R0+W+45+R()*360,c=ringPt(a,d),r=8+R()*22,col=R()<.5?[.66,.46,.27]:[.88,.73,.47],o=g.p.length/3;g.v([c[0],-.2+R()*.08,c[1]],[0,1,0],col,20,[0,0]);for(let m=0;m<=9;m++){const b=m/9*TAU,rr=r*(.75+.35*Math.sin(m*2.3+k));g.v([c[0]+Math.cos(b)*rr,-.22,c[1]+Math.sin(b)*rr*.7],[0,1,0],col,20,[0,0])}for(let m=0;m<9;m++)g.i.push(o,o+2+m,o+1+m);chk()}
     [[.9,R0+62],[2.9,R0+150],[4.9,R0+66]].forEach(([a,d])=>{for(let k=0;k<11;k++){const c=ringPt(a+(R()-.5)*.28,d+(R()-.5)*34),w=3+R()*3,h=2.4+R()*2.2;G.box(g,c[0],h/2,c[1],w,h,w*.8,[.95,.9,.8],20);G.box(g,c[0],h+.3,c[1],w*1.12,.6,w*.92,[.8,.3,.2],20);G.box(g,c[0]+w/2+.03,1,c[1],.08,2,.9,[.35,.22,.14],20)}chk()});
     for(let k=0;k<14;k++){const a=k/14*TAU+R()*.3,d=R0+230+R()*280,c=ringPt(a,d),r=20+R()*34,h=16+R()*30;G.cyl(g,[c[0],0,c[1]],[c[0],h*.45,c[1]],r*1.25,r,BAND[k%5],20,9);G.cyl(g,[c[0],h*.45,c[1]],[c[0],h,c[1]],r*.86,r*.78,BAND[(k+2)%5],20,9);G.cyl(g,[c[0],h,c[1]],[c[0],h+1.2,c[1]],r*.8,r*.8,[.84,.66,.42],20,9);chk()}}
   push();
@@ -228,7 +228,7 @@ function step(s,inp,dt,T){
   if(T.cliff&&!s.lab&&!s.done&&bi>=T.cliff.a&&bi<=T.cliff.b&&d*T.cliff.side>W+3.2){
     s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;s.steer=0;s.hit=1;s.idx=bi;
     if(s.started)s.t+=5;s.fell=(s.fell||0)+1;s.obsHit=(s.obsHit||0)+1;ev="fall"}
-  if(T.obs&&!s.noObs&&!(s.jy>1.1)){const ob=T.obs;for(let k=0;k<ob.length;k++){const o=ob[k];if(o.dead)continue;let di=s.idx-o.i;if(di>N/2)di-=N;if(di<-N/2)di+=N;if(di>16||di<-16)continue;const dx=s.x-o.x,dz=s.z-o.z,dd=Math.hypot(dx,dz),Rr=o.r+1.0;
+  if(T.obs&&!s.noObs&&!(s.jy!=null&&s.jy-(T.hy?T.hy(s.idx):0)>1.1)){const ob=T.obs;for(let k=0;k<ob.length;k++){const o=ob[k];if(o.dead)continue;let di=s.idx-o.i;if(di>N/2)di-=N;if(di<-N/2)di+=N;if(di>16||di<-16)continue;const dx=s.x-o.x,dz=s.z-o.z,dd=Math.hypot(dx,dz),Rr=o.r+1.0;
     if(dd<Rr){const nx=dd>1e-4?dx/dd:0,nz=dd>1e-4?dz/dd:1;s.x=o.x+nx*Rr;s.z=o.z+nz*Rr;const vn=(s.vx-(o.vx||0))*nx+(s.vz-(o.vz||0))*nz;
       if(vn<0&&o.kn){s.hitO=o;s.hitVx=s.vx;s.hitVz=s.vz;s.hitNx=nx;s.hitNz=nz;s.vx-=.4*vn*nx;s.vz-=.4*vn*nz;const fk=o.kn===2?.95:.88;s.vx*=fk;s.vz*=fk;s.hit=clamp(-vn/14,.2,.7);
         if(o.kn===2)ev="smash";else{const q=s.ocd||(s.ocd=[]);if(!(q[k]>s.t-1.2)){q[k]=s.t;s.obsHit=(s.obsHit||0)+1;if(ev!=="finish")ev="obs"}}}
