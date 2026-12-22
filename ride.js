@@ -1162,6 +1162,44 @@ function start(opts){
 }
 #rv-tgw{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;max-width:780px}#rv-tgc{width:min(340px,92vw);height:auto;aspect-ratio:340/220;border-radius:14px;border:1px solid #26356b}#rv-tgp{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:220px}#rv-tgh{font:800 18px system-ui}#rv-tgk{display:flex;gap:6px}#rv-tga{width:200px}#rv-tgl{font:600 13px system-ui;color:#c4d0e8}#rv-tgp .rvg{margin-top:4px}
 #rv-fs{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(5,10,28,.78);border:1.5px solid #3a5a9a;border-radius:16px;padding:7px 12px;color:#fff;font:700 13px system-ui;z-index:5}#rv-fs button{min-width:46px;height:42px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:800 15px system-ui}#rv-fs b{min-width:66px;text-align:center;font-size:18px;color:#19e6c1}
+/* v366: τερματισμός με καρτέλες + πανοραμική στην αρχή */
+.rvmed{display:inline-block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#rv-md{width:92px;height:92px;margin:0 auto;position:relative;z-index:5;will-change:transform;flex:none}
+#rv-end.gz #rv-md{display:none}
+#rv-end #rv-ei{width:100%;max-width:none}
+.rvchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}.rvchips>span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 11px;font:700 13px system-ui}.rvchips>span.rec{background:linear-gradient(120deg,#ffd86b,#ff9a3d);color:#2a1a00;border:0}
+.rvcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;width:min(640px,92vw);margin:0 auto 6px;text-align:left}
+.rvc{display:flex;gap:10px;align-items:center;border-radius:16px;padding:9px 12px;background:linear-gradient(160deg,rgba(40,56,104,.94),rgba(17,24,52,.94));border:2px solid rgba(255,255,255,.16);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.rvc.ok{border-color:#2ee6a6}.rvc.no{border-color:#ff5d6c}
+.rvc div{min-width:0}.rvc small{display:block;font:800 10.5px system-ui;letter-spacing:.08em;color:#9db4ee}.rvc b{display:block;font:700 13.5px/1.3 system-ui}.rvc em{display:block;font:600 11.5px/1.3 system-ui;font-style:normal;color:#b9c8ee;margin-top:2px}
+.rvc i{flex:none;width:40px;height:40px}.rvc i svg{width:100%;height:100%;display:block}.rvc i path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:0}
+.rvthr{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center;font:600 12px system-ui;color:#b9c8ee}.rvthr .rvmed{width:18px;height:18px;vertical-align:-4px}
+#rv-end.anim>:not(#rv-md):not(#rv-ei):not(#rv-qz){animation:rvup .5s 1.55s both}
+#rv-end.anim>div:last-child{animation-delay:2.5s}
+#rv-end.anim .rvchips>span{animation:rvup .4s both;animation-delay:calc(1.55s + var(--k)*.09s)}
+#rv-end.anim .rvc.l{animation:rvl .55s 1.9s both cubic-bezier(.2,1.3,.4,1)}#rv-end.anim .rvc.r{animation:rvr .55s 2.05s both cubic-bezier(.2,1.3,.4,1)}
+#rv-end.anim .rvc i path{animation:rvdraw .5s 2.55s both}#rv-end.anim .rvc.r i path{animation-delay:2.95s}
+#rv-end.anim .rvthr{animation:rvup .4s 2.3s both}
+#rv-end.anim #rv-ei>.rvs{animation:rvup .4s 2.4s both}
+@keyframes rvup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rvl{from{opacity:0;transform:translateX(-45vw) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes rvr{from{opacity:0;transform:translateX(45vw) rotate(6deg)}to{opacity:1;transform:none}}
+@keyframes rvdraw{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+#rv-in.fly{background:linear-gradient(180deg,rgba(6,10,22,.72),rgba(6,10,22,0) 34%,rgba(6,10,22,0) 45%,rgba(6,10,22,.82));-webkit-backdrop-filter:none;backdrop-filter:none;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));justify-content:flex-start;overflow-y:auto}
+#rv-in.fly #rv-ib{display:block;width:100%;height:100%;position:relative}
+#rv-in.fly #rv-ic{position:absolute;right:0;top:44px;width:96px;height:96px;background:rgba(6,10,22,.55)}
+#rv-in.fly #rv-ii{max-width:none;width:100%;min-height:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;text-shadow:0 1px 4px #000}
+#rv-in.fly #rv-is{max-width:calc(100% - 110px)}
+#rv-in.fly #rv-im2{margin-top:auto;width:100%}
+#rv-in.fly #rv-ii>div:last-child{align-self:center;text-shadow:none}
+#rv-in.fly .rvcards{width:min(820px,100%);grid-template-columns:repeat(3,1fr);gap:8px;margin:0 auto}
+#rv-in.fly .rvc{padding:8px 10px;gap:8px}#rv-in.fly .rvc>span{flex:none;width:30px;height:30px;font-size:24px;line-height:30px;text-align:center}
+#rv-in.fly.anim .rvc{animation:rvup .5s both}#rv-in.fly.anim .rvc:nth-child(1){animation-delay:.5s}#rv-in.fly.anim .rvc:nth-child(2){animation:rvup .5s 1.5s both,rvglow 1.2s 1.6s}#rv-in.fly.anim .rvc:nth-child(3){animation:rvup .5s 2.5s both,rvglow 1.2s 2.6s}
+@keyframes rvglow{40%{border-color:#ffc857;box-shadow:0 0 22px rgba(255,200,87,.7)}}
+@media(max-width:620px){#rv-in.fly .rvcards{grid-template-columns:1fr}}
+#rideov.flyin :is(#rv-tm,#rv-dl,#rv-mm,#rv-fb,#rv-ps,#rv-sn,#rv-lz,#rv-jh,#rv-nw,#rv-nt,#rv-tt,#rv-warn,#rv-pb,#rv-pg,#rv-fire){visibility:hidden}
+@media(max-height:430px){#rv-end{padding-top:4px;padding-bottom:4px}#rv-md{width:52px;height:52px}#rv-end h1{font-size:19px;margin:0;line-height:1.2}#rv-end .rvbig{font-size:28px;line-height:1.1;margin:0}#rv-ei{margin:0;line-height:1.3}#rv-ei>.rvs{font-size:11px;margin:1px 0}.rvcards{margin-bottom:3px}#rv-end .rvc b{line-height:1.2}#rv-end .rvg{margin-top:3px}.rvchips{margin:0 0 6px}.rvchips>span{padding:2px 9px;font-size:11.5px}.rvc{padding:4px 9px;border-radius:13px}.rvc i{width:32px;height:32px}.rvc b{font-size:12.5px}#rv-in.fly .rvc b{font-size:12px}#rv-in.fly .rvc em{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){#rv-end.anim *,#rv-in.fly.anim *{animation:none!important}}
 </style>
 <div id="rv-h" style="position:absolute;inset:0"></div><div id="rv-vg"></div>
 <div id="rv-td"></div><div id="rv-ob"></div><div id="rv-cn"></div><div id="rv-ms"></div><div id="rv-wx"></div><canvas id="rv-rn"></canvas><div id="rv-mb"></div><div id="rv-sl"></div><canvas id="rv-fv"></canvas>
@@ -1192,7 +1230,7 @@ function start(opts){
   const saveV=()=>{try{localStorage.setItem("pim_ride_vol",JSON.stringify({v:vol,m:muted?1:0}))}catch(_){}};
   const cam={e:[0,3,-8],t:[0,1,0],fov:.84};
   const skid={g:new G3.Geo(),dirty:false};const skSeg=[];let lastW=null;
-  let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
+  let flyT=0,flyH=13;let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
   /* v217d: κίνηση στη σκηνή: αυτοκίνητα, πεζοί, πουλιά */
   const TRM=!opts.stage&&!T.brake,mkG=()=>new G3.Geo(),Bx=(g,x,y,z,sx,sy,sz,c,k)=>G3.box(g,x,y,z,sx,sy,sz,c,k||20);
   const carGeo=c=>{const g=mkG();Bx(g,0,.65,0,4.2,.6,1.8,c);Bx(g,-.3,1.2,0,2.3,.55,1.6,[c[0]*.55+.2,c[1]*.55+.25,c[2]*.55+.3]);[-.6,.6].forEach(b=>{Bx(g,2.1,.6,b,.1,.2,.35,[1,.95,.7],4);Bx(g,-2.1,.7,b*1.15,.1,.22,.3,[.9,.1,.1],4)});[[1.35,-.95],[-1.35,-.95],[1.35,.95],[-1.35,.95]].forEach(([a,b])=>G3.cyl(g,[a,.32,b],[a,.32,b+Math.sign(b)*.2],.32,.32,[.05,.05,.06],20,6));return g};
@@ -1733,14 +1771,17 @@ function start(opts){
       $("rv-sga").onclick=()=>{o.classList.remove("on");stg.d={};intro()};$("rv-sge").onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};
       if(NX)$("rv-sgnx").onclick=()=>{close();try{opts.next.fn?opts.next.fn():opts.onExit&&opts.onExit()}catch(e){}}};
     top0()};
+  const introCards=()=>{const G0=GOAL[0],how=/χτύπημα/.test(G0)?"Απόφυγε εμπόδια, τοίχους και άλλα οχήματα.":/drift/.test(G0)?"Στρίψε με ταχύτητα, ώστε να γλιστράει το αμάξι.":/km\/h/.test(G0)?"Πάτα γκάζι στις ευθείες και δες το κοντέρ.":"Κράτα ταχύτητα και κλείσε τις στροφές σωστά.",
+      card=(ic,head,title,note)=>'<div class="rvc"><span>'+ic+'</span><div><small>'+head+'</small><b>'+title+'</b><em>'+note+'</em></div></div>';
+    return'<div class="rvcards">'+card(medalSVG(1),"ΧΡΟΝΟΣ","Χρυσό σε ≤ "+fmt(gold),"Ασημένιο ≤ "+fmt(silver)+(bestT?" · ρεκόρ σου "+fmt(bestT):""))+card("🎯","ΣΤΟΧΟΣ ΠΙΣΤΑΣ",G0,how)+card("🎓","ΠΡΟΚΛΗΣΗ ΦΥΣΙΚΗΣ",SYLT(),SYK===0?"Γκάζι από την εκκίνηση: αμ = Δu/Δt.":"Σε ευθεία, σταθερό γκάζι: u σταθερή, άρα α = 0.")+'</div>'};
   const intro=()=>{gstate="in";running=false;const e=$("rv-in"),c=$("rv-ic").getContext("2d");c.clearRect(0,0,660,660);c.drawImage(RT.cv,0,0);
     const a=RT.mp(T.pts[T.st||0][0],T.pts[T.st||0][1]);c.fillStyle="#fff";c.font="800 22px system-ui";c.textAlign="center";c.fillText("START",a[0],a[1]+40);
     $("rv-it").textContent=opts.trackName||"Πίστα";const info=()=>{const w=(wx==="r"?"🌧️ βρεγμένο οδόστρωμα (λιγότερη πρόσφυση)":wx==="n"?"🌙 νύχτα":"☀️ ημέρα")+" · "+ENVD[T.env].n;$("rv-is").textContent=BRK?"Ευθεία 400 m με λευκή γραμμή και χάρακες ανά 10 m · "+w:Math.round(T.L)+" m · "+T.corners+" στροφές · τούνελ · "+w+(fuelTxt()?" · "+fuelTxt().split(" · ")[0]:"");
-      $("rv-im2").textContent=BRK?"Φτάσε τουλάχιστον 80 km/h, πέρασε την κόκκινη γραμμή και φρέναρε μέχρι να σταματήσεις. Μετράμε την απόσταση φρεναρίσματος.":"🥇 ≤ "+fmt(gold)+"  ·  🥈 ≤ "+fmt(silver)+"  ·  όχημα έως "+Math.round(s.vm*3.6)+" km/h"+(bestT?"  ·  🏆 "+fmt(bestT):"")+"  ·  🎯 "+GOAL[0]+(T.brake?"":"  ·  🎓 "+SYLT())};
+      if(BRK){$("rv-im2").textContent="Φτάσε τουλάχιστον 80 km/h, πέρασε την κόκκινη γραμμή και φρέναρε μέχρι να σταματήσεις. Μετράμε την απόσταση φρεναρίσματος."}else if(!STG){$("rv-is").textContent+=" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-im2").innerHTML=introCards()}};
     const wb=$("rv-iw");wb.innerHTML="";[["d","☀️ Ημέρα"],["r","🌧️ Βροχή"],["n","🌙 Νύχτα"]].forEach(([k,l])=>{const b=document.createElement("button"),ok=wxOK(k);b.className="rvw"+(wx===k?" on":"")+(ok?"":" lk");b.textContent=ok?l:"🔒 "+l.slice(3)+" "+WXU[k]+" XP";
-      b.onclick=()=>{if(!ok){$("rv-im2").textContent="Ξεκλειδώνει στα "+WXU[k]+" XP";return}setWx(k);wb.querySelectorAll(".rvw").forEach(x=>x.classList.remove("on"));b.classList.add("on");info()};wb.appendChild(b)});
-    info();if(STG)introStg();e.classList.add("on");
-    $("rv-go").onclick=()=>{e.classList.remove("on");audio();if(ac&&ac.state==="suspended")ac.resume();STG?startStg():BRK?startBrk():tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close(1);try{opts.onNew&&opts.onNew()}catch(_){}};if(BRK){$("rv-nt2").style.display="none";$("rv-go").textContent="ΞΕΚΙΝΑ ▶"}if(STG){const b=$("rv-bk2");b.style.display="";b.textContent="‹ Πίσω στην Αποστολή";b.onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(_){}}}};
+      b.onclick=()=>{if(!ok){$(STG||BRK?"rv-im2":"rv-is").textContent="Ξεκλειδώνει στα "+WXU[k]+" XP";return}setWx(k);wb.querySelectorAll(".rvw").forEach(x=>x.classList.remove("on"));b.classList.add("on");info()};wb.appendChild(b)});
+    info();if(STG)introStg();e.classList.add("on");if(!STG&&!BRK){flyT=0;e.classList.add("fly","anim");root.classList.add("flyin")}
+    $("rv-go").onclick=()=>{e.classList.remove("on","fly","anim");root.classList.remove("flyin");audio();if(ac&&ac.state==="suspended")ac.resume();STG?startStg():BRK?startBrk():tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close(1);try{opts.onNew&&opts.onNew()}catch(_){}};if(BRK){$("rv-nt2").style.display="none";$("rv-go").textContent="ΞΕΚΙΝΑ ▶"}if(STG){const b=$("rv-bk2");b.style.display="";b.textContent="‹ Πίσω στην Αποστολή";b.onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(_){}}}};
 
   const GL=Math.max(0,Math.min(3,+opts.gl||0)),GSP=[90,110,130,150][GL],GDR=[100,200,300,450][GL],GK=Math.floor(Date.now()/864e5)%4,gsp=()=>Math.min(GSP,Math.max(60,Math.floor(s.vm*3.6*.9/10)*10)),
   GOALS=[[["Τερμάτισε χωρίς χτύπημα",(t,s)=>!s.obsHit],["Φτάσε "+gsp()+" km/h",(t,s)=>s.top*3.6>=gsp()],["Κάνε drift "+GDR+" m",(t,s)=>s.driftD>=GDR],["Πάρε "+(GL>=2?"🥇":"🥈 ή 🥇"),(t,s)=>t<=(GL>=2?gold:silver)]],
@@ -1755,10 +1796,18 @@ function start(opts){
   const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=gold?"🥇":t<=silver?"🥈":"🥉";
     const nb=!best||t<best.t;if(nb){try{best={t,rec:rec.slice(),med};localStorage.setItem(bkey(),JSON.stringify(best))}catch(e){}bestT=t;lblB()}
     const stars=1+(t<=silver?1:0)+(!s.obsHit?1:0),gok=!!GOAL[1](t,s),sy=T.brake||!ut.length?null:sylRes();
-    let info="<div>"+(nb?"🏆 Νέο ρεκόρ · ":"")+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+(T.obs?(s.obsHit?" · 💥 "+s.obsHit:" · 🧼"):"")+(TRM&&coins.length?" · 🪙 "+cnN+"/"+coins.length:"")+"</div><div class=\"rvs\">🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver)+"</div><div>🎯 "+GOAL[0]+(gok?" ✅":" ❌")+"</div>"+(sy?"<div>🎓 "+SYLT()+(sy.ok?" ✅":" ❌")+"</div>"+(sy.ok?"<div class=\"rvs\">"+sy.txt+"</div>":""):"");
+    const chips=[nb?["🏆 Νέο ρεκόρ","rec"]:null,["⚡ "+Math.round(s.top*3.6)+" km/h"],["🌀 Drift "+Math.round(s.driftD)+" m"],T.obs?[s.obsHit?"💥 Χτυπήματα: "+s.obsHit:"🧼 Καθαρή κούρσα"]:null,TRM&&coins.length?["🪙 "+cnN+"/"+coins.length]:null].filter(Boolean);
+    const card=(cl,ok,head,title,note)=>'<div class="rvc '+cl+(ok?" ok":" no")+'">'+markSVG(ok)+'<div><small>'+head+'</small><b>'+title+'</b>'+(note?"<em>"+note+"</em>":"")+'</div></div>';
+    let info='<div class="rvchips">'+chips.map((c,k)=>'<span class="'+(c[1]||"")+'" style="--k:'+k+'">'+c[0]+'</span>').join("")+'</div><div class="rvcards">'+card("l",gok,"🎯 ΣΤΟΧΟΣ ΠΙΣΤΑΣ",GOAL[0],gok?"Τα κατάφερες!":"Δοκίμασε ξανά")+(sy?card("r",sy.ok,"🎓 ΠΡΟΚΛΗΣΗ ΦΥΣΙΚΗΣ",SYLT(),sy.txt):"")+'</div><div class="rvthr"><span>'+medalSVG(1)+' ≤ '+fmt(gold)+'</span><span>'+medalSVG(2)+' ≤ '+fmt(silver)+'</span></div>';
     $("rv-et").textContent="Τερμάτισες! "+"⭐".repeat(stars)+"☆".repeat(3-stars);
     let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,drift:s.driftD,top:s.top,record:nb,stars,goal:gok,syl:!!(sy&&sy.ok)});if(r)xpTxt=r}}catch(e){}
-    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt||fuelTxt()?"<div class=\"rvs\"><b>"+xpTxt+"</b>"+(xpTxt&&fuelTxt()?" · ":"")+fuelTxt()+"</div>":"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-gb").style.display=ut.length>5?"":"none";$("rv-end").classList.remove("gz");$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
+    $("rv-md").innerHTML=medalSVG(t<=gold?1:t<=silver?2:3);$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt||fuelTxt()?"<div class=\"rvs\"><b>"+xpTxt+"</b>"+(xpTxt&&fuelTxt()?" · ":"")+fuelTxt()+"</div>":"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-gb").style.display=ut.length>5?"":"none";$("rv-end").classList.remove("gz");{const en=$("rv-end");en.classList.remove("anim");void en.offsetWidth;en.classList.add("anim","on")}medalPop();window.__ride_res={t,top:s.top}};
+  /* v366: δικά μας μετάλλια */
+  const medalSVG=r=>{const C=[["#fff3b0","#ffc53d","#b8720a","#6b3f00"],["#ffffff","#c9d6ea","#6f809c","#27344d"],["#ffd9b8","#e08a48","#8a4417","#4a1f05"]][r-1],id="rvm"+r;let tk="";for(let k=0;k<11;k++){const a=Math.PI*(.75+k*.15);tk+='<path d="M'+(60+Math.cos(a)*30).toFixed(1)+' '+(72+Math.sin(a)*30).toFixed(1)+'L'+(60+Math.cos(a)*35).toFixed(1)+' '+(72+Math.sin(a)*35).toFixed(1)+'" stroke="'+C[3]+'" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'}
+    return'<svg class="rvmed" viewBox="0 0 120 120" role="img" aria-label="Μετάλλιο '+r+'ης θέσης"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="'+C[0]+'"/><stop offset=".55" stop-color="'+C[1]+'"/><stop offset="1" stop-color="'+C[2]+'"/></radialGradient></defs><path d="M28 4h24l16 40-20 8z" fill="#19e6c1"/><path d="M92 4H68L52 44l20 8z" fill="#ff5a5f"/><path d="M36 4h8l15 37-7 3z" fill="#fff" opacity=".45"/><circle cx="60" cy="72" r="45" fill="'+C[2]+'"/><circle cx="60" cy="72" r="41" fill="url(#'+id+')"/>'+tk+'<ellipse cx="60" cy="72" rx="44" ry="14" transform="rotate(-24 60 72)" fill="none" stroke="#fff" stroke-width="1.6" opacity=".6"/><circle cx="99" cy="54" r="4" fill="#fff"/><text x="60" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="40" fill="'+C[3]+'">'+r+'</text><path d="M40 96h40" stroke="'+C[3]+'" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></svg>'};
+  const markSVG=ok=>'<i><svg viewBox="0 0 40 40" aria-label="'+(ok?"Πέτυχε":"Δεν πέτυχε")+'">'+(ok?'<path d="M8 21l8 9 17-19" stroke="#2ee6a6"/>':'<path d="M11 11l18 18M29 11L11 29" stroke="#ff5d6c"/>')+'</svg></i>';
+  const medalPop=()=>{const el=$("rv-md");try{if(matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate)return;const r=el.getBoundingClientRect(),dx=innerWidth/2-r.left-r.width/2,dy=innerHeight/2-r.top-r.height/2,S=Math.min(innerHeight*.72,320)/r.width,at="translate("+dx+"px,"+dy+"px) ";
+      el.animate([{transform:at+"scale(.1) rotate(-220deg)",opacity:0,easing:"cubic-bezier(.2,.8,.3,1)"},{transform:at+"scale("+S*1.12+") rotate(8deg)",opacity:1,offset:.3},{transform:at+"scale("+S+") rotate(0deg)",offset:.42},{transform:at+"scale("+S+") rotate(0deg)",offset:.66,easing:"cubic-bezier(.6,0,.3,1)"},{transform:"none",opacity:1}],{duration:1900,easing:"linear"});setTimeout(()=>{try{beep(660,.15)}catch(e){}},450);setTimeout(()=>{try{beep(990,.25)}catch(e){}},620)}catch(e){}};
   let lastT=0;const quiz=()=>{const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10,u=Lr/tr,fm=x=>x.toFixed(1).replace(".",","),o=[[u,1],[u/2,0],[u*2,0],[u*3.6,0]],R2=rnd(Math.round(lastT*100)+7);o.sort(()=>R2()-.5);
     const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");
     q.innerHTML='<div style="font-size:15px;line-height:1.4;margin:4px 0 8px">🧠 Έκανες απόσταση s = '+Lr+' m σε χρόνο t = '+fm(tr)+' s. Ποια είναι η μέση ταχύτητα u<sub>μ</sub>;</div><div id="rv-qo"></div><div id="rv-qf" style="margin-top:8px;font-size:14px"></div>';
@@ -1797,7 +1846,7 @@ function start(opts){
   const graph=tab=>{const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10;graphTo(q,typeof tab==="string"?tab:"u",ut,Math.max(.1,lastT),Lr/tr,Lr)};
   $("rv-gb").onclick=()=>graph();
 
-  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();softReset();$("rv-end").classList.remove("on");countdown()};
+  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();softReset();$("rv-end").classList.remove("on","anim");countdown()};
   const softReset=()=>{Object.assign(s,newState(T,cpNow()));s.obsHit=0;s.ocd=null;s.jy=null;s.air=0;s.jh=0;s.ld=0;try{trInit()}catch(e){}inp.go=false;inp.gas=0;inp.brake=0;inp.steer=0;rec=[];recT=0;ghostI=0;ut=[];utA=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
     const b=best&&best.rec&&best.rec.length?best:null;drv.ghost=b?{x:b.rec[0][0],y:0,z:b.rec[0][1],h:b.rec[0][2]}:null};
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
@@ -1884,6 +1933,10 @@ function start(opts){
     if(s.fallT>0){cam.e=camP.slice();cam.t=[s.x,s.fy+.6,s.z];cam.up=[0,1,0]}
     {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro]}
     const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+.12*ck;cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
+    /* v366: πανοραμική πτήση πάνω από την πίστα πριν την εκκίνηση */
+    if(gstate==="in"&&!STG&&!BRK){const n=T.pts.length;flyT+=Math.min(dt,.05);const f=(s.idx+flyT*24/T.SP)%n,at=q=>{const i=Math.floor(q)%n,j=(i+1)%n,u=q-Math.floor(q),A=T.pts[(i+n)%n],B=T.pts[(j+n)%n];return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u]},
+        hy=q=>(T.mtn||T.dip)?T.hy(q%n):0,fi=Math.floor(f),low=T.tun&&fi>T.tun[0]-24&&fi<T.tun[1]+12;flyH+=((low?4.2:13)-flyH)*Math.min(1,dt*2.4);const bk=low?5:16,a=at((f-bk/T.SP+n)%n),b=at((f+18/T.SP)%n);
+      cam.e=[a[0],hy((f-bk/T.SP+n)%n)+flyH,a[1]];cam.t=[b[0],hy(f+18/T.SP)+1,b[1]];cam.up=[0,1,0]}
     /* σημάδια λάστιχων, καπνός */
     addSkid();rsAcc+=dt;if(rsAcc>.25){rsAcc=0;rebuildSkid()}
     const sn=Math.sin(s.h),cs=Math.cos(s.h);
