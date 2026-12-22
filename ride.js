@@ -49,7 +49,16 @@ function ctlDesert(R){const n=14,sx=1.9+R()*.8,p=2.6+R()*.8,c=[],ph=R()*6.28,amp
 function ctlSnow(R){const n=18,k=3+Math.floor(R()*2),ph=R()*6.28,ph2=R()*6.28,sx=1.2+R()*.5,c=[],base=105+R()*25,a1=.28+R()*.14,a2=.1+R()*.1;
   for(let i=0;i<n;i++){const t=i/n*Math.PI*2,r=base*(1+a1*Math.sin(k*t+ph)+a2*Math.sin(2*t+ph2));c.push([Math.cos(t)*r*sx,Math.sin(t)*r])}
   return c}
-function genControl(seed){const st=typeof seed==="number"?Math.abs(seed|0)%4:0;
+const isHard=s=>typeof s==="number"&&s>=100000&&s<200000;
+function ctlHard(seed){const R=rnd(seed*7919+101);
+  for(let at=0;at<900;at++){const n=11+Math.floor(R()*4),sx=1.15+R()*.5,rot=R()*6.28,base=110+R()*35,c=[];
+    for(let i=0;i<n;i++){const a=(i+(R()-.5)*.45)/n*Math.PI*2,rr=base*(i%2?.62+R()*.2:1.12+R()*.3),x=Math.cos(a)*rr*sx,z=Math.sin(a)*rr;c.push([x*Math.cos(rot)-z*Math.sin(rot),x*Math.sin(rot)+z*Math.cos(rot)])}
+    let sp=spline(c);const k=clamp(1550/sp.L,.7,2.4),c2=c.map(p=>[p[0]*k,p[1]*k]);sp=spline(c2);const g=geom(sp.pts,sp.L);
+    let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(g.curv[i]));if(mx>1/11)continue;
+    let ok=true;for(let i=0;i<N&&ok;i+=5)for(let j=i+80;j<N-80+i&&j<N;j+=5){if(Math.hypot(sp.pts[i][0]-sp.pts[j][0],sp.pts[i][1]-sp.pts[j][1])<2*W+12){ok=false;break}}
+    if(ok)return c2}
+  return null}
+function genControl(seed){if(isHard(seed)){const c=ctlHard(seed);if(c)return c}const st=typeof seed==="number"?Math.abs(seed|0)%4:0;
   if(st){const R=rnd(seed*104729+7);for(let at=0;at<60;at++){const c=st===3?ctlCity(R):st===1?ctlDesert(R):ctlSnow(R);if(!c)continue;const f=fitCtl(c);if(f)return f}}
   return genControlBase(seed)}
 function genControlBase(seed){const R=rnd(seed*7919+13);
@@ -169,7 +178,7 @@ function makeTrack(seed){
   let bi=Math.floor(N*.34),bs=1e9;for(let a=Math.floor(N*.3);a<N*.8;a+=4){let s=0;for(let d=0;d<64;d++)s+=Math.abs(curv[(a+d)%N]);if(s<bs){bs=s;bi=a}}
   let corners=0,inC=false;for(let i=0;i<N;i++){const h=Math.abs(curv[i])>.011;if(h&&!inC)corners++;inC=h}
   let gate=0;if(BR){let m=1e9;for(let i=0;i<N;i++){const d=Math.hypot(pts[i][0]-0,pts[i][1]-300);if(d<m){m=d;gate=i}}}
-  return{pts,tan,nrm,N,W,L,SP,curv,wallL,wallR,tun:[bi,bi+64],seed:seed||0,corners,brake:BR,gate};
+  return{pts,tan,nrm,N,W,L,SP,curv,wallL,wallR,tun:[bi,bi+64],seed:seed||0,corners,brake:BR,gate,hard:isHard(seed)};
 }
 /* ============ ΦΥΣΙΚΗ (καθαρή, δοκιμάζεται και στο node) ============ */
 function carPerf(rank,wet,dk){const r=clamp(rank||0,-5,29);return{vm:26+r*30/29,ac:21+r*.35,wet:wet?1:0,dk:dk||3}}
@@ -192,7 +201,7 @@ function step(s,inp,dt,T){
   let vF=s.vx*sn+s.vz*cs,vL=s.vx*cs-s.vz*sn;
   if(inp.go){
     if(inp.gas>0){if(s.lab===4){}else if(s.lab){vF+=inp.gas*3*dt;if(s.lab===1&&vF>20)vF=20}else vF+=inp.gas*(s.air?0:1)*s.ac*(s.wet?.82:1)*(s.sn?.9:1)*(1-Math.max(0,vF)/vmax)*dt}
-    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.brA||(s.real?(s.wet?4.2:7):(s.wet?30:40)))*(s.tyB||1)*(s.sn?.75:1)*(s.air?0:1)*dt;else vF-=inp.brake*(s.brA||7)*dt}
+    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.brA||(s.real?(s.wet?4.2:7):(s.wet?30:40)))*(s.tyB||1)*(s.onIce?.3:1)*(s.sn?.75:1)*(s.air?0:1)*dt;else vF-=inp.brake*(s.brA||7)*dt}
     if(s.lab===4){const m=s.m||1000,G=m*10*Math.sin(s.slope||0),Fn=inp.gas>0?(s.Fe||0):0,Tf=s.Tf||0;let net=Fn-G;if(vF<=.02){if(net>0)net=Math.max(0,net-Tf);else net=0}else net-=Tf;if(vF<=.02&&net===0&&!inp.brake)vF=Math.max(0,vF);else vF+=net/m*dt;if(vF<0&&!(net<0&&G>0))vF=0}
   }
   if(boost){vF+=18*(1-Math.max(0,vF)/vmax)*dt;s.nitro=Math.max(0,s.nitro-dt*.34)}
@@ -202,20 +211,22 @@ function step(s,inp,dt,T){
   else{vF-=vF*(road?.035:.9/(s.offK||1))*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt)}
   if(s.lab!==4)vF-=Math.abs(s.steer)*vF*Math.abs(vF)*.0022*dt;
   vF=clamp(vF,-8,vmax+8);
-  const hard=inp.brake>.5&&vF>16,grip=road?(hard?3.4:6.8)*(s.wet?.66:1)*(s.sn?.68:1)*(s.air?.08:1)*(s.tyG||1):2.1*(s.offK||1);
+  const slip=!!(T.ice&&!(s.air>0)&&T.ice.some(p=>(p.x-s.x)*(p.x-s.x)+(p.z-s.z)*(p.z-s.z)<p.r*p.r));s.onIce=slip;
+  const hard=inp.brake>.5&&vF>16,grip=slip?.9:road?(hard?3.4:6.8)*(s.wet?.66:1)*(s.sn?.68:1)*(s.air?.08:1)*(s.tyG||1):2.1*(s.offK||1);
   vL*=Math.exp(-grip*(drA?[.62,.52,.42,.34,.27][(s.dk||3)-1]:1)*dt);
   s.aL+=((vF-vFo)/dt-s.aL)*Math.min(1,dt*8);
   s.vx=sn*vF+cs*vL;s.vz=cs*vF-sn*vL;s.vF=vF;s.lat=vL;
   s.x+=s.vx*dt;s.z+=s.vz*dt;
   const sp=Math.hypot(s.vx,s.vz);s.top=Math.max(s.top,sp);s.spin+=vF*dt/.42;
   /* πλησιέστερο σημείο */
-  let best=1e9,bi=s.idx;for(let d=-40;d<=40;d++){const i=(s.idx+d+N)%N,dx=pts[i][0]-s.x,dz=pts[i][1]-s.z,q=dx*dx+dz*dz;if(q<best){best=q;bi=i}}
+  let lo=-40,hi=40;if(T.sc&&s.idx>=T.sc.a-12&&s.idx<=T.sc.b+12&&T.scD(s.x,s.z)<T.sc.w+3){lo=T.sc.a-12-s.idx;hi=T.sc.b+12-s.idx} /* μέσα στη συντόμευση */
+  let best=1e9,bi=s.idx;for(let d=lo;d<=hi;d++){const i=(s.idx+d+N)%N,dx=pts[i][0]-s.x,dz=pts[i][1]-s.z,q=dx*dx+dz*dz;if(q<best){best=q;bi=i}}
   let dd=bi-s.idx;if(dd>N/2)dd-=N;if(dd<-N/2)dd+=N;s.idx=bi;s.prog+=dd;
   const px=s.x-pts[bi][0],pz=s.z-pts[bi][1],d=px*nrm[bi][0]+pz*nrm[bi][1],ad=Math.abs(d);
-  s.off=ad>W+1.5;if(s.off&&T.sc&&bi>=T.sc.a-6&&bi<=T.sc.b+6&&T.scD(s.x,s.z)<T.sc.w)s.off=false;s.ld=d;
+  s.off=ad>W+1.5;const onSc=!!(T.sc&&bi>=T.sc.a-12&&bi<=T.sc.b+12&&T.scD(s.x,s.z)<T.sc.w+.6);if(onSc)s.off=false;s.ld=d;
   /* τοίχοι / προστατευτικά */
   const inT=bi>=T.tun[0]&&bi<=T.tun[1],wl=W+2.7,w1=inT?W+1.9:wl;
-  if(((d>w1&&(T.wallR[bi]||inT))||(d<-w1&&(T.wallL[bi]||inT)))){
+  if(!onSc&&((d>w1&&(T.wallR[bi]||inT))||(d<-w1&&(T.wallL[bi]||inT)))){
     const sd=d>0?1:-1,nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz;
     s.x-=nx*(ad-w1);s.z-=nz*(ad-w1);
     if(vn>0){s.vx-=1.3*vn*nx;s.vz-=1.3*vn*nz;s.vx*=.88;s.vz*=.88;s.hit=clamp(vn/14,.15,1);ev="wall";
@@ -225,7 +236,7 @@ function step(s,inp,dt,T){
   if(T.mtn&&T.mtn.out&&!s.done&&!s.lab&&d*T.mtn.out[bi]>W+2.3&&T.mtn.drop[bi]>3){
     const sd=T.mtn.out[bi],nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz,push=Math.max(0,6-vn);s.vx+=nx*push;s.vz+=nz*push;s.fallT=1e-3;s.fy=T.mtn.H[bi];s.fv=0;s.fell=(s.fell||0)+1;s.obsHit=(s.obsHit||0)+1;s.skid=false;s.boost=false;return"fall"}
   if(T.cw&&ad>T.cw&&!(T.mtn&&T.mtn.out&&d*T.mtn.out[bi]>0&&T.mtn.drop[bi]>3)){const sd=d>0?1:-1,nx=nrm[bi][0]*sd,nz=nrm[bi][1]*sd,vn=s.vx*nx+s.vz*nz;s.x-=nx*(ad-T.cw);s.z-=nz*(ad-T.cw);if(vn>0){s.vx-=1.3*vn*nx;s.vz-=1.3*vn*nz;s.vx*=.9;s.vz*=.9;s.hit=clamp(vn/14,.15,1);ev="wall"}}
-  if(T.cliff&&!s.lab&&!s.done&&bi>=T.cliff.a&&bi<=T.cliff.b&&d*T.cliff.side>W+3.2){
+  if(T.cliff&&!onSc&&!s.lab&&!s.done&&bi>=T.cliff.a&&bi<=T.cliff.b&&d*T.cliff.side>W+3.2){
     s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;s.steer=0;s.hit=1;s.idx=bi;
     if(s.started)s.t+=5;s.fell=(s.fell||0)+1;s.obsHit=(s.obsHit||0)+1;ev="fall"}
   if(T.obs&&!s.noObs&&!(s.jy!=null&&s.jy-(T.hy?T.hy(s.idx):0)>1.1)){const ob=T.obs;for(let k=0;k<ob.length;k++){const o=ob[k];if(o.dead||(s.whl>0&&o.r<=1))continue;let di=s.idx-o.i;if(di>N/2)di-=N;if(di<-N/2)di+=N;if(di>16||di<-16)continue;const dx=s.x-o.x,dz=s.z-o.z,dd=Math.hypot(dx,dz),Rr=o.r+1.0;
@@ -239,7 +250,7 @@ function step(s,inp,dt,T){
       else if(vn<0){s.vx-=1.5*vn*nx;s.vz-=1.5*vn*nz;s.vx*=.62;s.vz*=.62;s.hit=clamp(-vn/12,.3,1);s.h-=(nx*Math.cos(s.h)-nz*Math.sin(s.h))*.12*Math.min(1,-vn/8);
         const q=s.ocd||(s.ocd=[]);if(!(q[k]>s.t-1.2)){q[k]=s.t;s.obsHit=(s.obsHit||0)+1;if(ev!=="finish")ev="obs"}}}}}
   ;
-  if(ad>W+38){s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;ev="reset"}
+  if(ad>W+38&&!onSc){s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;ev="reset"}
   s.hit=Math.max(0,s.hit-dt*2.2);
   s.skid=road?(Math.abs(vL)>1.8||(hard&&inp.brake>.5)):false;
   s.slip=Math.abs(vL);if(s.skid&&inp.go){s.driftD+=Math.abs(vF)*dt;if(!boost)s.nitro=Math.min(1,s.nitro+dt*.3*clamp(s.slip/4,.5,1.5))}
@@ -462,20 +473,24 @@ function mkCliff(T){
   T.cliff={a,b,side};const cs=[];
   for(let i=a-8;i<=b+8;i+=4){const j=(i+N)%N;[20,62].forEach(dd=>cs.push([pts[j][0]+nrm[j][0]*side*(W+dd),pts[j][1]+nrm[j][1]*side*(W+dd)]))}
   T.cliffX=(x,z)=>cs.some(c=>(c[0]-x)*(c[0]-x)+(c[1]-z)*(c[1]-z)<26*26)}
-function mkShort(T){
-  const{pts,nrm,wallL,wallR,tun}=T;let best=null;
-  for(let a=56;a<N-120;a+=3){const b=a+48;if(a<tun[1]+(T.dip?68:24)&&b>tun[0]-(T.dip?68:24))continue;if(T.zs&&T.zs.some(z=>b>=z.a-14&&a<=z.b+14))continue;if(T.cliff&&b>=T.cliff.a-14&&a<=T.cliff.b+14)continue;
+function mkShort(T,R){
+  R=R||Math.random;const{pts,nrm,wallL,wallR,tun}=T,found=[];
+  for(let a=56;a<N-130;a+=4)for(let len=48;len<=132;len+=12){const b=a+len;if(b>N-70)break;
+    if(a<tun[1]+(T.dip?68:24)&&b>tun[0]-(T.dip?68:24))continue;if(T.zs&&T.zs.some(z=>b>=z.a-14&&a<=z.b+14))continue;if(T.cliff&&b>=T.cliff.a-14&&a<=T.cliff.b+14)continue;
     let arc=0;for(let i=a;i<b;i++)arc+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);
-    const mi=a+24,Pa=pts[a],Pb=pts[b],cx=(Pa[0]+Pb[0])/2-pts[mi][0],cz=(Pa[1]+Pb[1])/2-pts[mi][1],sd=(cx*nrm[mi][0]+cz*nrm[mi][1])>0?1:-1,sag=Math.hypot(cx,cz),
-      x0=Pa[0]+nrm[a][0]*sd*(W+.3),z0=Pa[1]+nrm[a][1]*sd*(W+.3),x1=Pb[0]+nrm[b][0]*sd*(W+.3),z1=Pb[1]+nrm[b][1]*sd*(W+.3),ch=Math.hypot(x1-x0,z1-z0),gain=arc-ch;
-    if(gain<18||sag<6||sag>32)continue;
-    let ok=true;for(let i=a;i<=b;i++)if(Math.abs(T.curv[i])>.04){ok=false;break}if(!ok)continue;
-    if(!best||gain>best.gain)best={a,b,side:sd,x0,z0,x1,z1,gain}}
-  if(!best)return;
+    const mi=a+(len>>1),Pa=pts[a],Pb=pts[b],cx=(Pa[0]+Pb[0])/2-pts[mi][0],cz=(Pa[1]+Pb[1])/2-pts[mi][1],sd=(cx*nrm[mi][0]+cz*nrm[mi][1])>0?1:-1,
+      x0=Pa[0]+nrm[a][0]*sd*(W+.3),z0=Pa[1]+nrm[a][1]*sd*(W+.3),x1=Pb[0]+nrm[b][0]*sd*(W+.3),z1=Pb[1]+nrm[b][1]*sd*(W+.3),dx=x1-x0,dz=z1-z0,ch=Math.hypot(dx,dz),gain=arc-ch;
+    if(gain<22||ch<40||ch>230)continue;
+    /* η ευθεία να μην κόβει τον δρόμο πουθενά ενδιάμεσα */
+    let ok=true;for(let k=2;k<=18&&ok;k++){const x=x0+dx*k/20,z=z0+dz*k/20,m=Math.min(1,Math.min(k,20-k)/5),need=W+4+6*m;
+      for(let i=0;i<N;i+=3){if(Math.hypot(pts[i][0]-x,pts[i][1]-z)<(i>a-10&&i<b+10?W+1+4*m:need)){ok=false;break}}}
+    if(ok)found.push({a,b,side:sd,x0,z0,x1,z1,gain,ch})}
+  if(!found.length)return;
+  const mx=Math.max(...found.map(f=>f.ch)),big=found.filter(f=>f.ch>=mx*.6),best=big[Math.floor(R()*big.length)];
   for(let i=best.a-4;i<=best.b+4;i++){const j=(i+N)%N;(best.side<0?wallL:wallR)[j]=0}
-  best.w=3.8;T.sc=best;const dx=best.x1-best.x0,dz=best.z1-best.z0,L2=dx*dx+dz*dz||1;
+  best.w=5.4;T.sc=best;const dx=best.x1-best.x0,dz=best.z1-best.z0,L2=dx*dx+dz*dz||1;
   T.scD=(x,z)=>{let t=((x-best.x0)*dx+(z-best.z0)*dz)/L2;t=t<0?0:t>1?1:t;return Math.hypot(x-best.x0-dx*t,z-best.z0-dz*t)};
-  T.scX=(x,z)=>T.scD(x,z)<11}
+  T.scX=(x,z)=>T.scD(x,z)<13}
 function zoneInit(T,sd,off){T.zs=[];T.jz=null;T.wb=null;T.inZ=(i,m)=>{m=m||0;return T.zs.some(z=>i>=z.a-m&&i<=z.b+m)};T.gap=()=>false;T.hy=()=>0;
   if(off||(T.env|0)===3)return;
   const R=rnd((Math.imul(sd|0,0x85EBCA6B)^0x1B873593)>>>0),{curv,tun}=T;
@@ -490,14 +505,16 @@ function zoneInit(T,sd,off){T.zs=[];T.jz=null;T.wb=null;T.inZ=(i,m)=>{m=m||0;ret
 function genObs(T,sd){const R=rnd((Math.imul(sd|0,2246822519)^0x9E3779B9)>>>0),{pts,tan,nrm,curv,tun}=T,gr=[],ci=[];
   const bad=i=>(i>=tun[0]-(T.dip?56:18)&&i<=tun[1]+(T.dip?56:18))||(T.inZ&&T.inZ(i,16)),E=T.env|0,kinds=E===2?["cone","barrel","tyres","crate","jersey","drift","crate"]:E===1?["cone","barrel","tyres","crate","rock","rock","crate"]:E>=3?["cone","barrel","crate","jersey","barrel","jersey","tyres"]:["cone","barrel","tyres","crate","rock","jersey","tyres"],RR={cone:1.55,barrel:1.2,tyres:1.25,crate:1.0,rock:1.25,drift:1.6,jersey:1,car:1};
   let i=96+Math.floor(R()*22),prev=0,g=0;
-  while(i<N-90&&gr.length<13){if(bad(i)||Math.abs(curv[i])>.02){i+=5;continue}
+  while(i<N-90&&gr.length<(T.hard?24:13)){if(bad(i)||Math.abs(curv[i])>(T.hard?.04:.02)){i+=5;continue}
     const kind=kinds[Math.floor(R()*kinds.length)];let lat=(R()*2-1)*(W-2.7);if(prev*lat>0&&R()<.75)lat=-lat*(.55+R()*.45);prev=lat;
     const P=pts[i],Nr=nrm[i],Tn=tan[i],x=P[0]+Nr[0]*lat,z=P[1]+Nr[1]*lat;gr.push({kind,i,lat,x,z,tx:Tn[0],tz:Tn[1],nx:Nr[0],nz:Nr[1]});
     if(kind==="car")[-1.35,0,1.35].forEach(o=>ci.push({x:x+Tn[0]*o,z:z+Tn[1]*o,r:1,i,g}));
     else if(kind==="jersey")[-1.15,1.15].forEach(o=>ci.push({x:x+Nr[0]*o,z:z+Nr[1]*o,r:.95,i,g}));
     else ci.push({x,z,r:RR[kind],i,g});
-    g++;i+=Math.floor(46+R()*34)}
-  T.og=gr;T.obs=ci}
+    g++;i+=Math.floor(T.hard?22+R()*18:46+R()*34)}
+  T.og=gr;T.obs=ci;
+  /* ζόρικη: πάγος ή λάδια στον δρόμο */
+  T.ice=null;if(T.hard){T.ice=[];let j=120;while(j<N-80&&T.ice.length<9){if(bad(j)||gr.some(o=>Math.abs(o.i-j)<9)){j+=5;continue}const lat=(R()*2-1)*(W-3.5);T.ice.push({i:j,x:pts[j][0]+nrm[j][0]*lat,z:pts[j][1]+nrm[j][1]*lat,r:4.2});j+=Math.floor(48+R()*30)}}}
 const ENVD=[{id:0,n:"🌲 δάσος",ga:[.1,.28,.07],gb:[.3,.5,.14],fog:[.74,.86,.97],skt:[.2,.43,.86],sun:[1,.85,.55]},
  {id:1,n:"🏜️ έρημος",ga:[.72,.54,.3],gb:[.92,.76,.48],fog:[.96,.85,.66],skt:[.36,.55,.82],sun:[1,.9,.6]},
  {id:2,n:"❄️ χιόνι",ga:[.78,.84,.92],gb:[.97,.98,1],fog:[.85,.9,.96],skt:[.44,.6,.84],sun:[1,.95,.85]},
@@ -574,10 +591,14 @@ function buildWorld(T,G){
     for(let i=a+2;i<=b-2;i+=5){const j=i%N,P=pts[j],Nr=nrm[j],x=side*(W+2.6);G.box(g,P[0]+Nr[0]*x,.5,P[1]+Nr[1]*x,.18,1,.18,(Math.floor(i/5)%2)?[.95,.95,.95]:[.86,.12,.18],20)}
     [a-4,b+4].forEach(i=>{const j=(i+N)%N,P=pts[j],Nr=nrm[j],x=side*(W+3.2);G.box(g,P[0]+Nr[0]*x,1.1,P[1]+Nr[1]*x,.2,2.2,.2,[.4,.4,.44],20);G.box(g,P[0]+Nr[0]*x,2.3,P[1]+Nr[1]*x,1.3,1.3,.12,[1,.8,.1],20)});
     chk()}
+  /* πάγος / λάδια */
+  if(T.ice){const snow=(T.env|0)===2;T.ice.forEach(p=>{[[p.r,snow?[.62,.82,.96]:[.06,.06,.09],.03],[p.r*.55,snow?[.86,.95,1]:[.16,.13,.24],.034],[p.r*.2,snow?[1,1,1]:[.3,.34,.5],.038]].forEach(([rad,col,y],n)=>{const o=g.p.length/3,M=18,cx=p.x+n*rad*.25,cz=p.z-n*rad*.2;
+      g.v([cx,y,cz],[0,1,0],col,20,[0,0]);for(let k=0;k<=M;k++){const a=k/M*Math.PI*2,w=1+.16*Math.sin(a*3+p.i);g.v([cx+Math.cos(a)*rad*w,y,cz+Math.sin(a)*rad*w],[0,1,0],col,20,[0,0])}
+      for(let k=0;k<M;k++)g.i.push(o,o+1+k,o+2+k)})});chk()}
   /* κρυφή συντόμευση */
-  if(T.sc){const sc=T.sc,dx=sc.x1-sc.x0,dz=sc.z1-sc.z0,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux,o=g.p.length/3,K=14;
-    for(let k=0;k<=K;k++){const u=k/K,x=sc.x0+dx*u,z=sc.z0+dz*u,c=(k%2)?[.56,.46,.32]:[.52,.42,.29];
-      [-1,1].forEach(sd=>g.v([x+px*sd*sc.w,.02,z+pz*sd*sc.w],[0,1,0],c,20,[0,0]))}
+  if(T.sc){const sc=T.sc,dx=sc.x1-sc.x0,dz=sc.z1-sc.z0,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux,o=g.p.length/3,K=Math.ceil(L/4);
+    for(let k=0;k<=K;k++){const u=k/K,x=sc.x0+dx*u,z=sc.z0+dz*u;
+      [-1,1].forEach(sd=>g.v([x+px*sd*sc.w,.025,z+pz*sd*sc.w],[0,1,0],[.52,.42,.29],21,[sd<0?2:3,u*L]))}
     for(let k=0;k<K;k++){const q=o+k*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}
     chk()}
   /* τούνελ */
@@ -648,7 +669,7 @@ function buildWorld(T,G){
     for(let q=0;q<3;q++){const jj=(j+q*3)%N,Pq=pts[jj],Nq=nrm[jj];if(T.dip&&jj>T.dip.a-T.dip.R-4&&jj<T.dip.b+T.dip.R+4)continue;if(SNOW&&window.HOL&&!T.brake&&!T.stg&&snowPlan(T).vil.some(v=>Math.abs(jj-v.i)<22))continue;G.box(g,Pq[0]+Nq[0]*sd*(W+4.6),1.5,Pq[1]+Nq[1]*sd*(W+4.6),.25,2.4,.25,[.3,.3,.32],20);G.box(g,Pq[0]+Nq[0]*sd*(W+4.5),2.3,Pq[1]+Nq[1]*sd*(W+4.5),.3,1.4,1.4,q%2?[.08,.08,.1]:[1,.78,.1],20)}}}
   push();
   /* δέντρα */
-  const nearTrack=(x,z,r)=>{for(let i=0;i<N;i+=2){const dx=pts[i][0]-x,dz=pts[i][1]-z;if(dx*dx+dz*dz<r*r)return true}return false};
+  const nearTrack=(x,z,r)=>{if(T.sc&&T.scD(x,z)<Math.max(r,T.sc.w+3))return true;for(let i=0;i<N;i+=2){const dx=pts[i][0]-x,dz=pts[i][1]-z;if(dx*dx+dz*dz<r*r)return true}return false};
   let bx0=1e9,bx1=-1e9,bz0=1e9,bz1=-1e9;pts.forEach(p=>{bx0=Math.min(bx0,p[0]);bx1=Math.max(bx1,p[0]);bz0=Math.min(bz0,p[1]);bz1=Math.max(bz1,p[1])});
   const NT=window.NAT||null;let cnt=0,tries=0;while(cnt<(CITY?0:NT?150:260)&&tries<6000){tries++;const x=bx0-90+R()*(bx1-bx0+180),z=bz0-90+R()*(bz1-bz0+180);
     if(nearTrack(x,z,W+9+R()*8)||SX(x,z)||Math.hypot(x-pts[0][0],z-pts[0][1])<45||(T.cliffX&&T.cliffX(x,z))||(T.scX&&T.scX(x,z)))continue;cnt++;
@@ -661,7 +682,7 @@ function buildWorld(T,G){
   /* Quaternius: δέντρα, θάμνοι, βράχοι κοντά στο δρόμο (CC0) */
   if(NT){const tn=DES||CITY?[]:SNOW?["PineTree_1","PineTree_4","PineTree_1","PineTree_4"]:["CommonTree_3","PineTree_1","CommonTree_5","PineTree_4"],OV=nm=>DES?{cm:nm==="Bush_1"?[1.9,1.5,.55]:[1.5,1.05,.65]}:SNOW?{snow:1}:null,inT=j=>j>=tun[0]-8&&j<=tun[1]+8;
     const put=(name,off0,off1,s0,s1,tint)=>{for(let q=0;q<40;q++){const j=Math.floor(R()*N),sd=R()<.5?-1:1;if(inT(j))continue;const o=off0+R()*(off1-off0),x=pts[j][0]+nrm[j][0]*o*sd,z=pts[j][1]+nrm[j][1]*o*sd;
-        if(Math.hypot(x-pts[0][0],z-pts[0][1])<30||SX(x,z))continue;NT.place(g,name,x,0,z,s0+R()*(s1-s0),R()*6.28,tint*(.9+R()*.2),OV(name));chk();return}};
+        if(Math.hypot(x-pts[0][0],z-pts[0][1])<30||SX(x,z)||(T.sc&&T.scD(x,z)<T.sc.w+3))continue;NT.place(g,name,x,0,z,s0+R()*(s1-s0),R()*6.28,tint*(.9+R()*.2),OV(name));chk();return}};
     for(let k=0;k<(tn.length?36:0);k++)put(tn[k%4],W+9,W+34,2.5,3.5,SNOW?1.1:1.35);
     for(let k=0;k<(CITY?0:40);k++)put("Bush_1",W+4.5,W+16,1.5,2.4,1.4);
     for(let k=0;k<(CITY?0:80);k++)put(k%2?"Rock_2":"Rock_4",W+4.5,W+22,1.6,3.4,1.15)}
@@ -669,7 +690,7 @@ function buildWorld(T,G){
   for(let k=0;k<(NT?0:50);k++){const x=bx0-70+R()*(bx1-bx0+140),z=bz0-70+R()*(bz1-bz0+140);if(nearTrack(x,z,W+6))continue;const s=.5+R()*1.6;G.sphere(g,x,.3*s,z,1.4*s,.8*s,1.1*s,[.5,.5,.52],20,5)}
   push();
   /* ---- λεπτομέρεια τοπίου ---- */
-  const dTrack=(x,z)=>{let m=1e9,bi=0;for(let i=0;i<N;i+=2){const dx=pts[i][0]-x,dz=pts[i][1]-z,q=dx*dx+dz*dz;if(q<m){m=q;bi=i}}return[Math.sqrt(m),bi]};
+  const dTrack=(x,z)=>{let m=1e9,bi=0;for(let i=0;i<N;i+=2){const dx=pts[i][0]-x,dz=pts[i][1]-z,q=dx*dx+dz*dz;if(q<m){m=q;bi=i}}return[T.sc?Math.min(Math.sqrt(m),T.scD(x,z)+W-T.sc.w):Math.sqrt(m),bi]};
   const rndNear=(d0,d1)=>{for(let t=0;t<40;t++){const i=Math.floor(R()*N),sd=R()<.5?-1:1,d=d0+R()*(d1-d0),x=pts[i][0]+nrm[i][0]*d*sd,z=pts[i][1]+nrm[i][1]*d*sd;if(dTrack(x,z)[0]>d0-1&&!SX(x,z)&&!(T.cliffX&&T.cliffX(x,z))&&!(T.scX&&T.scX(x,z)))return[x,z,i,sd]}return null};
   const gable=(x,z,w,d,h,rh,col)=>{const a=[x-w/2,h,z-d/2],b=[x+w/2,h,z-d/2],c=[x+w/2,h,z+d/2],e=[x-w/2,h,z+d/2],r0=[x-w/2-.3,h+rh,z],r1=[x+w/2+.3,h+rh,z];
     G.quad(g,[a[0]-.3,h-.05,a[2]-.5],[b[0]+.3,h-.05,b[2]-.5],r1,r0,[0,.6,-.8],col,20);G.quad(g,[e[0]-.3,h-.05,e[2]+.5],r0.slice(),r1.slice(),[c[0]+.3,h-.05,c[2]+.5],[0,.6,.8],col,20);
@@ -867,7 +888,7 @@ function buildWorld(T,G){
       for(let i=0;i<m.v.length;i++){const p=m.v[i],n=m.n[i],q=m.c[i],col=q<8?PL[q]:K.pal[q-8].map(e=>e/255);g.v([x+(rx*p[0]+fx*p[2])*sc,p[1]*sc,z+(rz*p[0]+fz*p[2])*sc],[rx*n[0]+fx*n[2],n[1],rz*n[0]+fz*n[2]],col,20,[0,0])}for(let i=0;i<m.id.length;i++)g.i.push(o+m.id[i])};
     const TN=[[.93,.88,.78],[.8,.47,.36],[.88,.72,.5],[.62,.72,.8],[.72,.4,.33],[.9,.9,.88],[.66,.74,.62],[.95,.8,.62],[.55,.6,.7],[.83,.63,.55]],OB=[];
     const sat=(a,b)=>{for(const[q,w]of[[a,b],[b,a]])for(const ax of[[q.f[0],q.f[1]],[q.f[1],-q.f[0]]]){const hf=o=>Math.abs(o.f[0]*ax[0]+o.f[1]*ax[1])*o.hd+Math.abs(o.f[1]*ax[0]-o.f[0]*ax[1])*o.hw;if(Math.abs((q.x-w.x)*ax[0]+(q.z-w.z)*ax[1])>hf(q)+hf(w))return false}return true};
-    const fit=(x,z,f,hw,hd,clr)=>{const o={x,z,f,hw,hd};for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(dTrack(x+f[1]*hw*a+f[0]*hd*b,z-f[0]*hw*a+f[1]*hd*b)[0]<W+clr)return null;return OB.some(q=>sat(o,q))?null:o};
+    const fit=(x,z,f,hw,hd,clr)=>{const o={x,z,f,hw,hd};if(T.sc&&T.scD(x,z)<T.sc.w+Math.hypot(hw,hd)+1)return null;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(dTrack(x+f[1]*hw*a+f[0]*hd*b,z-f[0]*hw*a+f[1]*hd*b)[0]<W+clr)return null;return OB.some(q=>sat(o,q))?null:o};
     const okB=i=>{const j=((i%N)+N)%N;return j>20&&j<N-20&&!(j>=tun[0]-12&&j<=tun[1]+12)};let lt=-1;
     const row=(keys,s0,s1,o0,o1,gap,clr)=>[-1,1].forEach(sd=>{for(let i=22;i<N-20;){if(!okB(i)){i+=4;continue}const k=keys[Math.floor(Q()*keys.length)],d=K.m[k].d,sc=s0+Q()*(s1-s0),w=d[0]*sc,dp=d[2]*sc,j=i%N,f=[-nrm[j][0]*sd,-nrm[j][1]*sd],of=(W+o0+Q()*(o1-o0)+dp/2)*sd,x=pts[j][0]+nrm[j][0]*of,z=pts[j][1]+nrm[j][1]*of,o=fit(x,z,f,w/2+.6,dp/2+.6,clr);
         if(!o){i+=3;continue}OB.push(o);let t=Math.floor(Q()*TN.length);if(t===lt)t=(t+3)%TN.length;lt=t;put(k,x,z,f[0],f[1],sc,TN[t]);
@@ -1049,7 +1070,7 @@ function start(opts){
   zoneInit(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9),!!opts.stage||!!T.brake||!!T.mtn);
   if(T.mtn){const Hh=T.mtn.H;T.hy=i=>{i=clamp(i,0,N-1);const a=Math.floor(i),b=Math.min(N-1,a+1);return Hh[a]+(Hh[b]-Hh[a])*(i-a)};T.cw=W+1.9;mtnDrop(T)}
   if(T.dip){const h0=T.hy;T.hy=i=>h0(i)+(T.dip?T.dip.h(i):0)}
-  if(!opts.stage&&!T.brake&&!T.mtn)genObs(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9));T.tank=/^q-tank/.test((opts.sel||{}).t);T.blast=T.tank||((opts.sel||{}).t==="firetruck"&&((opts.sel||{}).a||[]).indexOf("water")>=0);if(T.env===3&&!opts.stage&&!T.brake)T.cw=W+8.4;if((T.env<=2&&!opts.stage&&!T.brake&&!T.mtn)&&typeof opts.seed==="number")mkShort(T);let parts=null;const RK=opts.rank==null?17:(opts.stage||T.brake)?Math.max(1,opts.rank):opts.rank;
+  if(!opts.stage&&!T.brake&&!T.mtn)genObs(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9));T.tank=/^q-tank/.test((opts.sel||{}).t);T.blast=T.tank||((opts.sel||{}).t==="firetruck"&&((opts.sel||{}).a||[]).indexOf("water")>=0);if(T.env===3&&!opts.stage&&!T.brake)T.cw=W+8.4;if((T.env<=2&&!opts.stage&&!T.brake&&!T.mtn)&&typeof opts.seed==="number")mkShort(T,opts.mp?rnd(opts.seed*31+5):Math.random);let parts=null;const RK=opts.rank==null?17:(opts.stage||T.brake)?Math.max(1,opts.rank):opts.rank;
   const root=document.createElement("div");root.id="rideov";root.innerHTML=`
 <style>
 #rideov{position:fixed;inset:0;z-index:99999;background:#9dd3f5;touch-action:none;-webkit-user-select:none;user-select:none;font:600 14px system-ui,-apple-system,sans-serif;color:#fff;overflow:hidden}
@@ -1297,8 +1318,8 @@ function start(opts){
       for(let k=0;k<cnt;k++){let a=0,ok=false;for(let t=0;t<40&&!ok;t++){a=Math.floor(i0+(k+Q()*.8)*(i1-i0)/cnt)+t*3;ok=a<i1+40&&!T.obs.some(o=>!o.dyn&&Math.abs(o.i-a)<14)&&!(a>=T.tun[0]-10&&a<=T.tun[1]+10)}if(!ok)continue;
         const o={dyn:true,kn:1,x:0,z:0,r:.55,i:a%N,vx:0,vz:0,g:700+k},q={ti:a,lat:(Q()*2-1)*hw,dir:Q()<.5?-1:1,v:.7+Q()*.6,hw,o,k:null};snakeAt(q,0);T.obs.push(o);snakes.push(q)}}
     props.length=0;if(T.sc&&!T.brake&&!opts.stage){const sc=T.sc,dx=sc.x1-sc.x0,dz=sc.z1-sc.z0,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,px=-uz,pz=ux,cx=sc.x0+ux*4.2,cz=sc.z0+uz*4.2,ia=sc.a+2;
-      for(let m=0;m<5;m++){const l=(m-2)*1.5,o={dyn:true,kn:2,x:cx+px*l,z:cz+pz*l,r:.85,i:ia,vx:0,vz:0,g:400+m};T.obs&&T.obs.push(o);props.push({o,id:"crate",m,x:o.x,y:0,z:o.z,h:Math.atan2(ux,uz)+(R()-.5)*.25,k:null})}
-      for(let m=0;m<4;m++){const l=(m-1.5)*1.5;props.push({o:null,id:"crate",top:m,x:cx+px*l,y:1.4,z:cz+pz*l,h:Math.atan2(ux,uz)+(R()-.5)*.35,k:null})}}
+      for(let m=0;m<7;m++){const l=(m-3)*1.55,o={dyn:true,kn:2,x:cx+px*l,z:cz+pz*l,r:.85,i:ia,vx:0,vz:0,g:400+m};T.obs&&T.obs.push(o);props.push({o,id:"crate",m,x:o.x,y:0,z:o.z,h:Math.atan2(ux,uz)+(R()-.5)*.25,k:null})}
+      for(let m=0;m<6;m++){const l=(m-2.5)*1.55;props.push({o:null,id:"crate",top:m,x:cx+px*l,y:1.4,z:cz+pz*l,h:Math.atan2(ux,uz)+(R()-.5)*.35,k:null})}}
     if(T.env===2&&window.HOL&&T.obs&&!T.brake&&!opts.stage){const Q=rnd(331+(typeof T.seed==="number"?T.seed:6));let prev=1;
       for(let a=80+Math.floor(Q()*20),n=0;a<N-70&&n<10;a+=4){if((a>=T.tun[0]-14&&a<=T.tun[1]+14)||T.inZ(a,14)||Math.abs(T.curv[a])>.015||(T.bridge!=null&&Math.abs(a-T.bridge)<22)||(T.og||[]).some(o=>Math.abs(o.i-a)<13))continue;
         prev=-prev;const sd=prev,lat=sd*(W-1.5-Q()*1.6),p=posAt(a,lat),o={dyn:true,kn:2,x:p.x,z:p.z,r:.75,i:a,vx:0,vz:0,g:600+n};T.obs.push(o);
