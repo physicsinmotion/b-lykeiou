@@ -542,7 +542,7 @@ function buildWorld(T,G){
   /* οδόστρωμα (δύο κομμάτια για να μην ξεπερνάμε τα 65k) */
   ribbon(-W,W,0,21,null,i=>i*SP,0,N);
   /* κράσπεδα */
-  const curb=i=>(T.env|0)===1?(Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14]):(Math.floor(i/4)%2)?[.95,.95,.95]:[.86,.12,.18];
+  const curb=i=>(T.env|0)===0?(Math.floor(i/3)%2?[.13,.24,.06]:[.15,.27,.07]):(T.env|0)===1?(Math.floor(i/3)%2?[.5,.31,.16]:[.46,.28,.14]):(Math.floor(i/4)%2)?[.95,.95,.95]:[.86,.12,.18];
   ribbon(W,W+1.4,.012,20.3,curb,null,0,N);ribbon(-W-1.4,-W,.012,20.3,curb,null,0,N);
   /* έδαφος */
   {const gq=(x0,z0,x1,z1)=>{if(g.p.length/3>60000)push();const o=g.p.length/3;[[x0,-.06,z0],[x1,-.06,z0],[x1,-.06,z1],[x0,-.06,z1]].forEach(p=>g.v(p,[0,1,0],[0,0,0],22,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)};
@@ -555,9 +555,9 @@ function buildWorld(T,G){
   push();
   /* προστατευτικά */
   const wall=(side,i0,i1)=>{const o=g.p.length/3,off=side*(W+2.9);let n=0;
-    for(let i=i0;i<=i1;i++){const j=((i%N)+N)%N,P=pts[j],Nr=nrm[j],top=(Math.floor(i/6)%2)?[.95,.95,.95]:[.86,.12,.18];
-      g.v([P[0]+Nr[0]*off,0,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],[.35,.36,.4],20,[0,0]);g.v([P[0]+Nr[0]*off,.55,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],top,20,[0,0]);
-      g.v([P[0]+Nr[0]*off,.55,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],[.78,.8,.84],20,[0,0]);g.v([P[0]+Nr[0]*off,1.0,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],[.8,.82,.86],20,[0,0]);n++}
+    for(let i=i0;i<=i1;i++){const j=((i%N)+N)%N,P=pts[j],Nr=nrm[j],wd=(T.env|0)===0,top=wd?(Math.floor(i/3)%2?[.46,.29,.13]:[.54,.35,.17]):(Math.floor(i/6)%2)?[.95,.95,.95]:[.86,.12,.18];
+      g.v([P[0]+Nr[0]*off,0,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],wd?[.3,.19,.09]:[.35,.36,.4],20,[0,0]);g.v([P[0]+Nr[0]*off,.55,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],top,20,[0,0]);
+      g.v([P[0]+Nr[0]*off,.55,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],wd?[.6,.4,.2]:[.78,.8,.84],20,[0,0]);g.v([P[0]+Nr[0]*off,1.0,P[1]+Nr[1]*off],[-Nr[0]*side,0,-Nr[1]*side],wd?[.66,.45,.23]:[.8,.82,.86],20,[0,0]);n++}
     for(let i=0;i<n-1;i++){const q=o+i*4;[0,2].forEach(k=>g.i.push(q+k,q+k+1,q+k+4,q+k+1,q+k+5,q+k+4))}};
   [[wallL,-1],[wallR,1]].forEach(([arr,side])=>{let a=-1;for(let i=0;i<=N;i++){const on=i<N&&arr[i]&&!(i>=tun[0]-4&&i<=tun[1]+4)&&!inZ(i,3);if(on&&a<0)a=i;if(!on&&a>=0){if(i-1>a)wall(side,a,i-1);a=-1}}});
   chk();
@@ -1192,7 +1192,7 @@ function start(opts){
   const saveV=()=>{try{localStorage.setItem("pim_ride_vol",JSON.stringify({v:vol,m:muted?1:0}))}catch(_){}};
   const cam={e:[0,3,-8],t:[0,1,0],fov:.84};
   const skid={g:new G3.Geo(),dirty:false};const skSeg=[];let lastW=null;
-  let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
+  let dAcc=0;const puffs=[],drv={parts:[],env:T.mtn?Object.assign({},ENVD[1],{id:1.2}):(T.env|0)===0?Object.assign({},ENVD[0],{id:.1}):ENVD[T.env],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.6/(window.devicePixelRatio||1)+.2),rsMax:1,tick:null};
   /* v217d: κίνηση στη σκηνή: αυτοκίνητα, πεζοί, πουλιά */
   const TRM=!opts.stage&&!T.brake,mkG=()=>new G3.Geo(),Bx=(g,x,y,z,sx,sy,sz,c,k)=>G3.box(g,x,y,z,sx,sy,sz,c,k||20);
   const carGeo=c=>{const g=mkG();Bx(g,0,.65,0,4.2,.6,1.8,c);Bx(g,-.3,1.2,0,2.3,.55,1.6,[c[0]*.55+.2,c[1]*.55+.25,c[2]*.55+.3]);[-.6,.6].forEach(b=>{Bx(g,2.1,.6,b,.1,.2,.35,[1,.95,.7],4);Bx(g,-2.1,.7,b*1.15,.1,.22,.3,[.9,.1,.1],4)});[[1.35,-.95],[-1.35,-.95],[1.35,.95],[-1.35,.95]].forEach(([a,b])=>G3.cyl(g,[a,.32,b],[a,.32,b+Math.sign(b)*.2],.32,.32,[.05,.05,.06],20,6));return g};
@@ -1382,7 +1382,7 @@ function start(opts){
 
   /* κίνηση καμερας + εφέ */
   let ck=1,camP=null,camH=s.h,shk=0,running=false,gstate="ld",cdT=0,rsAcc=0;const rr=rnd(7);
-  const DIRT=(T.env|0)===1,PMAX=DIRT?64:26;const spawnPuff=(x,z,c,a,r)=>{if(puffs.length>=PMAX)puffs.shift();puffs.push({x,y:.25+((T.dip||T.mtn)?T.hy(s.idx):0),z,vy:.7+rr()*.8,vx:(rr()-.5)*1.2,vz:(rr()-.5)*1.2,r,gr:1.8+rr()*1.4,a,a0:a,c,life:0,max:.9+rr()*.5})};
+  const DIRT=(T.env|0)<2,PMAX=DIRT?64:26;const spawnPuff=(x,z,c,a,r)=>{if(puffs.length>=PMAX)puffs.shift();puffs.push({x,y:.25+((T.dip||T.mtn)?T.hy(s.idx):0),z,vy:.7+rr()*.8,vx:(rr()-.5)*1.2,vz:(rr()-.5)*1.2,r,gr:1.8+rr()*1.4,a,a0:a,c,life:0,max:.9+rr()*.5})};
   const addSkid=()=>{const wx=bb.x0*.62,hz=Math.max(.7,bb.z1*.82),sn=Math.sin(s.h),cs=Math.cos(s.h);
     const pL=[s.x+sn*wx+cs*hz,s.z+cs*wx-sn*hz],pR=[s.x+sn*wx-cs*hz,s.z+cs*wx+sn*hz];
     if(lastW&&s.skid&&!T.mtn&&!(T.dip&&drv.shx)){[[lastW[0],pL],[lastW[1],pR]].forEach(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1,nx=-dz/m*.1,nz=dx/m*.1;skSeg.push([a[0]-nx,a[1]-nz,a[0]+nx,a[1]+nz,b[0]+nx,b[1]+nz,b[0]-nx,b[1]-nz,clamp(s.slip/6,.3,.8)])});if(skSeg.length>2400)skSeg.splice(0,skSeg.length-2400);skid.dirty=true;skid.pend=true}
@@ -1862,7 +1862,7 @@ function start(opts){
     if(running&&inp.gas>0&&v<4&&Math.random()<.4)spawnPuff(s.x+sn*bb.x0,s.z+cs*bb.x0,[.8,.8,.82],.3,.5);
     for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.life+=dt;if(q.life>q.max){puffs.splice(i,1);continue}q.y+=q.vy*dt;q.x+=q.vx*dt;q.z+=q.vz*dt;q.r+=q.gr*dt;q.a=q.a0*(1-q.life/q.max)}
     /* σκόνη χωματόδρομου από τις πίσω ρόδες */
-    if(DIRT&&v>3&&running&&!(s.air>0)){const hz=Math.max(.45,bb.z1*.72),f=clamp(v/s.vm,0,1);dAcc+=dt*(12+34*f+(s.skid?18:0));while(dAcc>=1){dAcc-=1;const q=Math.random()<.5?-1:1,d=Math.random()*.2;spawnPuff(s.x+sn*bb.x0*.95+cs*hz*q,s.z+cs*bb.x0*.95-sn*hz*q,[.74+d*.3,.55+d*.3,.33+d*.25],.42+.3*f,.55+.3*f);const u=puffs[puffs.length-1];u.vx=s.vx*.55+(Math.random()-.5)*2.4;u.vz=s.vz*.55+(Math.random()-.5)*2.4;u.vy=.5+Math.random()*1.1+f*.6;u.gr=2.4+Math.random()*2;u.max=.8+Math.random()*.7}}
+    if(DIRT&&v>3&&running&&!(s.air>0)){const hz=Math.max(.45,bb.z1*.72),f=clamp(v/s.vm,0,1);dAcc+=dt*(12+34*f+(s.skid?18:0));while(dAcc>=1){dAcc-=1;const q=Math.random()<.5?-1:1,d=Math.random()*.2;spawnPuff(s.x+sn*bb.x0*.95+cs*hz*q,s.z+cs*bb.x0*.95-sn*hz*q,(T.env|0)===0?[.5+d*.3,.38+d*.25,.24+d*.2]:[.74+d*.3,.55+d*.3,.33+d*.25],(T.env|0)===0?.28+.2*f:.42+.3*f,.55+.3*f);const u=puffs[puffs.length-1];u.vx=s.vx*.55+(Math.random()-.5)*2.4;u.vz=s.vz*.55+(Math.random()-.5)*2.4;u.vy=.5+Math.random()*1.1+f*.6;u.gr=2.4+Math.random()*2;u.max=.8+Math.random()*.7}}
     /* φάντασμα */
     if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=s.t/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;let gy=0;if(T.mtn){let bd=1e18;const c=drv.gi||8;for(let d=-30;d<=30;d++){const q=clamp(c+d,0,N-1),m=(T.pts[q][0]-gx)**2+(T.pts[q][1]-gz)**2;if(m<bd){bd=m;drv.gi=q}}gy=T.hy(drv.gi)}drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
     if(drv.rival&&stg){const X=RV.d0+RV.u*s.t,q=stg.q0+X/T.SP,i0=Math.floor(q),f=q-i0,A=T.pts[i0%N],B2=T.pts[(i0+1)%N],tn=T.tan[i0%N],nr=T.nrm[i0%N],rv=drv.rival;
