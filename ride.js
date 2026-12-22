@@ -1,7 +1,7 @@
 /* ride.js — «Go for a ride»: βόλτα με το όχημά σου (φορτώνεται μόνο όταν πατηθεί το κουμπί) */
 (function(){
 "use strict";
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrapPi=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wrapPi=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
 const sgn=x=>x<0?-1:1;
 /* ============ ΠΙΣΤΑ ============ */
 const W=7,N=720;
@@ -2008,7 +2008,7 @@ function start(opts){
     };
   G={close,state:s,inp,drv,T,setAuto:v=>{auto=v},finish};
   const need=[];if(!window.NAT)need.push("nat.js?v=203");{const e=T.env|0;if(!aniGet(ANISP[e][0]))need.push("ani"+e+".js?v=1")}if((T.env|0)===1&&!aniGet("snake"))need.push("anisn.js?v=1");if((T.env|0)>=3&&!(window.ANI&&window.ANI.P))need.push("peds.js?v=2");if((T.env|0)===3&&!T.brake&&!opts.stage&&!window.CIT)need.push("bld.js?v=1");if((T.env|0)===2&&!T.brake&&!opts.stage&&!window.HOL)need.push("hol.js?v=1");if((T.env|0)===0&&!T.brake&&!opts.stage&&!window.SEA)need.push("sea.js?v=1");if(STG&&STG.k===3&&!window.ARC)need.push("arc.js?v=204");
-  const ld=i=>{if(i>=need.length){setTimeout(go,30);return}const sc=document.createElement("script");sc.src=need[i];sc.onload=()=>ld(i+1);sc.onerror=()=>{if(/nat|ani|peds|bld|hol|sea/.test(need[i])||(/arc/.test(need[i])&&!STG))ld(i+1);else $("rv-lt").textContent="Δεν φορτώθηκε το άρμα. Έλεγξε τη σύνδεσή σου."};document.head.appendChild(sc)};ld(0);
+  const ld=i=>{if(i>=need.length){setTimeout(go,30);return}const sc=document.createElement("script");sc.src=need[i];sc.onload=()=>{sc.onload=sc.onerror=null;ld(i+1)};sc.onerror=()=>{sc.onload=sc.onerror=null;if(/nat|ani|peds|bld|hol|sea/.test(need[i])||(/arc/.test(need[i])&&!STG))ld(i+1);else $("rv-lt").textContent="Δεν φορτώθηκε το άρμα. Έλεγξε τη σύνδεσή σου."};document.head.appendChild(sc)};ld(0);
   return G;
 }
 window.RIDE={start,fmt,get cur(){return G}};
