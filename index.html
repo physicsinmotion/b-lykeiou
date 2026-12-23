@@ -674,7 +674,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v183";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v184";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2923,8 +2923,8 @@ COMP.ai={n:"Κβάντο",g:"Κβάντο",card:["_a",0],gate:()=>totXP()>=VOICX
 const PWR=id=>id==="ai";
 const COLEG={};
 const coGot=id=>{const c=COMP[id];if(!c)return false;if(c.gate){try{return!!c.gate()}catch(e){return false}}try{const q=qget(),a=q[c.card[0]],l=COLEG[id]&&q[COLEG[id]];return!!(a&&a.b)||!!(l&&l.b)}catch(e){return false}};
-/* επίπεδο πλοήγησης 1–5 στις πίστες: όσο πιο μακριά ο κόσμος του, τόσο πιο στοχευμένες οδηγίες (Κβάντο 3) */
-const coLv=id=>{try{const c=COMP[id];if(!c)return 0;const k=Object.keys(WORLDS),i=k.indexOf(c.card[0]);return i<0?3:1+Math.round(i/Math.max(1,k.length-1)*4)}catch(e){return 1}};
+/* επίπεδο πλοήγησης 1–5 στις πίστες: όσο πιο μακριά ο κόσμος του, τόσο πιο στοχευμένες οδηγίες (Κβάντο 1, φυσικοί 2–5) */
+const coLv=id=>{try{const c=COMP[id];if(!c)return 0;const k=Object.keys(WORLDS),i=k.indexOf(c.card[0]);return i<0?1:2+Math.round(i/Math.max(1,k.length-1)*3)}catch(e){return 1}};
 const COLVT=["","λέει πού στρίβει ο δρόμος","λέει και σε πόσα μέτρα","ξεχωρίζει τις κλειστές στροφές και προβλέπει την επόμενη","λέει πότε να φρενάρεις, ανηφόρες και ευθείες","δίνει ταχύτητα για κάθε στροφή και προειδοποιεί για εμπόδια"];
 const coFor=w=>Object.keys(COMP).find(k=>COMP[k].card[0]===w)||"";
 /* βόλτα (Go for a ride) */
