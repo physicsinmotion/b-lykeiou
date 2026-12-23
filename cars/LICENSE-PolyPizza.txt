@@ -16,3 +16,4 @@
 Σπορ Coupé, Αγροτικό 4x4, Βαρύ φορτηγό (απλά και θωρακισμένα): Quaternius (https://poly.pizza), άδεια CC0.
 Τανκ (4): Quaternius, Animated Tank Pack (https://poly.pizza), άδεια CC0.
 Φίδι (Snake): Quaternius, CC0, poly.pizza
+Διαστημικό ρόβερ (Rover): Quaternius, poly.pizza. Χρώματα τροποποιημένα.
