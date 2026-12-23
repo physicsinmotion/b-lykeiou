@@ -636,7 +636,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v173";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v174";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1685,7 +1685,7 @@ function quest(){setBg("bol");$.innerHTML=`<i data-bar="qm" style="display:none"
  $.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>enter(b,UG(b.dataset.w),()=>world(b.dataset.w)));$$("bk").onclick=home;bindTgl()}
 const SHCLASS="Β΄ ΛΥΚΕΙΟΥ",SHURL="physicsinmotion.github.io/b-lykeiou";
 /* ---- Κάρτα νίκης για story / Viber (χωρίς επώνυμο: μόνο το ψευδώνυμο, αν υπάρχει) ---- */
-const SH_DUR=7.5,SH_CY=-.65,SH_PY=2.0;
+const SH_DUR=7.5,SH_CY=-.65,SH_PY=1.15;
 function shRig(o,wd,ht){return new Promise(res=>{const h=document.createElement("div");h.className="shh";h.style.cssText=`position:fixed;left:0;top:0;width:${wd}px;height:${ht}px;opacity:.01;pointer-events:none;z-index:0`;document.body.appendChild(h);
  let m=null,done=false;const sel=carSel();const fin=()=>{if(done)return;done=true;setTimeout(()=>res({m,h,end(){try{m.destroy&&m.destroy()}catch(e){}h.remove()}}),500)};
  try{m=G3.mount(h,sel,carC(),carNum(),Object.assign({keep:1,still:1,nofloor:1,onReady:fin},o));if(!m){h.remove();return res(null)}m.cv.style.cssText="position:absolute;inset:0;width:100%;height:100%";if(o.portrait||G3.GLBT[sel.t]==null)fin();setTimeout(fin,4000)}catch(e){h.remove();res(null)}})}
@@ -2018,142 +2018,6 @@ function prism(g,pts2,z0,z1,col,k,place){/* extrude 2D polygon (convex-ish fan) 
 /* ---------- 3D συνοδηγοί (καρτούν, low-poly, ίδιο στυλ με τα οχήματα) ---------- */
 function cyl(g,a,b,r0,r1,col,k,seg){seg=seg||10;const d=nrm(sub(b,a)),u=nrm(crs(d,Math.abs(d[1])<.9?[0,1,0]:[1,0,0])),w=crs(d,u),R=[];
  [[a,r0],[b,r1]].forEach(([c,r])=>{const ring=[];for(let j=0;j<seg;j++){const t=2*Math.PI*j/seg,cs=Math.cos(t),sn=Math.sin(t);ring.push([c[0]+r*(u[0]*cs+w[0]*sn),c[1]+r*(u[1]*cs+w[1]*sn),c[2]+r*(u[2]*cs+w[2]*sn)])}R.push(ring)});grid(g,R,true,()=>[k,col])}
-const FIG={
- galileo:{skin:"#f1bf9b",robe:"#4a2431",hair:"#cfc9bd",
-  build(B,H,C,PB,PH){
-   /* κεφάλι: γενειάδα, μουστάκι, μαλλιά στα πλάγια, καπέλο */
-   sphere(H,.15,.52,0,.17,.2,.21,C("#d6d1c6"),2,10);sphere(H,.27,.62,.07,.07,.04,.06,C("#d6d1c6"),2,8);sphere(H,.27,.62,-.07,.07,.04,.06,C("#d6d1c6"),2,8);
-   sphere(H,-.04,.72,.26,.1,.14,.08,C("#cfc9bd"),2,8);sphere(H,-.04,.72,-.26,.1,.14,.08,C("#cfc9bd"),2,8);sphere(H,-.16,.7,0,.12,.16,.2,C("#cfc9bd"),2,8);
-   sphere(H,-.02,.99,0,.31,.1,.31,C("#6a1f30"),2,12);sphere(H,-.04,1.07,.03,.2,.06,.2,C("#6a1f30"),2,10);cyl(PH,[-.12,1.08,-.12],[-.3,1.34,-.3],.012,.012,C("#f3efe6"),2,5);sphere(PH,-.3,1.35,-.3,.04,.05,.04,C("#f3efe6"),2,6);
-   /* τηλεσκόπιο στο χέρι */
-   cyl(PB,[.12,.2,.3],[.3,.5,.46],.07,.06,C("#4a2431"),2,8);sphere(PB,.3,.5,.46,.07,.07,.07,C("#f1bf9b"),2,8);
-   cyl(PB,[.22,.42,.46],[.62,1.18,.62],.06,.085,C("#8a5a2b"),2,10);cyl(PB,[.58,1.1,.6],[.66,1.26,.64],.09,.1,C("#e0b441"),3,10);cyl(PB,[.2,.38,.45],[.26,.48,.47],.065,.065,C("#e0b441"),3,10)}},
- newton:{skin:"#f4c7a6",robe:"#27345a",hair:"#f2f2f6",
-  build(B,H,C,PB,PH){
-   const W=C("#f4f4f8");
-   sphere(H,-.12,.7,0,.27,.34,.36,W,2,12);sphere(H,0,.95,0,.27,.13,.27,W,2,10);sphere(H,.1,.88,.2,.1,.12,.1,W,2,8);sphere(H,.1,.88,-.2,.1,.12,.1,W,2,8);
-   [[.0,.6,.3],[-.1,.45,.31],[-.2,.34,.28],[.0,.6,-.3],[-.1,.45,-.31],[-.2,.34,-.28],[-.28,.5,0],[-.26,.34,.12],[-.26,.34,-.12]].forEach(p=>sphere(H,p[0],p[1],p[2],.13,.13,.13,W,2,8));
-   sphere(B,.12,.4,0,.1,.09,.13,C("#ffffff"),2,8);sphere(B,.2,.3,0,.05,.12,.07,C("#ffffff"),2,6);
-   [.22,.1].forEach(y=>sphere(B,.22,y,0,.03,.03,.03,C("#e0b441"),3,6));
-   /* μήλο στο υψωμένο χέρι */
-   cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C("#27345a"),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C("#f4c7a6"),2,8);
-   sphere(PB,.34,.72,-.48,.12,.11,.12,C("#e23b3b"),2,10);sphere(PB,.31,.68,-.42,.04,.04,.04,C("#ff9a9a"),2,6);cyl(PB,[.34,.82,-.48],[.35,.9,-.48],.012,.012,C("#6b3d1f"),2,5);sphere(PB,.4,.87,-.44,.06,.015,.035,C("#4caf50"),2,6)}},
- archimedes:{skin:"#e8b78e",robe:"#efe8d2",hair:"#e6e3dc",
-  build(B,H,C,PB,PH){
-   const W=C("#e6e3dc");
-   /* γενειάδα, μουστάκι, μαλλιά στα πλάγια (φαλακρή κορφή) */
-   sphere(H,.14,.5,0,.18,.22,.22,W,2,10);sphere(H,.27,.62,.07,.07,.04,.06,W,2,8);sphere(H,.27,.62,-.07,.07,.04,.06,W,2,8);
-   sphere(H,-.04,.74,.25,.1,.15,.09,W,2,8);sphere(H,-.04,.74,-.25,.1,.15,.09,W,2,8);sphere(H,-.17,.7,0,.12,.17,.21,W,2,8);
-   /* γαλάζια ζώνη στο χιτώνα */
-   sphere(B,0,.2,0,.265,.06,.375,C("#3a6ea5"),2,12);sphere(B,.0,.36,.22,.12,.05,.12,C("#3a6ea5"),2,8);
-   /* χρυσό στεφάνι (η περίφημη κορώνα) στο υψωμένο χέρι */
-   cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C("#efe8d2"),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C("#e8b78e"),2,8);
-   for(let k=0;k<12;k++){const a=Math.PI*2*k/12,z=-.48+.14*Math.cos(a),y=.8+.14*Math.sin(a);sphere(PB,.34,y,z,.05,.05,.05,C("#e8b923"),3,6);
-    if(k%2===0){sphere(PB,.34,.8+.22*Math.sin(a),-.48+.22*Math.cos(a),.034,.034,.034,C("#d6303a"),3,5)}}}},
- joule:{skin:"#f0c4a0",robe:"#2d2a36",hair:"#6b4423",brow:"#6b4423",
-  build(B,H,C,PB,PH){
-   const Hr=C("#6b4423"),Sb=C("#7a5230");
-   /* μαλλιά με χωρίστρα + φαβορίτες (βικτωριανό στυλ) */
-   sphere(H,-.06,.9,0,.27,.15,.29,Hr,2,12);sphere(H,.05,.97,.1,.15,.08,.14,Hr,2,8);sphere(H,-.17,.74,0,.13,.19,.25,Hr,2,8);
-   [-1,1].forEach(z=>{sphere(H,.08,.62,z*.22,.1,.18,.055,Sb,2,8);sphere(H,.17,.55,z*.2,.07,.07,.05,Sb,2,8);sphere(H,.27,.62,z*.07,.07,.04,.06,Sb,2,8)});
-   /* παπιγιόν */
-   box(B,.2,.4,0,.035,.035,.1,C("#9b2335"),2);sphere(B,.2,.4,0,.03,.03,.03,C("#7a1c2a"),2,6);
-   /* θερμόμετρο στο υψωμένο χέρι (πείραμα Joule) */
-   cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C("#2d2a36"),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C("#f0c4a0"),2,8);
-   cyl(PB,[.32,.58,-.46],[.36,1.1,-.5],.048,.048,C("#dff0ff"),3,8);cyl(PB,[.32,.6,-.46],[.35,.92,-.49],.026,.026,C("#e23b3b"),3,6);sphere(PB,.32,.58,-.46,.075,.075,.075,C("#e23b3b"),3,8);sphere(PB,.36,1.11,-.5,.048,.048,.048,C("#dff0ff"),3,6)}}
-};
-const GLS=(H,C,col)=>{[-1,1].forEach(z=>{for(let k=0;k<14;k++){const a=Math.PI*2*k/14;sphere(H,.3,.76+.072*Math.cos(a),z*.1+.072*Math.sin(a),.014,.014,.014,C(col),3,4)}});box(H,.3,.77,0,.01,.01,.03,C(col),3)};
-/* νέοι συνοδηγοί */
-const HND=(PB,C,robe,skin)=>{cyl(PB,[.1,.2,-.3],[.3,.5,-.44],.07,.06,C(robe),2,8);sphere(PB,.3,.52,-.44,.07,.07,.07,C(skin),2,8)};
-const STACHE=(H,c)=>[1,-1].forEach(z=>sphere(H,.27,.63,z*.07,.07,.035,.08,c,2,8));
-FIG.huygens={skin:"#f0c4a0",robe:"#5a2a3a",hair:"#6b4326",brow:"#5a361e",build(B,H,C,PB,PH){const h=C("#6b4326");
- sphere(H,-.08,.88,0,.29,.18,.31,h,2,12);[-1,1].forEach(z=>{[[-.02,.78,.28,.11],[-.06,.62,.3,.12],[-.08,.46,.31,.12],[-.1,.3,.3,.11]].forEach(p=>sphere(H,p[0],p[1],z*p[2],p[3],p[3],p[3],h,2,8))});sphere(H,-.17,.64,0,.17,.3,.27,h,2,10);STACHE(H,h);
- box(B,.22,.4,0,.03,.12,.14,C("#fbfaf6"),2);HND(PB,C,"#5a2a3a","#f0c4a0");
- /* ρολόι με εκκρεμές */
- box(PB,.34,.82,-.48,.09,.24,.18,C("#8a5a2b"),2);sphere(PB,.39,.86,-.48,.02,.07,.07,C("#fbfaf6"),2,10);cyl(PB,[.36,.7,-.48],[.38,.52,-.54],.008,.008,C("#e0b441"),3,5);sphere(PB,.38,.51,-.545,.045,.045,.045,C("#e0b441"),3,8)}};
-FIG.descartes={skin:"#f0c4a0",robe:"#15161c",hair:"#2a1d18",brow:"#2a1d18",build(B,H,C,PB,PH){const h=C("#2a1d18");
- sphere(H,-.06,.89,0,.28,.17,.3,h,2,12);sphere(H,.13,.96,0,.13,.07,.25,h,2,8);[-1,1].forEach(z=>sphere(H,-.06,.58,z*.27,.12,.3,.09,h,2,8));sphere(H,-.18,.62,0,.14,.32,.26,h,2,10);STACHE(H,h);sphere(H,.25,.5,0,.045,.07,.04,h,2,8);
- sphere(B,.16,.4,0,.12,.07,.2,C("#fbfaf6"),2,10);HND(PB,C,"#15161c","#f0c4a0");
- /* άξονες συντεταγμένων */
- cyl(PB,[.32,.56,-.5],[.32,1.04,-.5],.016,.016,C("#fbfaf6"),3,6);cyl(PB,[.32,.6,-.5],[.32,.6,-.92],.016,.016,C("#fbfaf6"),3,6);cyl(PB,[.32,1.02,-.5],[.32,1.12,-.5],.04,.002,C("#fbfaf6"),3,6);cyl(PB,[.32,.6,-.9],[.32,.6,-1.0],.04,.002,C("#fbfaf6"),3,6);
- sphere(PB,.32,.82,-.7,.045,.045,.045,C("#e23b3b"),2,8)}};
-FIG.boltzmann={skin:"#f0c4a0",robe:"#2b3140",hair:"#4a3426",brow:"#4a3426",build(B,H,C,PB,PH){const h=C("#4a3426");
- sphere(H,-.06,.88,0,.27,.16,.29,h,2,12);sphere(H,-.15,.7,0,.14,.2,.28,h,2,10);sphere(H,.14,.46,0,.19,.23,.24,h,2,10);[-1,1].forEach(z=>sphere(H,.04,.6,z*.22,.1,.17,.07,h,2,8));STACHE(H,h);GLS(H,C,"#c9a23a");
- HND(PB,C,"#2b3140","#f0c4a0");
- /* μόρια αερίου */
- [[.34,.74,-.48,.09,"#22D3EE"],[.3,.95,-.6,.06,"#a3e635"],[.36,.92,-.38,.055,"#ff7a6b"],[.3,.72,-.68,.05,"#ffc857"],[.34,1.1,-.48,.045,"#c084fc"]].forEach(p=>sphere(PB,p[0],p[1],p[2],p[3],p[3],p[3],C(p[4]),3,8))}};
-FIG.carnot={skin:"#f0c4a0",robe:"#1f3a6b",hair:"#3b2a20",brow:"#3b2a20",build(B,H,C,PB,PH){const h=C("#3b2a20");
- sphere(H,-.05,.86,0,.28,.19,.29,h,2,12);sphere(H,.12,.98,.04,.15,.09,.2,h,2,10);sphere(H,-.13,.68,0,.18,.2,.28,h,2,10);
- box(B,.14,.46,0,.14,.09,.22,C("#a01e2c"),2);[.3,.18,.06].forEach(y=>[-1,1].forEach(z=>sphere(B,.25,y,z*.08,.025,.025,.025,C("#e0b441"),3,6)));[-1,1].forEach(z=>sphere(B,0,.36,z*.33,.09,.04,.08,C("#e0b441"),3,8));
- HND(PB,C,"#1f3a6b","#f0c4a0");
- /* φλόγα (κινητήρια δύναμη της φωτιάς) */
- cyl(PB,[.32,.56,-.48],[.32,.7,-.48],.1,.11,C("#3a3f4a"),2,10);sphere(PB,.32,.8,-.48,.09,.11,.09,C("#ff7a1a"),3,8);cyl(PB,[.32,.84,-.48],[.34,1.08,-.48],.075,.002,C("#ff9e2c"),3,8);sphere(PB,.35,.82,-.48,.05,.08,.05,C("#ffd23a"),3,6)}};
-FIG.coulomb={skin:"#f0c4a0",robe:"#244e7a",hair:"#e8e6e0",brow:"#9a958c",build(B,H,C,PB,PH){const h=C("#e8e6e0");
- sphere(H,-.07,.9,0,.29,.17,.3,h,2,12);[-1,1].forEach(z=>[[-.02,.74],[-.04,.63]].forEach(p=>cyl(H,[p[0]-.07,p[1],z*.29],[p[0]+.09,p[1],z*.29],.055,.055,h,2,8)));sphere(H,-.2,.66,0,.14,.22,.25,h,2,10);cyl(H,[-.26,.58,0],[-.34,.3,0],.07,.04,h,2,8);sphere(H,-.3,.52,0,.06,.05,.12,C("#15161c"),2,6);
- box(B,.22,.36,0,.03,.15,.1,C("#fbfaf6"),2);HND(PB,C,"#244e7a","#f0c4a0");
- /* ζυγός στρέψης */
- cyl(PB,[.32,.56,-.56],[.32,1.14,-.56],.012,.012,C("#e0b441"),3,6);cyl(PB,[.32,1.06,-.36],[.32,1.06,-.76],.016,.016,C("#8a5a2b"),2,6);sphere(PB,.32,1.06,-.36,.07,.07,.07,C("#e23b3b"),3,10);sphere(PB,.32,1.06,-.78,.07,.07,.07,C("#2f6fdc"),3,10)}};
-FIG.hooke={skin:"#eebd98",robe:"#3f4a2c",hair:"#8a5a32",brow:"#6b4326",build(B,H,C,PB,PH){const h=C("#8a5a32");
- sphere(H,-.07,.89,0,.28,.17,.3,h,2,12);[-1,1].forEach(z=>sphere(H,-.08,.54,z*.28,.11,.34,.08,h,2,8));sphere(H,-.19,.56,0,.13,.38,.27,h,2,10);
- sphere(B,.17,.42,0,.09,.06,.15,C("#fbfaf6"),2,10);HND(PB,C,"#3f4a2c","#eebd98");
- /* ελατήριο με βαρίδι */
- let q=[.32,1.16,-.48];for(let i=1;i<=64;i++){const t=i/64*Math.PI*12,n=[.32+.08*Math.cos(t),1.16-i*.0075,-.48+.08*Math.sin(t)];cyl(PB,q,n,.014,.014,C("#cfd6e0"),3,5);q=n}
- box(PB,.32,.62,-.48,.14,.12,.14,C("#e0b441"),3)}};
-FIG.euler={skin:"#f0c4a0",robe:"#6a2f2a",hair:"#cfc9bd",brow:"#9a958c",build(B,H,C,PB,PH){const c=C("#e9e2d0");
- sphere(H,-.05,.92,0,.3,.16,.31,c,2,12);sphere(H,-.12,1.02,0,.2,.11,.22,c,2,10);cyl(H,[-.2,1.0,-.14],[-.36,.74,-.24],.08,.03,c,2,8);
- sphere(B,.16,.42,0,.09,.07,.17,C("#fbfaf6"),2,10);HND(PB,C,"#6a2f2a","#f0c4a0");
- /* τροχός (στερεό σώμα) */
- cyl(PB,[.3,.84,-.66],[.37,.84,-.66],.05,.05,C("#3a3f4a"),2,10);for(let k=0;k<24;k++){const a=k/24*Math.PI*2,b=(k+1)/24*Math.PI*2;cyl(PB,[.33,.84+.24*Math.sin(a),-.66+.24*Math.cos(a)],[.33,.84+.24*Math.sin(b),-.66+.24*Math.cos(b)],.03,.03,C("#22D3EE"),3,6)}
- for(let k=0;k<6;k++){const a=k/6*Math.PI*2;cyl(PB,[.33,.84,-.66],[.33,.84+.23*Math.sin(a),-.66+.23*Math.cos(a)],.012,.012,C("#cfd6e0"),3,5)}}};
-FIG.hertz={skin:"#f0c4a0",robe:"#1f2433",hair:"#2a1d18",brow:"#2a1d18",build(B,H,C,PB,PH){const h=C("#2a1d18");
- sphere(H,-.05,.85,0,.28,.18,.29,h,2,12);sphere(H,.08,.96,0,.18,.07,.25,h,2,10);sphere(H,-.13,.68,0,.18,.19,.28,h,2,10);sphere(H,.17,.53,0,.13,.11,.19,h,2,10);STACHE(H,h);
- box(B,.2,.4,0,.035,.05,.11,C("#e8e6e0"),2);HND(PB,C,"#1f2433","#f0c4a0");
- /* κεραία με κύματα */
- cyl(PB,[.32,.56,-.48],[.32,1.02,-.48],.018,.018,C("#cfd6e0"),3,6);sphere(PB,.32,1.05,-.48,.05,.05,.05,C("#e23b3b"),3,8);
- [.13,.22,.31].forEach(r=>[-1,1].forEach(s=>{for(let k=0;k<8;k++){const a=-.8+k*.2,b=a+.2;cyl(PB,[.32,1.05+r*Math.sin(a),-.48+s*r*Math.cos(a)],[.32,1.05+r*Math.sin(b),-.48+s*r*Math.cos(b)],.012,.012,C("#38BDF8"),3,5)}}))}};
-/* έξτρα λεπτομέρειες ανά φυσικό */
-const FXB=(B,C,ys,col)=>ys.forEach(y=>{const k=Math.sqrt(Math.max(0,1-Math.pow((y-.1)/.34,2)));sphere(B,.25*k+.005,y,0,.03,.03,.03,C(col),3,6)});
-const FX={
- galileo:(B,H,C)=>{FXB(B,C,[.3,.2,.1,0],"#e0b441");
-  for(let k=0;k<14;k++){const a=Math.PI*2*k/14;sphere(B,.2*Math.cos(a),.44,.24*Math.sin(a),.06,.04,.06,C("#fbfaf6"),2,6)}
-  sphere(B,0,-.02,0,.26,.035,.37,C("#2a1319"),2,12);box(B,.25,-.02,0,.02,.05,.06,C("#e0b441"),3);
-  sphere(H,.2,.4,.06,.07,.1,.06,C("#d6d1c6"),2,8);sphere(H,.2,.4,-.06,.07,.1,.06,C("#d6d1c6"),2,8);sphere(H,.22,.3,0,.07,.08,.08,C("#d6d1c6"),2,8);
-  [-1,1].forEach(z=>sphere(H,.2,.9,z*.1,.03,.03,.08,C("#bdb7ab"),2,6))},
- newton:(B,H,C)=>{sphere(B,.08,.12,0,.2,.29,.27,C("#d8b65a"),2,10);FXB(B,C,[.3,.2,.1,0,-.1],"#e0b441");
-  [.62,.5,.38,.26].forEach(y=>[-1,1].forEach(z=>sphere(H,-.1,y,z*.34,.1,.1,.09,C("#f4f4f8"),2,8)));
-  sphere(B,.2,.34,0,.07,.1,.1,C("#ffffff"),2,8);
-  [-1,1].forEach(z=>box(B,.21,.12,z*.18,.015,.26,.03,C("#e0b441"),3))},
- archimedes:(B,H,C)=>{
-  for(let k=0;k<16;k++){const a=Math.PI*2*k/16;sphere(H,.255*Math.cos(a),.9+(k%2)*.02,.265*Math.sin(a),.06,.025,.045,C("#5d9b3a"),2,6)}
-  [0,4,8,12].forEach(k=>{const a=Math.PI*2*(k+.5)/16;sphere(H,.27*Math.cos(a),.93,.28*Math.sin(a),.025,.025,.025,C("#d6303a"),3,5)});
-  sphere(H,.2,.4,.07,.07,.1,.06,C("#e6e3dc"),2,8);sphere(H,.2,.4,-.07,.07,.1,.06,C("#e6e3dc"),2,8);sphere(H,.22,.3,0,.07,.09,.08,C("#e6e3dc"),2,8);
-  sphere(B,0,.36,-.2,.17,.1,.17,C("#3a6ea5"),2,10);sphere(B,.08,.36,-.28,.035,.035,.035,C("#e8b923"),3,6);
-  sphere(B,0,-.05,0,.26,.04,.37,C("#e8b923"),3,12)},
- joule:(B,H,C)=>{sphere(B,.13,.26,0,.11,.17,.14,C("#fbfaf6"),2,8);
-  [-1,1].forEach(z=>box(B,.2,.24,z*.11,.03,.2,.07,C("#3d3947"),2));
-  FXB(B,C,[.14,.04,-.06],"#8a8794");
-  cyl(B,[.22,.12,-.15],[.25,.0,-.02],.012,.012,C("#e0b441"),3,5);sphere(B,.255,-.01,-.02,.045,.045,.02,C("#e0b441"),3,8);
-  [-1,1].forEach(z=>sphere(H,.22,.84,z*.1,.075,.03,.05,C("#6b4423"),2,6))}
-};
-function figure(id){const F=FIG[id];if(!F)return null;const B=new Geo(),H=new Geo(),PB=new Geo(),PH=new Geo(),C=hex,sk=C(F.skin);
- /* σώμα: ρόμπα/παλτό + λαιμός + χέρι + καταπακτή οροφής */
- sphere(PB,0,0,0,.4,.04,.42,[.03,.03,.035],1,12);
- sphere(B,0,.1,0,.25,.34,.36,C(F.robe),2,12);sphere(B,0,.42,0,.17,.07,.2,C("#fbfaf6"),2,10);cyl(B,[0,.38,0],[0,.5,0],.1,.1,sk,2,8);
- /* κεφάλι */
- sphere(H,0,.72,0,.26,.29,.27,sk,2,14);
- [-1,1].forEach(s=>{sphere(H,.2,.76,s*.1,.07,.075,.07,[1,1,1],2,8);sphere(H,.26,.76,s*.1,.04,.045,.04,F.eye?C(F.eye):[.04,.03,.03],1,8);sphere(H,.29,.78,s*.105,.012,.012,.012,[1,1,1],2,4);
-  box(H,.24,.87,s*.1,.03,.025,.11,C(F.brow||(id==="newton"?"#8a8f9a":"#b9b4aa")),2);sphere(H,.2,.64,s*.17,.05,.03,.05,C("#f19a8a"),2,6);sphere(H,-.02,.72,s*.26,.05,.08,.03,sk,2,6)});
- sphere(H,.27,.69,0,.045,.05,.045,C("#e6a07e"),2,6);box(H,.265,.6,0,.02,.016,.09,C("#9c4a3c"),2);
- F.build(B,H,C,PB,PH);if(FX[id])FX[id](B,H,C,PB,PH);return{B,H,PB,PH}}
-
-/* ---------- παραμετρικός οδηγός + Co-Pilot AI ---------- */
-const DHAIR={
- short:(H,C,c)=>{sphere(H,-.04,.82,0,.285,.21,.29,c,2,12);sphere(H,.1,.93,0,.17,.08,.27,c,2,10);sphere(H,-.12,.66,0,.2,.2,.3,c,2,10)},
- long:(H,C,c)=>{sphere(H,-.04,.82,0,.285,.21,.29,c,2,12);sphere(H,.1,.93,0,.17,.08,.27,c,2,10);sphere(H,-.2,.5,0,.13,.4,.31,c,2,10);[-1,1].forEach(z=>sphere(H,-.02,.56,z*.27,.1,.3,.06,c,2,8))},
- curly:(H,C,c)=>{sphere(H,-.04,.82,0,.27,.2,.28,c,2,10);[[.12,.99,0],[.0,1.04,.14],[0,1.04,-.14],[-.14,1.0,.1],[-.14,1.0,-.1],[.14,.94,.17],[.14,.94,-.17],[-.24,.84,.12],[-.24,.84,-.12],[-.28,.7,0],[.0,.9,.27],[.0,.9,-.27],[-.2,.7,.22],[-.2,.7,-.22]].forEach(q=>sphere(H,q[0],q[1],q[2],.12,.12,.12,c,2,7))},
- pony:(H,C,c)=>{sphere(H,-.04,.82,0,.285,.21,.29,c,2,12);sphere(H,.1,.93,0,.17,.08,.27,c,2,10);cyl(H,[-.24,.86,0],[-.5,.62,0],.07,.04,c,2,8);sphere(H,-.52,.55,0,.07,.13,.07,c,2,8);sphere(H,-.26,.86,0,.045,.045,.07,C("#d8323a"),3,6)},
- spiky:(H,C,c)=>{sphere(H,-.04,.82,0,.275,.18,.285,c,2,12);[[.1,.0],[.0,.1],[.0,-.1],[-.1,.0],[.12,.16],[.12,-.16],[-.12,.15],[-.12,-.15]].forEach(q=>cyl(H,[q[0]-.02,.9,q[1]],[q[0]+q[0]*.7,1.2,q[1]*1.5],.07,.005,c,2,6))},
- bald:()=>{}};
 /* ---- v186: κράνη και γυαλιά ---- */
 function drFlat(g,cy,cz,x,pts,col,k,th){const n=pts.length;[[x+th/2,1],[x-th/2,-1]].forEach(([xx,s])=>{const o=g.p.length/3;g.v([xx,cy,cz],[s,0,0],col,k);pts.forEach(p=>g.v([xx,cy+p[0],cz+p[1]],[s,0,0],col,k));for(let j=0;j<n;j++)g.i.push(o,o+1+j,o+1+(j+1)%n)})}
 const drHeart=(sc)=>{const a=[];for(let i=0;i<28;i++){const t=i/28*2*Math.PI;a.push([(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+1.5)*.0052*sc,16*Math.pow(Math.sin(t),3)*.0052*sc])}return a};
@@ -2186,28 +2050,224 @@ const DGLS={
  7:(H)=>{box(H,.312,.775,-.1,.014,.085,.12,[.9,.1,.1],3);box(H,.312,.775,.1,.014,.085,.12,[.1,.7,.95],3);box(H,.308,.775,0,.012,.095,.34,[.96,.96,.96],2);box(H,.31,.81,0,.016,.016,.44,[.96,.96,.96],2);[-1,1].forEach(z=>cyl(H,[.3,.8,z*.2],[-.02,.79,z*.27],.01,.01,[.96,.96,.96],2,4))},
  8:(H)=>{[-1,1].forEach(z=>{box(H,.314,.775,z*.1,.026,.07,.145,[.02,.02,.03],3);cyl(H,[.3,.8,z*.18],[-.02,.79,z*.27],.01,.01,[.02,.02,.03],2,4)});box(H,.312,.808,0,.03,.022,.4,[.02,.02,.03],3);box(H,.316,.79,0,.024,.02,.04,[.02,.02,.03],3)},
  9:(H)=>{box(H,.315,.775,0,.035,.065,.46,[.02,.03,.05],3);box(H,.322,.775,0,.012,.03,.4,[.1,.95,1],4);[-1,1].forEach(z=>{sphere(H,.3,.775,z*.24,.03,.05,.04,[.12,.14,.2],3,8);cyl(H,[.3,.79,z*.24],[-.02,.79,z*.27],.012,.012,[.08,.09,.12],2,4)})}};
-function drvFig(s){return{skin:s.sk,robe:s.su,eye:s.ey,brow:s.hc,build(B,H,C,PB,PH){
- const hc=C(s.hc),sv=C(s.su);
- /* αγωνιστική στολή: λωρίδα + γιακάς */
- box(B,.21,.12,0,.04,.34,.12,[.96,.96,.96],2);
- /* στολή: σκούρες ρίγες δίπλα στη λωρίδα, επωμίδες, κουμπί γιακά, μπάλωμα στήθους, μανσέτες */
- [-1,1].forEach(z=>{box(B,.215,.12,z*.085,.03,.34,.035,[.08,.08,.1],3);sphere(B,.04,.36,z*.3,.12,.07,.1,[.96,.96,.96],3,8);sphere(B,.0,.02,z*.37,.15,.05,.06,[.08,.08,.1],3,8);sphere(B,.19,.06,z*.2,.05,.05,.015,sv,3,6)});
- sphere(B,.215,.2,.17,.025,.055,.055,[.96,.96,.96],3,8);sphere(B,.232,.2,.17,.012,.03,.03,[1,.78,.2],4,6);
- sphere(B,.2,.38,0,.03,.03,.04,[.8,.82,.86],3,6);
- const hf=DHEL[s.he]||DHEL[1];
- if(s.he&&s.he!==5)hf(H,C,sv);
- else{(DHAIR[s.h]||DHAIR.short)(H,C,hc);if(s.h!=="bald"){const lt=hc.map(v=>Math.min(1,v*1.55+.07));sphere(H,.07,.985,.02,.11,.035,.2,lt,3,8);sphere(H,-.06,.96,-.1,.09,.03,.12,lt,3,8)}if(s.he===5)hf(H,C,sv)}
- /* πρόσωπο: βλέφαρα, κάτω χείλος, πηγούνι, αυλάκι μύτης */
- [-1,1].forEach(z=>{box(H,.272,.815,z*.1,.016,.012,.12,[.12,.09,.08],3);sphere(H,.27,.72,z*.1,.025,.012,.075,[0,0,0],4,5)});
- sphere(H,.262,.585,0,.024,.014,.052,C("#d98b87"),3,6);sphere(H,.2,.5,0,.07,.05,.1,C(s.sk),2,8);box(H,.285,.7,0,.012,.05,.012,[.0,.0,.0],4);
- if(s.gl)(DGLS[s.gl]||DGLS[1])(H,C);
-}}}
-FIG.ai={skin:"#aeb9c9",robe:"#34425d",eye:"#00e5ff",brow:"#aeb9c9",build(B,H,C,PB,PH){
- const sh=C("#cdd6e4"),dk=[.05,.06,.1],cy=C("#19e6c1");
- sphere(H,0,.76,0,.33,.34,.34,sh,2,14);box(H,.3,.76,0,.07,.2,.5,dk,2);
- [-1,1].forEach(z=>{sphere(H,.335,.78,z*.11,.03,.04,.045,cy,3,8);cyl(H,[0,.76,z*.3],[0,.76,z*.38],.09,.09,C("#7c8aa6"),3,10)});
- box(H,.34,.7,0,.02,.012,.14,cy,3);cyl(H,[-.02,1.06,0],[-.02,1.22,0],.012,.012,sh,2,5);sphere(H,-.02,1.24,0,.04,.04,.04,cy,3,8);
- sphere(B,.22,.18,.18,.045,.05,.05,cy,3,8)}};
+/* ---- Χαρακτήρες (v2): κοινός σκελετός με σμιλεμένο κεφάλι, μαλλιά από τούφες, ρούχα και χέρια ---- */
+let FLO=0;/* 1: λιγότερα πολύγωνα (βόλτα) */
+const FK=(()=>{const PI=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),sg=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e),mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),sh=(c,k)=>c.map(v=>cl(v*k,0,1));
+ /* επιφάνεια κεφαλιού: u αζιμούθιο (0 = μπροστά), v ύψος */
+ const HP=(u,v,o)=>{o=o||0;const cv=sg(Math.cos(v),.88),sv=sg(Math.sin(v),.94),cu=sg(Math.cos(u),.9),su=sg(Math.sin(u),.9);let x=(.258+o)*cv*cu,y=(.29+o)*sv,z=(.262+o)*cv*su;const t=cl(-y/.29,0,1.2),j=1-.2*Math.pow(t,1.6);return[x*j+.018*t*Math.max(0,cu)-.004,.735+y,z*j]};
+ /* επιφάνεια κορμού */
+ const BR=[[-.02,.2,.27],[.08,.205,.285],[.18,.21,.305],[.27,.2,.32],[.335,.175,.305],[.385,.14,.24],[.42,.115,.17],[.45,.1,.115]],
+ TB=(u,y,o)=>{o=o||0;let i=0;while(i<BR.length-2&&y>BR[i+1][0])i++;const a=BR[i],b=BR[i+1],k=cl((y-a[0])/(b[0]-a[0]),0,1),q=k*k*(3-2*k),rx=a[1]+(b[1]-a[1])*k+o,rz=a[2]+(b[2]-a[2])*k+o,n=.82;return[rx*sg(Math.cos(u),n),y,rz*sg(Math.sin(u),n)]};
+ /* κέλυφος πάνω σε επιφάνεια f, u0..u1, με v όρια συνάρτηση του u */
+ const shell=(g,f,u0,u1,nu,a,b,nv,o,c,k)=>{if(FLO){nu=Math.ceil(nu*.6);nv=Math.max(3,Math.ceil(nv*.6))}const R=[];for(let i=0;i<=nu;i++){const u=u0+(u1-u0)*i/nu,p=a(u),q=b(u),r=[];for(let j=0;j<=nv;j++){const s=j/nv;r.push(f(u,p+(q-p)*s,o(u,s,i/nu)))}R.push(r)}grid(g,R,false,(i,j)=>[k==null?2:k,typeof c==="function"?c(i/nu,j/nv):c])};
+ /* σωλήνας κατά μήκος σημείων (Catmull) με μεταβλητή ακτίνα */
+ const tube=(g,P,r,c,k,S,fl)=>{const Q=[],n=P.length,SB=FLO?(n>6?1:2):n>6?2:3;for(let i=0;i<n-1;i++){const a=P[Math.max(0,i-1)],b=P[i],d=P[i+1],e=P[Math.min(n-1,i+2)];for(let t=0;t<(i===n-2?SB+1:SB);t++){const u=t/SB,u2=u*u,u3=u2*u;Q.push([[0,1,2].map(m=>.5*(2*b[m]+(d[m]-a[m])*u+(2*a[m]-5*b[m]+4*d[m]-e[m])*u2+(3*b[m]-a[m]-3*d[m]+e[m])*u3)),r[i]+(r[i+1]-r[i])*u].flat())}}
+  S=S||8;if(FLO)S=Math.max(4,Math.round(S*.62));const R=[];let pn=null;Q.forEach((q,i)=>{const A=Q[Math.max(0,i-1)],B=Q[Math.min(Q.length-1,i+1)],d=nrm(sub(B,A));let a=pn?sub(pn,d.map(v=>v*(pn[0]*d[0]+pn[1]*d[1]+pn[2]*d[2]))):crs(d,Math.abs(d[1])>.9?[1,0,0]:[0,1,0]);a=nrm(a);pn=a;const w=crs(d,a);R.push([...Array(S)].map((_,j)=>{const t=2*PI*j/S,cs=Math.cos(t)*q[3],sn=Math.sin(t)*q[3]*(fl||1);return[0,1,2].map(m=>q[m]+a[m]*cs+w[m]*sn)}))});
+  const cap=(r,q)=>r.map(()=>q.slice(0,3));R.unshift(cap(R[0],Q[0]));R.push(cap(R[R.length-1],Q[Q.length-1]));grid(g,R,true,()=>[k==null?2:k,c])};
+ const el=(g,x,y,z,a,b,c,col,k,s)=>sphere(g,x,y,z,a,b,c,col,k==null?2:k,FLO?Math.max(4,Math.round((s||8)*.6)):s||8);
+ const face=(g,P,n,c,k)=>{const o=g.p.length/3;P.forEach(p=>g.v(p,n,c,k==null?2:k));for(let i=1;i<P.length-1;i++)g.i.push(o,o+i,o+i+1)};
+ /* ---- πρόσωπο ---- */
+ const head=(H,F)=>{const S=hex(F.skin).map((v,i)=>cl(v*[1.05,1,.94][i],0,1)),bl=mx(S,[.93,.42,.38],.38),dk=sh(S,.72),R=[];const N=FLO?14:22,M=FLO?18:28;for(let i=0;i<=N;i++){const v=-PI/2+PI*i/N;R.push([...Array(M)].map((_,j)=>HP(2*PI*j/M,v)))}
+  grid(H,R,true,(i,j)=>{const u=2*PI*j/M,v=-PI/2+PI*i/N,w=u>PI?u-2*PI:u,d=Math.hypot((Math.abs(w)-.74)/.3,(v+.2)/.2);return[2,mx(S,bl,cl(1-d,0,1)*.85)]});
+  [-1,1].forEach(s=>{/* αυτιά */el(H,-.01,.73,s*.262,.045,.07,.03,S);el(H,.004,.73,s*.283,.026,.045,.012,dk,2,6);
+   /* μάτια: ασπράδι, ίριδα, κόρη, λάμψη, βλέφαρο */
+   const E=[.228,.762,s*.1],q=.2*s,iris=hex(F.eye||"#4a2f1d");el(H,E[0],E[1],E[2],.03,.066,.057,[.97,.97,.98],2,12);
+   const dsc=(r,x,dy,dz,c,k)=>el(H,E[0]+x,E[1]-.003+dy,E[2]-s*.006+dz,.006,r*1.06,r,c,k,10);dsc(.041,.0255,0,0,sh(iris,.7),2);dsc(.035,.0275,-.002,0,sh(iris,1.35),2);dsc(.0215,.0305,0,0,[.02,.02,.025],2);dsc(.0105,.0345,.017,.013,[1,1,1],4);dsc(.0055,.0345,-.015,-.012,[1,1,1],4);
+   shell(H,(a,t,o)=>[E[0]+(.034+o)*Math.cos(t)*Math.cos(a),E[1]+(.0695+o)*Math.sin(t),E[2]+(.0605+o)*Math.cos(t)*Math.sin(a)],-1.5,1.5,10,a=>(F.lid==null?.86:F.lid)-.16*Math.cos(a)+.1*Math.abs(a)*0,()=>PI/2,4,()=>0,S,2);
+   {const P=[];for(let i=0;i<=6;i++){const a=(-1.25+2.5*i/6)*1,t=(F.lid==null?.86:F.lid)-.16*Math.cos(a);P.push([E[0]+.037*Math.cos(t)*Math.cos(a),E[1]+.0705*Math.sin(t),E[2]+.0625*Math.cos(t)*Math.sin(a)])}tube(H,P,P.map((_,i)=>.0062),[.1,.07,.06],2,5)}
+   /* φρύδι */
+   const br=hex(F.brow||F.hair||"#3b2f2f"),bw=F.bw||1,by=F.by||0;tube(H,[HP(s*.14,.44+by,.01),HP(s*.38,.475+by,.018),HP(s*.68,.375+by*.5,.01)],[.013*bw,.0165*bw,.006],br,2,7,.8)});
+  /* μύτη */
+  const ns=F.nose||1;tube(H,[[.232,.775,0],[.262,.73,0],[.287*(ns>1?1.03:1),.69,0]],[.018,.022*ns,.03*ns],mx(S,bl,.22),2,9);[-1,1].forEach(s=>el(H,.258,.684,s*.022*ns,.018,.014,.014,mx(S,bl,.28),2,6));
+  /* στόμα */
+  if(!F.nomouth){const sm=1.5*(F.smile==null?1:F.smile),L=[];for(let i=0;i<=6;i++){const u=-.33+.66*i/6;L.push(HP(u,-.45+.07*sm*Math.pow(u/.33,2),.005))}tube(H,L,[.004,.008,.0105,.0115,.0105,.008,.004],mx(S,[.5,.1,.12],.8),2,6);el(H,...HP(0,-.555,.0),.012,.012,.036,mx(S,[.8,.35,.32],.4),2,7)}
+  cyl(H,[0,.4,0],[0,.52,0],.095,.09,sh(S,.9),2,12)};
+ /* ---- μαλλιά ---- */
+ const grv=(n,d,p)=>(u,s)=>1+d*Math.sin(u*n+(p||0)*s);
+ /* σκούφια μαλλιών: h(u) κατώτερο όριο (ύψος), th πάχος */
+ const cap=(H,c,h,th,n,d)=>{const G=grv(n||18,d==null?.16:d,2.5),c2=sh(c,.72),c3=mx(c,[1,1,1],.1);shell(H,HP,-PI,PI,48,h,()=>PI/2-.001,9,(u,s)=>th*Math.pow(cl(s*5,0,1),.5)*(s<.92?1+(G(u,s)-1)*(1-s):1),(i,s)=>{const w=.5+.5*Math.sin((-PI+2*PI*i)*(n||18)+2.5*s);return mx(c2,c3,s<.08?0:(.35+.65*w))},2)};
+ const lock=(H,P,r,c,fl)=>{tube(H,P,r,c,2,8,fl);};
+ /* στριφτή μπούκλα */
+ const curl=(H,x,y0,y1,z,R,r,c,turns)=>{const P=[],n=Math.round(turns*7);for(let i=0;i<=n;i++){const t=i/n,a=t*turns*2*PI,k=R*(1-.35*t);P.push([x+Math.cos(a)*k,y0+(y1-y0)*t,z+Math.sin(a)*k])}tube(H,P,P.map((_,i)=>r*(1-.4*i/n)),c,2,7)};
+ /* γένι: κέλυφος στο κάτω μισό. len: πόσο κρεμάει, top: πάνω όριο στα πλάγια */
+ const beard=(H,c,o)=>{const L=o.len||0,w=o.w||1.35,c2=sh(c,.72),c3=mx(c,[1,1,1],.12),n=o.n||17;const f=(u,v,t)=>{const p=HP(u,v,t),k=cl((-v-.35)/.9,0,1)*Math.pow(Math.max(0,Math.cos(u*.62)),1.3);return[p[0]+(o.fwd||.02)*k,p[1]-L*k*k*(1+.10*Math.sin(u*n)),p[2]*(1-.12*k*(L>.12?1.6:.4))]};
+  shell(H,f,-w,w,44,()=>-1.42,u=>{const a=Math.abs(u);return a<.42?-.52+(.0)*a:a<.72?-.52+(a-.42)/.3*.24:-.28+(a-.72)/(w-.72)*((o.side==null?.1:o.side)+.28)},14,(u,s)=>(o.th||.045)*Math.pow(cl(Math.min((1-s)*4.5,1),0,1),.5)*(1+.2*Math.sin(u*n+3*s)),(i,s)=>mx(c2,c3,.5+.5*Math.sin((-w+2*w*i)*n+3*s)),2)};
+ const mus=(H,c,o)=>{o=o||{};const l=o.l||.38,d=o.d||0,r=o.r||.024;[-1,1].forEach(s=>{tube(H,[HP(s*.03,-.235,.022),HP(s*l*.45,-.27,.03),HP(s*l*.85,-.33-d*.5,.018),HP(s*l*1.12,-.3-d,.008)],[r*.7,r,r*.62,r*.12],c,2,8,.8)})};
+ const goatee=(H,c,l)=>{tube(H,[HP(0,-.56,.004),HP(0,-.8,.022),[.215,.45-l*.3,0],[.215,.43-l,0]],[.014,.034,.026,.003],c,2,9)};
+ /* ---- σώμα ---- */
+ const torso=(B,c,k)=>{const R=[],N=16;for(let i=0;i<=N;i++){const y=-.02+.47*i/N;R.push([...Array(32)].map((_,j)=>TB(2*PI*j/32,y)))}grid(B,R,true,()=>[k||2,c])};
+ /* λωρίδα πάνω στον κορμό: από u=a(y) έως b(y) */
+ const strip=(B,y0,y1,a,b,o,c,k,n)=>{n=n||8;const R=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n,p=a(y),q=b(y),m=6,r=[];for(let j=0;j<=m;j++)r.push(TB(p+(q-p)*j/m,y,o*(j===0||j===m?.25:1)));R.push(r)}grid(B,R,false,()=>[k||2,c])};
+ const btn=(B,u,y,c,r,o)=>{const p=TB(u,y,o==null?.02:o);el(B,p[0],p[1],p[2],r||.013,r||.013,r||.013,c,3,8)};
+ /* χέρι με μανίκι, μανσέτα και δάχτυλα. grip: κλειστή παλάμη */
+ const arm=(g,P,c,cuff,skin,grip,s)=>{const S=hex(skin).map((v,i)=>cl(v*[1.05,1,.94][i],0,1)),n=P.length,a=P[n-2],b=P[n-1],d=nrm(sub(b,a));{const f=P[0],Z=[[f[0],f[1]+.022,f[2]*.72]].concat(P);tube(g,Z,Z.map((_,i)=>i?.088-.028*(i-1)/(n-1):.05),c,2,12)}const at=t=>b.map((v,i)=>v+d[i]*t);cyl(g,at(-.03),at(.022),.066,.068,cuff,2,14);cyl(g,at(.0),at(.05),.042,.042,S,2,10);const h=at(.085);el(g,h[0],h[1],h[2],.05,.052,.048,S,2,10);
+  const w=nrm(crs(d,[1,0,0])),up=nrm(crs(w,d));if(grip){for(let i=0;i<4;i++){const y=h[1]-.034+i*.023;tube(g,[[h[0]+.012,y,h[2]-s*.045],[h[0]+.055,y,h[2]-s*.028],[h[0]+.058,y,h[2]+s*.012]],[.014,.0155,.013],S,2,7)}tube(g,[[h[0],h[1]+.03,h[2]+s*.035],[h[0]+.05,h[1]+.045,h[2]+s*.03],[h[0]+.066,h[1]+.04,h[2]-s*.005]],[.016,.0165,.013],S,2,7)}
+  else{for(let i=0;i<4;i++){const q=(i-1.5)*.023;tube(g,[h.map((v,m)=>v+w[m]*q+d[m]*.02),h.map((v,m)=>v+w[m]*q*1.15+d[m]*.075),h.map((v,m)=>v+w[m]*q*1.15+d[m]*.1-(m===1?.02:0))],[.0155,.0145,.011],S,2,7)}tube(g,[h.map((v,m)=>v+w[m]*.03*s),h.map((v,m)=>v+w[m]*.06*s+d[m]*.045)],[.0165,.012],S,2,7)}return h};
+ const plinth=g=>{cyl(g,[0,-.05,0],[0,.0,0],.4,.4,[.1,.11,.15],2,36);cyl(g,[0,0,0],[0,.018,0],.4,.375,[.16,.18,.25],2,36);cyl(g,[0,-.022,0],[0,-.014,0],.404,.404,[.1,.9,.76],4,36);const c=[];for(let i=0;i<36;i++){const a=i/36*2*PI;c.push([Math.cos(a)*.376,.018,Math.sin(a)*.376])}face(g,c,[0,1,0],[.13,.15,.21])};
+ return{PI,cl,mx,sh,HP,TB,shell,tube,el,face,head,cap,lock,curl,beard,mus,goatee,torso,strip,btn,arm,plinth}})();
+/* ρούχα */
+const FW={
+ /* σακάκι με πέτα, πουκάμισο, γιλέκο */
+ suit(B,o){const{strip,btn,sh,TB,mx}=FK,c=hex(o.c),v=o.vest?hex(o.vest):null,w=y=>.1+.62*Math.pow(FK.cl((y-.06)/.36,0,1),1.15);FK.torso(B,c);
+  strip(B,.0,.425,y=>-w(y),y=>w(y),.006,v||hex("#f7f6f2"),2,10);if(v)strip(B,.2,.43,y=>-.02-1.9*(y-.2),y=>.02+1.9*(y-.2),.011,hex("#f7f6f2"));
+  const lp=sh(c,1.32).map(x=>x+.02);[-1,1].forEach(s=>{strip(B,.05,.42,y=>s*w(y)*.97,y=>s*(w(y)+.10+.26*Math.max(0,Math.min(1,(y-.05)/.2))*(y>.3?1-(y-.3)*2.2:1)),.02,lp,2,10);strip(B,.0,.05,y=>s*.1,y=>s*.17,.012,sh(c,.8));
+   /* τσέπη */strip(B,.075,.09,()=>s*.62,()=>s*.98,.01,sh(c,.62),2,1)});
+  if(v)[.05,.105,.16].forEach(y=>btn(B,0,y,hex(o.b||"#e0b441"),.011,.016));else if(!o.nob)[.03].forEach(y=>btn(B,.13,y,hex(o.b||"#22242c"),.013,.02));
+  /* γιακάς πουκαμίσου */[-1,1].forEach(s=>FK.tube(B,[[-.09,.455,s*.07],[.03,.452,s*.105],[.12,.43,s*.05]],[.024,.026,.014],hex("#ffffff"),2,8,.6))},
+ bow(B,c){c=hex(c);[-1,1].forEach(s=>FK.tube(B,[[.128,.41,s*.008],[.132,.412,s*.045],[.124,.412,s*.075]],[.012,.026,.03],c,2,8,.55));FK.el(B,.14,.41,0,.018,.02,.018,FK.sh(c,.75))},
+ tie(B,c){c=hex(c);FK.el(B,.138,.4,0,.018,.022,.024,FK.sh(c,.8));FK.strip(B,.12,.39,y=>-.1+.16*Math.max(0,y-.2),y=>.1-.16*Math.max(0,y-.2),.022,c)},
+ /* μακρύ παλτό εποχής: σιρίτι, κουμπιά */
+ coat(B,o){const{strip,btn,sh}=FK,c=hex(o.c),g=hex(o.t||"#e0b441"),w=y=>.3+.35*Math.max(0,y-.1);FK.torso(B,c);strip(B,.0,.43,y=>-w(y),y=>w(y),.006,hex(o.v||"#d8b65a"),2,10);
+  [-1,1].forEach(s=>{strip(B,.0,.4,y=>s*w(y)*.98,y=>s*(w(y)+.17),.016,sh(c,1.22),2,10);strip(B,.0,.4,y=>s*(w(y)-.02),y=>s*(w(y)+.035),.021,g,3,10);[.05,.13,.21,.29].forEach(y=>btn(B,s*(w(y)+.12),y,g,.015,.026))});[.04,.1,.16].forEach(y=>btn(B,0,y,g,.012,.014))},
+ /* δαντελένια γραβάτα (jabot) */
+ jabot(B,l){const W=hex("#ffffff"),W2=hex("#e3e6ee");FK.tube(B,[[-.1,.45,0],[-.05,.455,.1],[.06,.45,.1],[.125,.435,0],[.06,.45,-.1],[-.05,.455,-.1],[-.1,.45,0]],[.03,.03,.03,.03,.03,.03,.03],W,2,8);
+  for(let i=0;i<4;i++){const y=.4-i*(l||.05),r=.045+.013*i;for(let k=-2;k<=2;k++)FK.el(B,.15+.02*i-.012*Math.abs(k)+.004*(k&1),y-.008*Math.abs(k),k*r*.42,.022,.034,.02,k&1?W2:W,2,7)}},
+ ruff(B){for(let k=0;k<26;k++){const a=k/26*6.2832,s=k&1;FK.tube(B,[[Math.cos(a)*.1,.45,Math.sin(a)*.1],[Math.cos(a)*.18,.452+.012*s,Math.sin(a)*.185]],[.02,.03],hex(s?"#ffffff":"#dfe2ea"),2,6)}},
+ /* μανίκια: δεξί (z<0) σηκωμένο με αντικείμενο, αριστερό μπροστά */
+ arms(PB,F,c,cuff,noProp){const C=hex(c),Q=hex(cuff||"#ffffff");FK.arm(PB,[[-.01,.315,.265],[.0,.2,.365],[.09,.12,.36],[.2,.13,.25]],C,Q,F.skin,0,1);
+  if(noProp)FK.arm(PB,[[-.01,.315,-.265],[.0,.2,-.365],[.09,.12,-.36],[.2,.13,-.25]],C,Q,F.skin,0,-1);else FK.arm(PB,[[-.01,.315,-.265],[.04,.24,-.39],[.16,.33,-.46],[.25,.44,-.47]],C,Q,F.skin,1,-1)}};
+/* αντικείμενα: κρατιούνται γύρω από το (.31, .52, -.48) */
+const FP={x:.335,y:.52,z:-.475,
+ crown(g){const G=hex("#f0c23a"),x=.36,y=.68,z=-.475;cyl(g,[x,.56,z],[x,y-.02,z],.012,.012,hex("#8a5a2b"),2,6);const R=[];for(let i=0;i<=1;i++)R.push([...Array(20)].map((_,j)=>{const a=j/20*6.2832;return[x+Math.cos(a)*(.1+.015*i),y+(i?.06+(j%4===0?.06:j%2===0?.02:0):0),z+Math.sin(a)*(.1+.015*i)]}));grid(g,R,true,()=>[3,G]);FK.tube(g,[...Array(9)].map((_,j)=>{const a=j/8*6.2832;return[x+Math.cos(a)*.101,y+.008,z+Math.sin(a)*.101]}),Array(9).fill(.013),FK.sh(G,.85),3,7);for(let j=0;j<5;j++){const a=j/5*6.2832;FK.el(g,x+Math.cos(a)*.115,y+.125,z+Math.sin(a)*.115,.015,.015,.015,G,3,6);FK.el(g,x+Math.cos(a+.6)*.112,y+.03,z+Math.sin(a+.6)*.112,.013,.015,.013,j&1?hex("#d6303a"):hex("#2f7de1"),3,6)}},
+ scope(g){const A=[.24,.41,-.44],D=nrm([.42,.62,-.42]),p=t=>A.map((v,i)=>v+D[i]*t),br=hex("#7a4a22"),G=hex("#e8b94a");cyl(g,p(0),p(.05),.04,.044,G,3,14);cyl(g,p(.05),p(.24),.042,.046,br,2,14);cyl(g,p(.24),p(.27),.052,.052,G,3,14);cyl(g,p(.27),p(.45),.052,.057,br,2,14);cyl(g,p(.45),p(.5),.067,.069,G,3,14);const c=[],w=nrm(crs(D,[0,1,0])),u=crs(w,D);for(let i=0;i<14;i++){const a=i/14*6.2832;c.push(p(.497).map((v,m)=>v+(w[m]*Math.cos(a)+u[m]*Math.sin(a))*.062))}FK.face(g,c,D,[.55,.8,1],3)},
+ apple(g){const x=.35,y=.665,z=-.48,R=[],c=hex("#e0322f");for(let i=0;i<=12;i++){const t=Math.PI*i/12,r=.088*Math.sin(t)*(1+.12*Math.cos(t)),yy=.082*Math.cos(t)-(.03*Math.exp(-Math.pow(Math.sin(t)/.35,2)))*(t<1.5?1:-.6);R.push([...Array(16)].map((_,j)=>{const a=j/16*6.2832,k=1+.035*Math.cos(a*5)*(t>1.8?1:.2);return[x+Math.cos(a)*r*k,y+yy,z+Math.sin(a)*r*k]}))}grid(g,R,true,(i,j)=>[3,FK.mx(c,hex("#f6b53a"),i<4&&j%16<5?.35:0)]);FK.tube(g,[[x,y+.05,z],[x+.004,y+.1,z],[x+.018,y+.125,z]],[.007,.006,.008],hex("#5a3a1e"),2,6);FK.tube(g,[[x,y+.09,z],[x+.02,y+.125,z+.035],[x+.03,y+.12,z+.075]],[.004,.024,.002],hex("#4caf50"),2,8,.25)},
+ thermo(g){const x=.35,z=-.475;cyl(g,[x,.5,z],[x,1.0,z],.03,.03,[.86,.93,1],3,12);FK.el(g,x,1.0,z,.03,.03,.03,[.86,.93,1],3,8);cyl(g,[x+.004,.52,z],[x+.004,.86,z],.0315,.0315,hex("#e23b3b"),3,12);FK.el(g,x,.47,z,.055,.06,.055,hex("#e23b3b"),3,10);for(let i=0;i<7;i++)box(g,x+.031,.62+i*.05,z-.008,.006,.006,i%2?.022:.034,[.12,.14,.2],2)},
+ clock(g){const x=.36,z=-.48,W=hex("#8a5a2b"),G=hex("#e8b94a");cyl(g,[x-.02,.5,z],[x-.02,.62,z],.014,.014,W,2,6);box(g,x,.75,z,.09,.22,.19,W,2);box(g,x,.87,z,.11,.025,.22,FK.sh(W,.75),2);FK.face(g,[[x+.045,.88,z-.1],[x+.045,.88,z+.1],[x+.045,.96,z]],[1,0,0],W);cyl(g,[x+.04,.765,z],[x+.05,.765,z],.075,.075,G,3,20);const c=[];for(let i=0;i<20;i++){const a=i/20*6.2832;c.push([x+.052,.765+Math.sin(a)*.064,z+Math.cos(a)*.064])}FK.face(g,c,[1,0,0],[.98,.97,.92]);box(g,x+.056,.785,z,.004,.045,.008,[.08,.08,.1],2);box(g,x+.056,.765,z+.016,.004,.008,.034,[.08,.08,.1],2);cyl(g,[x+.03,.65,z],[x+.05,.545,z+.05],.005,.005,G,3,5);FK.el(g,x+.053,.535,z+.055,.014,.03,.03,G,3,10)},
+ axes(g){const o=[.35,.6,-.48],ar=(d,c)=>{const e=o.map((v,i)=>v+d[i]*.27),f=o.map((v,i)=>v+d[i]*.35);cyl(g,o,e,.012,.012,c,3,8);cyl(g,e,f,.032,.001,c,3,10)};ar([0,1,0],hex("#4ade80"));ar([.25,0,-.95],hex("#ff5a5a"));ar([.9,0,.4],hex("#5aa9ff"));FK.el(g,...o,.026,.026,.026,[.95,.95,.98],3,8);const p=[o[0]+.12,o[1]+.19,o[2]-.14];FK.el(g,...p,.028,.028,.028,hex("#ffc857"),4,8);for(let i=0;i<5;i++)FK.el(g,p[0],o[1]+.03+i*.032,p[2],.005,.009,.005,[.9,.92,1],4,4)},
+ mol(g){const o=[.36,.77,-.48];[[0,0,0,.06,"#19c6e6"],[.02,.1,.05,.042,"#8bd13f"],[.03,.07,-.085,.045,"#ff5a5a"],[-.01,-.075,.08,.04,"#ffc857"],[.04,-.07,-.06,.036,"#b07cff"],[0,.17,-.03,.032,"#ff8ad0"]].forEach(([x,y,z,r,c],i,A)=>{const p=[o[0]+x,o[1]+y,o[2]+z];FK.el(g,...p,r,r,r,hex(c),3,10);if(i)cyl(g,o,p,.01,.01,[.8,.83,.9],3,6)});cyl(g,[.345,.53,-.475],o,.01,.01,[.8,.83,.9],3,6)},
+ engine(g){const x=.35,z=-.48,D=hex("#3a3f4c"),G=hex("#e8b94a");cyl(g,[x,.53,z],[x,.58,z],.045,.075,D,3,16);cyl(g,[x,.58,z],[x,.72,z],.075,.075,[.8,.86,.95],3,16);cyl(g,[x,.6,z],[x,.625,z],.079,.079,G,3,16);cyl(g,[x,.7,z],[x,.725,z],.079,.079,G,3,16);cyl(g,[x,.72,z],[x,.8,z],.013,.013,[.7,.73,.8],3,8);cyl(g,[x,.8,z],[x,.825,z],.045,.045,D,3,14);[[0,.0,.052,.17,"#ff7a1a"],[.012,.0,.034,.115,"#ffc43a"],[.022,.0,.018,.065,"#fff3b0"]].forEach(([d,q,r,h,c])=>FK.tube(g,[[x+d,.825,z],[x+d,.825+h*.4,z+.004],[x+d,.825+h,z-.012]],[r*.75,r,.002],hex(c),4,9))},
+ torsion(g){const x=.35,z=-.48,W=hex("#8a5a2b");cyl(g,[x,.54,z],[x,.95,z],.013,.013,W,2,8);cyl(g,[x,.95,z],[x+.0,.95,z+.0],.02,.02,W,2,6);cyl(g,[x+.02,.86,z-.17],[x+.02,.86,z+.17],.009,.009,hex("#e8b94a"),3,6);[["#e8413a",-1],["#3b82f6",1]].forEach(([c,s])=>{FK.el(g,x+.02,.86,z+s*.18,.052,.052,.052,hex(c),3,12);box(g,x+.073,.86,z+s*.18,.008,.012,.046,[1,1,1],4);if(s<0)box(g,x+.073,.86,z+s*.18,.008,.046,.012,[1,1,1],4)});FK.el(g,x,.965,z,.028,.028,.028,hex("#e8b94a"),3,8)},
+ spring(g){const x=.35,z=-.48,P=[];for(let i=0;i<=48;i++){const a=i/8*6.2832;P.push([x+Math.cos(a)*.05,.66+i/48*.27,z+Math.sin(a)*.05])}FK.tube(g,P,P.map(()=>.0095),[.85,.88,.94],3,6);box(g,x,.955,z,.12,.03,.15,hex("#8a5a2b"),2);cyl(g,[x,.56,z],[x,.65,z],.06,.055,hex("#e8b94a"),3,16);cyl(g,[x,.65,z],[x,.665,z],.02,.02,[.7,.73,.8],3,8)},
+ gyro(g){const x=.36,z=-.5,y=.8,C=hex("#19c6e6"),ring=(R,r,c,f)=>FK.tube(g,[...Array(17)].map((_,j)=>f(j/16*6.2832,R)),Array(17).fill(r),c,3,7);ring(.15,.011,hex("#e8b94a"),(a,R)=>[x+Math.sin(a)*.3*R,y+Math.cos(a)*R,z+Math.sin(a)*.95*R]);ring(.105,.02,C,(a,R)=>[x+Math.cos(a)*.75*R,y+Math.sin(a)*.62*R*.9,z+Math.sin(a+.8)*R]);for(let i=0;i<3;i++){const a=i*1.047,p=k=>{const b=a+k*Math.PI,R=.1;return[x+Math.cos(b)*.75*R,y+Math.sin(b)*.62*R*.9,z+Math.sin(b+.8)*R]};cyl(g,p(0),p(1),.007,.007,[.9,.93,1],3,6)}FK.el(g,x,y,z,.026,.026,.026,hex("#e8b94a"),3,8);cyl(g,[x-.01,.53,z],[x-.002,.655,z],.012,.012,hex("#e8b94a"),3,8)},
+ antenna(g){const x=.35,z=-.48;cyl(g,[x,.53,z],[x,.86,z],.013,.009,[.82,.85,.92],3,8);FK.el(g,x,.88,z,.032,.032,.032,hex("#ff4b4b"),4,10);[.075,.12,.165].forEach((R,i)=>[-1,1].forEach(s=>FK.tube(g,[...Array(6)].map((_,j)=>{const a=(-.7+1.4*j/5);return[x,.88+Math.sin(a)*R,z+s*Math.cos(a)*R]}),[.004,.009,.01,.01,.009,.004],FK.mx(hex("#5fd8ff"),[.2,.4,.7],i*.22),4,6)))},
+ magnet(g){const x=.36,z=-.48,P=a=>[x,.72+Math.sin(a)*-.085,z+Math.cos(a)*.085];const L=(s,c)=>{FK.tube(g,[[x,.62,z],[x,.625,z+s*.045],[x,.66,z+s*.085],[x,.72,z+s*.095],[x,.8,z+s*.095]],[.03,.03,.03,.03,.03],hex(c),3,10);cyl(g,[x,.8,z+s*.095],[x,.855,z+s*.095],.031,.031,[.9,.92,.96],3,12);const q=[];for(let i=0;i<12;i++){const a=i/12*6.2832;q.push([x+Math.cos(a)*.031,.855,z+s*.095+Math.sin(a)*.031])}FK.face(g,q,[0,1,0],[.95,.96,1],3)};L(-1,"#e8413a");L(1,"#3b82f6");[.05,.085].forEach((h,i)=>FK.tube(g,[...Array(7)].map((_,j)=>{const a=Math.PI*j/6;return[x,.875+Math.sin(a)*h,z+Math.cos(a)*(.06+.035*i)]}),Array(7).fill(.006),hex("#9fe3ff"),4,5))},
+ cat(g){const x=.36,z=-.48,W=hex("#c08a4e"),K=hex("#3a3d4a");box(g,x,.63,z,.17,.14,.2,W,2);[-1,1].forEach(s=>FK.face(g,[[x+.085,.7,z+s*.1],[x-.085,.7,z+s*.1],[x-.085,.74,z+s*.165],[x+.085,.74,z+s*.165]],[0,1,0],FK.sh(W,1.15)));box(g,x+.087,.63,z,.004,.14,.03,FK.sh(W,.75),2);FK.el(g,x+.01,.77,z,.075,.07,.082,K,2,12);[-1,1].forEach(s=>{cyl(g,[x,.815,z+s*.045],[x-.005,.885,z+s*.062],.03,.001,K,2,7);cyl(g,[x+.012,.82,z+s*.045],[x+.006,.865,z+s*.058],.016,.001,hex("#ff9fb0"),2,6);FK.el(g,x+.078,.782,z+s*.032,.01,.017,.016,hex("#ffe14a"),4,8);FK.el(g,x+.086,.782,z+s*.032,.005,.015,.005,[.02,.02,.03],2,6);FK.el(g,x+.07,.7,z+s*.045,.03,.022,.024,[.9,.9,.93],2,7);[.004,-.012].forEach(d=>cyl(g,[x+.08,.752+d,z+s*.02],[x+.08,.757+d*2,z+s*.085],.0022,.0015,[.95,.95,1],2,4))});FK.el(g,x+.085,.76,z,.01,.007,.009,hex("#ff9fb0"),2,6)},
+ quanta(g){const x=.35,z=-.48;cyl(g,[x,.53,z],[x,.56,z],.07,.08,hex("#3a3f4c"),3,16);[0,1,2,3].forEach(i=>{const y=.6+i*.075,s=.105-.0*i;box(g,x-.0,y,z-.105+i*.07,.1,.02,.07,FK.mx(hex("#8a4fff"),hex("#22e0ff"),i/3),4);if(i)box(g,x,y-.037,z-.14+i*.07,.1,.075,.012,[.25,.28,.38],3)});FK.el(g,x,.9,z+.105,.028,.028,.028,hex("#ffe14a"),4,8)}};
+const FN={
+ archimedes:{skin:"#e2ad82",hair:"#eeece6",eye:"#3d6b8f",bw:1.25,nomouth:1,b(B,H,PB,F){const W=hex(F.hair),{HP,TB}=FK;FK.torso(B,hex("#f4eedd"));
+   /* χιτώνας με πτυχές και γαλάζιο ιμάτιο */
+   for(let i=0;i<9;i++){const u=-1+i*.25;FK.tube(B,[TB(u*.35,.4,.004),TB(u*.7,.2,.006),TB(u,.0,.006)],[.008,.013,.016],hex(i&1?"#e3dac0":"#fffaf0"),2,6)}
+   FK.shell(B,(u,y,o)=>TB(u,y+.0*u,o),-2.9,1.1,26,u=>-.02+.3*FK.cl((u+.2)/1.3,-0,1)*0+.02,u=>u<-.9?.4:.4-.30*FK.cl((u+.9)/2,0,1),8,(u,s)=>.034+.01*Math.sin(s*15+u*2),(i,s)=>FK.mx(hex("#2f6fb0"),hex("#5fa3e0"),.5+.5*Math.sin(s*15+i*8)),2);
+   FK.el(B,...TB(-.75,.34,.035),.026,.026,.026,hex("#f0c23a"),3,10);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<1.25?1.35:1.35-(a-1.25)*2.4<-.35?-.35:1.35-(a-1.25)*2.4},.0001);
+   for(let i=0;i<13;i++){const u=1.25+i*(2*Math.PI-2.5)/12;[0,1,2].forEach(j=>{const v=.42-j*.3-(i%2)*.08;FK.el(H,...HP(u,v,.02),.062,.062,.062,FK.sh(W,j&1?.93:1),2,8)})}
+   FK.beard(H,W,{len:.16,th:.055,n:15,side:.35,w:1.45,fwd:.045});FK.mus(H,W,{l:.42,d:.14,r:.03});
+   for(let i=0;i<20;i++){const u=i/20*2*Math.PI,s=i&1?1:-1,p=HP(u,.62,.022),q=HP(u+.2,.62+.13*s,.05);FK.tube(H,[p,HP(u+.1,.62+.09*s,.045),q],[.006,.024,.002],hex(i%3?"#5d9b3a":"#7cbf4e"),2,7,.3)}FK.tube(H,[...Array(17)].map((_,i)=>HP(i/16*2*Math.PI,.62,.016)),Array(17).fill(.009),hex("#7a5a2e"),2,6);
+   FW.arms(PB,F,F.skin,"#f0c23a");[[-.265,.2],[.265,.2]].forEach(([z])=>FK.tube(PB,[[-.01,.33,z*.96],[.0,.24,z*1.27]],[.098,.1],hex("#f4eedd"),2,12));FP.crown(PB)}},
+ galileo:{skin:"#eebd98",hair:"#b9b2a6",eye:"#5a4330",bw:1.15,nomouth:1,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.coat(B,{c:"#4a1d2b",t:"#c9973a",v:"#2a1016"});FW.ruff(B);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.95?.95:Math.max(-.42,.95-(a-.95)*2.6)},.045,20);
+   FK.beard(H,W,{len:.2,th:.05,n:16,side:.25,w:1.4,fwd:.05});FK.mus(H,FK.mx(W,[1,1,1],.12),{l:.42,d:.16,r:.029});
+   /* μπερές */const C=hex("#7a1f33"),R=[];[[.24,.93],[.275,.95],[.335,.985],[.35,1.02],[.3,1.06],[.18,1.085],[.0,1.09]].forEach(([r,y])=>R.push([...Array(28)].map((_,j)=>{const a=j/28*6.2832;return[-.02+Math.cos(a)*r*(1+.03*Math.sin(a*7)),y+.03*Math.cos(a+2.4)*(r/.35),Math.sin(a)*r*(1+.03*Math.sin(a*7))]})));grid(H,R,true,(i,j)=>[2,FK.sh(C,i<2?.75:1+.12*Math.sin(j*1.57))]);FK.el(H,-.02,1.1,0,.022,.016,.022,FK.sh(C,.8));
+   FW.arms(PB,F,"#4a1d2b","#f7f6f2");FP.scope(PB)}},
+ newton:{skin:"#f3cbaa",hair:"#e9e9ee",brow:"#9a9aa6",eye:"#4a6a8a",smile:.55,b(B,H,PB,F){const W=hex(F.hair),W2=hex("#cfd0da"),{HP}=FK;FW.coat(B,{c:"#23376b",t:"#e0b441",v:"#c9a24a"});FW.jabot(B);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.5?.72-.5*a*a:Math.max(-.6,.6-(a-.5)*1.7)},.068,16,.2);
+   /* χωρίστρα και κύματα */[-1,1].forEach(s=>{for(let i=0;i<4;i++)FK.lock(H,[HP(s*.05,1.15-.1*i,.05),HP(s*(.45+.1*i),.86-.1*i,.075),HP(s*(1.0+.1*i),.42-.2*i,.07)],[.02,.045,.035],i&1?W2:W);
+    [[.02,.31],[-.09,.315],[-.19,.27]].forEach(([x,z],i)=>FK.curl(H,x,.66-.02*i,.24-.03*i,s*z,.036,.04,i&1?W2:W,3.2));FK.curl(H,.09,.55,.27,s*.285,.028,.033,W2,2.6)});[-.12,0,.12].forEach((z,i)=>FK.curl(H,-.25,.6,.22,z,.036,.042,i&1?W2:W,3.2));
+   FW.arms(PB,F,"#23376b","#ffffff");FP.apple(PB)}},
+ joule:{skin:"#efc3a0",hair:"#6b4423",eye:"#5b7a4a",bw:1.2,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#2d2b38",vest:"#6a4a3a"});FW.bow(B,"#a3283a");FK.tube(B,[FK.TB(0,.105,.02),FK.TB(.25,.06,.03),FK.TB(.5,.1,.026)],[.005,.005,.005],hex("#e0b441"),3,5);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.75?.68+(u>-.2?.0:.06):Math.max(-.42,.68-(a-.75)*2.1)},.052,17);
+   for(let i=0;i<5;i++)FK.lock(H,[HP(-.42,1.02-.02*i,.045),HP(-.05+.12*i,.92-.03*i,.082),HP(.55+.12*i,.72-.1*i,.058)],[.02,.042,.018],FK.mx(W,[1,1,1],i&1?.02:.09));for(let i=0;i<3;i++)FK.lock(H,[HP(-.42,1.0,.045),HP(-.62-.1*i,.8-.1*i,.065),HP(-.95-.1*i,.42-.12*i,.05)],[.02,.036,.016],FK.mx(W,[1,1,1],i&1?.02:.07));
+   /* φαβορίτες */[-1,1].forEach(s=>{for(let i=0;i<5;i++)FK.lock(H,[HP(s*(1.32-.02*i),.12-.1*i,.02),HP(s*(1.12-.05*i),-.14-.1*i,.042),HP(s*(.88-.03*i),-.36-.085*i,.022)],[.02,.036,.008],FK.sh(W,i&1?.86:1.06))});FK.mus(H,W,{l:.4,d:.02,r:.027});
+   FW.arms(PB,F,"#2d2b38","#ffffff");FP.thermo(PB)}},
+ huygens:{skin:"#f2c9a6",hair:"#8a5630",eye:"#4c6b3c",smile:.9,b(B,H,PB,F){const W=hex(F.hair),W2=FK.sh(W,.82),{HP}=FK;FW.coat(B,{c:"#6e2142",t:"#e0b441",v:"#3a1626"});FW.jabot(B,.048);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.45?.78-.3*a:Math.max(-.6,.645-(a-.45)*1.6)},.062,15,.22);[-1,1].forEach(s=>{for(let i=0;i<4;i++)FK.lock(H,[HP(s*.04,1.2-.1*i,.05),HP(s*(.4+.12*i),.9-.12*i,.075),HP(s*(.98+.1*i),.4-.2*i,.065)],[.018,.042,.03],i&1?W2:W);
+    [[.05,.3],[-.06,.32],[-.17,.29]].forEach(([x,z],i)=>FK.curl(H,x,.68-.02*i,.2-.02*i,s*z,.034,.037,i&1?W2:W,3.6))});[-.13,0,.13].forEach((z,i)=>FK.curl(H,-.25,.6,.18,z,.034,.04,i&1?W2:W,3.5));
+   FK.mus(H,W2,{l:.36,d:-.06,r:.015});FW.arms(PB,F,"#6e2142","#ffffff");FP.clock(PB)}},
+ descartes:{skin:"#e8bd98",hair:"#2a1d18",eye:"#3a2618",lid:.72,b(B,H,PB,F){const W=hex(F.hair),W2=FK.mx(W,[1,1,1],.1),{HP,TB}=FK;FW.suit(B,{c:"#1d1e26",vest:"#15161c",b:"#6a6d7a"});
+   /* πλατύς λευκός γιακάς */[-1,1].forEach(s=>FK.shell(B,(u,y,o)=>TB(u,y,o),s*.06,s*2.7,14,u=>.27+.03*Math.cos(u*2),()=>.44,5,()=>.028,hex("#f8f7f2"),2));
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.5?.66+.18*a:Math.max(-.6,.75-(a-.5)*1.6)},.055,18);for(let i=0;i<5;i++)FK.lock(H,[HP(-.5+.24*i,.98,.05),HP(-.5+.24*i,.8,.068),HP(-.46+.23*i,.5,.026)],[.022,.034,.01],i&1?W2:W);
+   [-1,1].forEach(s=>[[.05,.275],[-.03,.3],[-.11,.3],[-.19,.25]].forEach(([x,z],i)=>FK.lock(H,[[x-.01,.82,s*z*.97],[x,.6,s*(z+.018)],[x-.01,.4,s*(z+.01)],[x+.035,.28,s*(z-.01)]],[.04,.05,.044,.006],i&1?W2:W)));[-.1,0,.1].forEach((z,i)=>FK.lock(H,[[-.26,.75,z],[-.29,.5,z],[-.25,.27,z*1.2]],[.05,.06,.008],i&1?W2:W));
+   FK.mus(H,W,{l:.4,d:-.1,r:.018});FK.goatee(H,W,.05);FW.arms(PB,F,"#1d1e26","#ffffff");FP.axes(PB)}},
+ boltzmann:{skin:"#efc3a2",hair:"#6a452c",eye:"#5a6f86",nomouth:1,bw:1.2,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#34405a",vest:"#28314a"});FW.bow(B,"#1d2233");
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.7?.74:Math.max(-.4,.74-(a-.7)*2.1)},.04);for(let k=0;k<40;k++){const v=.72+.2*Math.floor(k/14)+(k%2)*.07,u=(k%14)/14*6.2832+(k%3)*.1,a=Math.abs(u>3.1416?u-6.2832:u);if(v<.85&&a<.5)continue;FK.el(H,...HP(u,v,.04),.05,.046,.05,FK.mx(W,[1,1,1],(k%3)*.05),2,7)}for(let k=0;k<12;k++){const u=1.4+k*.31;FK.el(H,...HP(u,.35-(k%2)*.25,.035),.052,.052,.052,FK.mx(W,[1,1,1],(k%3)*.05),2,7)}
+   FK.beard(H,W,{len:.13,th:.075,n:13,side:.2,w:1.42,fwd:.05});FK.mus(H,FK.mx(W,[1,1,1],.08),{l:.42,d:.12,r:.031});FGL(H,"#d9b25a");FW.arms(PB,F,"#34405a","#ffffff");FP.mol(PB)}},
+ carnot:{skin:"#f2caa8",hair:"#3a2618",eye:"#4a3020",smile:1.1,b(B,H,PB,F){const W=hex(F.hair),{HP,TB}=FK,G=hex("#e8b94a");FK.torso(B,hex("#1f4bb8"));FK.strip(B,.0,.38,()=>-.42,()=>.42,.01,hex("#2a5bd0"),2,8);[-1,1].forEach(s=>{[.05,.13,.21,.29].forEach(y=>FK.btn(B,s*.36,y,G,.016,.02));[.09,.17,.25].forEach(y=>FK.tube(B,[TB(-.3*s,y,.016),TB(0,y-.008,.018),TB(.3*s,y,.016)],[.005,.005,.005],G,3,5));
+    /* επωμίδες */FK.el(PB,-.01,.375,s*.285,.095,.028,.085,G,3,12);for(let i=0;i<11;i++){const a=-1.5+i*.3;cyl(PB,[-.01+Math.sin(a)*.09,.37,s*(.285+Math.cos(a)*.08)],[-.01+Math.sin(a)*.1,.305,s*(.285+Math.cos(a)*.09)],.011,.009,FK.sh(G,i&1?.85:1.05),3,6)}});
+   cyl(B,[0,.4,0],[0,.5,0],.13,.12,hex("#c4232f"),2,20);FK.tube(B,[...Array(9)].map((_,i)=>[Math.cos(i/8*6.2832)*.122,.5,Math.sin(i/8*6.2832)*.122]),Array(9).fill(.007),G,3,5);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.7?.62:Math.max(-.38,.62-(a-.7)*2)},.05,16);for(let i=0;i<8;i++){const u=-.75+i*.22;FK.lock(H,[HP(u-.35,1.12,.045),HP(u-.05,.95,.09),HP(u+.16,.66+(i%2)*.07,.05)],[.024,.044,.005],FK.mx(W,[1,1,1],i&1?.03:.1))}[-1,1].forEach(s=>[0,1].forEach(i=>FK.lock(H,[HP(s*1.25,.3-.1*i,.03),HP(s*1.12,.05-.1*i,.035),HP(s*1.03,-.12-.08*i,.012)],[.022,.028,.004],W)));
+   FW.arms(PB,F,"#1f4bb8","#c4232f");FP.engine(PB)}},
+ coulomb:{skin:"#f3cdae",hair:"#eceaf0",brow:"#8d8a94",eye:"#3f6ea8",b(B,H,PB,F){const W=hex(F.hair),W2=hex("#d2d0da"),{HP}=FK;FW.coat(B,{c:"#2f7fae",t:"#e8e2cf",v:"#f1ead6"});FW.jabot(B,.045);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.8?.7:Math.max(-.45,.7-(a-.8)*2)},.062,14,.12);for(let i=0;i<7;i++){const u=-.75+i*.25;FK.lock(H,[HP(u,.68,.03),HP(u,.88,.085),HP(u,1.15,.06)],[.02,.04,.025],i&1?W2:W)}
+   /* οριζόντιες μπούκλες στα πλάγια + κοτσίδα με κορδέλα */[-1,1].forEach(s=>[.0,1].forEach(i=>{const y=.76-i*.085;FK.tube(H,[[.06,y,s*.285],[-.02,y,s*.305],[-.13,y,s*.29]],[.042,.044,.042],i?W2:W,2,12);[.062,-.132].forEach(x=>FK.el(H,x,y,s*(x>0?.285:.29),.006,.022,.022,hex("#a9a7b4"),2,8))}));FK.lock(H,[[-.25,.72,0],[-.33,.6,0],[-.33,.4,0],[-.3,.22,0]],[.05,.055,.045,.01],W);[-1,1].forEach(s=>FK.tube(H,[[-.32,.6,0],[-.35,.63,s*.06],[-.35,.59,s*.1]],[.014,.03,.028],[.06,.07,.1],2,8,.5));
+   FW.arms(PB,F,"#2f7fae","#ffffff");FP.torsion(PB)}},
+ hooke:{skin:"#ecc09a",hair:"#8a5226",eye:"#6a7f8f",smile:.7,nose:1.15,b(B,H,PB,F){const W=hex(F.hair),W2=FK.sh(W,.84),{HP}=FK;FW.coat(B,{c:"#3f5a2c",t:"#b98a3e",v:"#2a3b20"});FW.jabot(B,.04);
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.35?.9-.5*a:Math.max(-.6,.72-(a-.35)*1.35)},.055,19);[-1,1].forEach(s=>{for(let i=0;i<4;i++)FK.lock(H,[HP(s*.03,1.2-.1*i,.045),HP(s*(.4+.1*i),.85-.12*i,.066),HP(s*(1.0+.1*i),.3-.2*i,.055)],[.018,.038,.026],i&1?W2:W);[[.07,.265],[-.01,.295],[-.1,.3],[-.19,.25]].forEach(([x,z],i)=>FK.lock(H,[[x-.01,.8,s*z*.96],[x+.005,.58,s*(z+.02)],[x-.01,.36,s*(z+.012)],[x+.025,.17+.02*i,s*(z+.0)]],[.04,.05,.046,.006],i&1?W2:W))});[-.1,0,.1].forEach((z,i)=>FK.lock(H,[[-.26,.75,z],[-.29,.45,z],[-.25,.16,z*1.2]],[.05,.06,.008],i&1?W2:W));
+   FW.arms(PB,F,"#3f5a2c","#ffffff");FP.spring(PB)}},
+ euler:{skin:"#f3cba9",hair:"#d8d3c8",brow:"#8a8272",eye:"#4d6d92",smile:.9,b(B,H,PB,F){const{HP,TB}=FK;FW.suit(B,{c:"#8e2f24",vest:"#d9c8a4",b:"#8a6a3a"});FW.jabot(B,.03);
+   FK.cap(H,hex(F.hair),u=>{const a=Math.abs(u);return a<1.1?.6:Math.max(-.3,.6-(a-1.1)*2)},.03);
+   /* υφασμάτινο κάλυμμα κεφαλιού με πτυχές */const C=hex("#efeadc"),R=[];[[.262,.87],[.3,.89],[.318,.93],[.312,.985],[.285,1.04],[.2,1.09],[.09,1.115],[0,1.12]].forEach(([r,y],i)=>R.push([...Array(36)].map((_,j)=>{const a=j/36*6.2832,f=1+.035*Math.sin(a*9+i*.9);return[-.015+Math.cos(a)*r*f,y+.035*Math.cos(a)*(i<3?1:.4),Math.sin(a)*r*f]})));grid(H,R,true,(i,j)=>[2,FK.sh(C,.9+.12*Math.sin(j*1.57+i*.9))]);FK.tube(H,[...Array(17)].map((_,i)=>{const a=i/16*6.2832;return[-.015+Math.cos(a)*.283,.885+.035*Math.cos(a),Math.sin(a)*.283]}),Array(17).fill(.028),hex("#3f7fa8"),2,8);
+   FK.tube(H,[[-.29,.86,.03],[-.34,.7,.05],[-.32,.55,.08]],[.03,.035,.004],hex("#3f7fa8"),2,8,.4);FW.arms(PB,F,"#8e2f24","#ffffff");FP.gyro(PB)}},
+ hertz:{skin:"#f0c6a4",hair:"#33241b",eye:"#4a6a86",nomouth:1,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#2f3a52"});FW.tie(B,"#7a2436");
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.8?.72:Math.max(-.4,.72-(a-.8)*2.2)},.045,18);for(let i=0;i<7;i++)FK.lock(H,[HP(-.75+.2*i,.74,.02),HP(-.7+.2*i,.98,.085),HP(-.5+.2*i,1.3,.05)],[.018,.04,.012],FK.mx(W,[1,1,1],i&1?.03:.11));
+   FK.beard(H,W,{len:.03,th:.036,n:20,side:.2,w:1.42});FK.mus(H,FK.mx(W,[1,1,1],.05),{l:.42,d:.06,r:.027});FW.arms(PB,F,"#2f3a52","#ffffff");FP.antenna(PB)}},
+ maxwell:{skin:"#f0c4a2",hair:"#4a3022",eye:"#3f6a5a",nomouth:1,bw:1.15,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#2b3347",vest:"#2f5a48"});FW.bow(B,"#24303f");
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.75?.74:Math.max(-.4,.74-(a-.75)*2.1)},.05,17);for(let i=0;i<6;i++)FK.lock(H,[HP(.4,1.05-.02*i,.045),HP(.1-.14*i,.95-.04*i,.08),HP(-.5-.14*i,.68-.1*i,.055)],[.02,.042,.016],FK.mx(W,[1,1,1],i&1?.02:.1));for(let i=0;i<3;i++)FK.lock(H,[HP(.4,1.0,.045),HP(.65+.1*i,.78-.1*i,.065),HP(1.0+.1*i,.4-.12*i,.05)],[.02,.036,.016],FK.mx(W,[1,1,1],i&1?.02:.08));
+   FK.beard(H,W,{len:.22,th:.06,n:15,side:.2,w:1.44,fwd:.055});FK.mus(H,FK.mx(W,[1,1,1],.07),{l:.44,d:.16,r:.03});FW.arms(PB,F,"#2b3347","#ffffff");FP.magnet(PB)}},
+ schrodinger:{skin:"#f1c8a6",hair:"#2e2622",eye:"#4a5f7a",smile:.9,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#5b616e",vest:"#454a56",b:"#2a2d35"});FW.bow(B,"#b3283c");
+   FK.cap(H,W,u=>{const a=Math.abs(u);return a<.7?.84-.1*a:Math.max(-.36,.77-(a-.7)*2.1)},.036,22);for(let i=0;i<8;i++)FK.lock(H,[HP(-.62+.18*i,.84,.012),HP(-.66+.19*i,1.08,.066),HP(-.9+.26*i,1.4,.035)],[.014,.034,.012],FK.mx(W,[1,1,1],i&1?.03:.12));FGL(H,"#20222a",1);FW.arms(PB,F,"#5b616e","#ffffff");FP.cat(PB)}},
+ planck:{skin:"#f1cbaa",hair:"#c9c6c0",brow:"#8c8880",eye:"#4f6f8a",nomouth:1,b(B,H,PB,F){const W=hex(F.hair),{HP}=FK;FW.suit(B,{c:"#23262f",vest:"#23262f"});FW.bow(B,"#12131a");FK.cap(H,W,u=>{const a=Math.abs(u);return a<1.35?1.5:Math.max(-.4,1.5-(a-1.35)*3.2)},.03,22);FK.mus(H,W,{l:.44,d:.12,r:.03});FGL(H,"#c9a24a",1);FW.arms(PB,F,"#23262f","#ffffff");FP.quanta(PB)}}};
+/* στρογγυλά γυαλιά */
+function FGL(H,c,rd){c=hex(c);[-1,1].forEach(s=>{const x=.292,y=.76,z=s*.1,r=.075,k=rd?1:.88;FK.tube(H,[...Array(17)].map((_,i)=>{const a=i/16*6.2832;return[x-.02*Math.abs(Math.cos(a)*s>0?Math.cos(a):0),y+Math.sin(a)*r*k,z+Math.cos(a)*r]}),Array(17).fill(.0068),c,3,6);cyl(H,[x-.02,y+.012,s*.174],[-.0,y+.02,s*.272],.0055,.0055,c,3,5)});FK.tube(H,[[.296,.772,-.028],[.305,.782,0],[.296,.772,.028]],[.006,.006,.006],c,3,6)}
+/* οδηγός */
+const DH2={
+ short:(H,W)=>{const{HP}=FK;FK.cap(H,W,u=>{const a=Math.abs(u);return a<.75?.64:Math.max(-.4,.64-(a-.75)*2.1)},.048,18);for(let i=0;i<8;i++)FK.lock(H,[HP(-.5+.05*i,1.12-.02*i,.045),HP(-.45+.17*i,.98-.03*i,.088),HP(-.42+.2*i,.62+(i%2)*.05,.04)],[.024,.044,.007],FK.mx(W,[1,1,1],i&1?.03:.12))},
+ long:(H,W)=>{const{HP}=FK,W2=FK.mx(W,[1,1,1],.09);FK.cap(H,W,u=>{const a=Math.abs(u);return a<.4?.86-.4*a:Math.max(-.6,.7-(a-.4)*1.5)},.052,18);[-1,1].forEach(s=>{for(let i=0;i<4;i++)FK.lock(H,[HP(s*.04,1.2-.1*i,.045),HP(s*(.42+.1*i),.86-.12*i,.068),HP(s*(1.0+.1*i),.32-.2*i,.054)],[.018,.04,.026],i&1?W2:W);[[.06,.27],[-.03,.295],[-.12,.295],[-.2,.24]].forEach(([x,z],i)=>FK.lock(H,[[x-.01,.8,s*z*.97],[x+.004,.58,s*(z+.018)],[x-.012,.38,s*(z+.01)],[x+.02,.2,s*(z-.01)]],[.04,.05,.046,.006],i&1?W2:W))});[-.1,0,.1].forEach((z,i)=>FK.lock(H,[[-.26,.75,z],[-.29,.45,z],[-.25,.17,z*1.2]],[.05,.06,.008],i&1?W2:W))},
+ curly:(H,W)=>{const{HP}=FK;FK.cap(H,W,u=>{const a=Math.abs(u);return a<.7?.75:Math.max(-.4,.75-(a-.7)*2)},.05);for(let k=0;k<54;k++){const row=Math.floor(k/18),v=.68+.3*row,u=(k%18)/18*6.2832+row*.17,a=Math.abs(u>3.1416?u-6.2832:u);FK.el(H,...HP(u,v+(k%2)*.07,.058),.054,.052,.054,FK.mx(W,[1,1,1],(k%3)*.055),2,7)}for(let k=0;k<16;k++){const u=1.3+k*.246;FK.el(H,...HP(u,.36-(k%3)*.24,.045),.056,.056,.056,FK.mx(W,[1,1,1],(k%3)*.055),2,7)}},
+ pony:(H,W)=>{const{HP}=FK,W2=FK.mx(W,[1,1,1],.1);FK.cap(H,W,u=>{const a=Math.abs(u);return a<.75?.7:Math.max(-.3,.7-(a-.75)*1.7)},.044,20);for(let i=0;i<7;i++)FK.lock(H,[HP(-.75+.25*i,.7,.02),HP(-1.2+.4*i,1.05,.062),[-.24,.9,0]],[.014,.034,.026],i&1?W2:W);[-1,0,1].forEach(q=>FK.lock(H,[[-.25,.9,0],[-.4,.88,q*.03],[-.46,.66,q*.055],[-.4,.4,q*.03]],[.035,.055,.05,.006],q?W:W2));FK.tube(H,[...Array(9)].map((_,i)=>[-.275,.9+Math.sin(i/8*6.2832)*.042,Math.cos(i/8*6.2832)*.042]),Array(9).fill(.016),hex("#d8323a"),2,7);[-1,1].forEach(s=>FK.lock(H,[HP(s*.75,.66,.03),HP(s*1.0,.3,.045),HP(s*1.02,-.1,.02)],[.016,.022,.004],W2))},
+ spiky:(H,W)=>{const{HP}=FK;FK.cap(H,W,u=>{const a=Math.abs(u);return a<.75?.68:Math.max(-.38,.68-(a-.75)*2.1)},.045,18);for(let r=0;r<3;r++)for(let i=0;i<9-r*2;i++){const u=i/(9-r*2)*6.2832+r*.4,a=Math.abs(u>3.1416?u-6.2832:u),v=.74+r*.32;const p=HP(u,v,.02),q=HP(u,v,.2-.02*r);q[1]+=.05;FK.lock(H,[p,p.map((x,m)=>x+(q[m]-x)*.5),q],[.055,.036,.003],FK.mx(W,[1,1,1],i&1?.02:.12))}},
+ bald:(H,W)=>{}};
+/* κράνη: κέλυφος που ακολουθεί το κεφάλι, με άνοιγμα για το πρόσωπο */
+const DHC=(H,c,o)=>{o=o||{};const T=o.t||.06,op=o.w||.98,tp=o.v==null?.44:o.v,lo=o.lo==null?-.62:o.lo,h=u=>{const a=Math.abs(u);return a<op-.16?tp:a<op+.16?tp+(lo-tp)*(.5-.5*Math.cos((a-op+.16)/.32*Math.PI)):lo},A=FK.HP;
+  FK.shell(H,A,-Math.PI,Math.PI,56,h,()=>Math.PI/2-.001,12,()=>T,c,o.k||3);const E=[];for(let i=0;i<=56;i++){const u=-Math.PI+i/56*2*Math.PI;E.push(A(u,h(u),T-.012))}FK.tube(H,E,E.map(()=>.02),o.e||[.09,.09,.11],2,7)},
+ DSTR=(H,u0,u1,o,c,k)=>{/* λωρίδα από μπροστά προς τα πίσω */const R=[];for(let i=0;i<=16;i++){const t=i/16,b=t<.5,v=b?.5+(Math.PI/2-.5)*t*2:Math.PI/2-(Math.PI/2+.3)*(t-.5)*2,r=[];for(let j=0;j<=3;j++){const z=u0+(u1-u0)*j/3,p=FK.HP(b?0:Math.PI,v,o);r.push([p[0],p[1]-z*z*.9,z])}R.push(r)}grid(H,R,false,()=>[k||3,c])},
+ DVIS=(H,a,b,w,o,c,k)=>FK.shell(H,FK.HP,-w,w,24,u=>a+.02*Math.cos(u),u=>b,6,(u,s)=>o,c,k),
+ DHUB=(H,c,y,z)=>[-1,1].forEach(s=>{cyl(H,[.0,y||.76,s*.31],[.0,y||.76,s*(z||.345)],.055,.048,c,3,18);cyl(H,[0,y||.76,s*(z||.345)],[0,y||.76,s*((z||.345)+.008)],.022,.02,[.85,.87,.92],3,12)}),
+ DCHIN=H=>FK.tube(H,[[.02,.56,-.25],[.13,.44,-.12],[.17,.42,0],[.13,.44,.12],[.02,.56,.25]],[.012,.012,.014,.012,.012],[.08,.08,.1],2,6),
+ DGOG=(H,v,c)=>{const g=hex(c||"#c9973a");FK.tube(H,[...Array(25)].map((_,i)=>FK.HP(i/24*2*Math.PI,v,.068)),Array(25).fill(.017),[.12,.1,.09],2,6);[-1,1].forEach(s=>{const p=FK.HP(s*.36,v,.07),q=FK.HP(s*.36,v,.115);cyl(H,p,q,.085,.08,g,3,20);const r=FK.HP(s*.36,v,.118),n=nrm(sub(q,p));cyl(H,q,r,.068,.066,[.35,.6,.72],3,20);const w=nrm(crs(n,[0,1,0])),u=crs(w,n),c2=[];for(let i=0;i<18;i++){const a=i/18*6.2832;c2.push(r.map((x,m)=>x+(w[m]*Math.cos(a)+u[m]*Math.sin(a))*.066))}FK.face(H,c2,n,[.42,.72,.86],3)})},
+ DHN={
+ 1:(H,sv)=>{DHC(H,sv);DSTR(H,-.05,.05,.066,[.96,.96,.97]);DVIS(H,.5,.86,1.0,.082,[.06,.08,.12],3);DHUB(H,[.15,.16,.19]);DCHIN(H)},
+ 2:(H)=>{const D=hex("#20242c");DHC(H,D);[-1,1].forEach(s=>DSTR(H,s*.07-.012,s*.07+.012,.067,hex("#19e6c1"),4));DVIS(H,-.18,.46,1.0,.066,[.1,.55,.6],1);FK.tube(H,[...Array(13)].map((_,i)=>FK.HP(-1+i/6,.47,.07)),Array(13).fill(.009),hex("#19e6c1"),4,6);DHUB(H,hex("#19e6c1"));DCHIN(H)},
+ 3:(H,sv)=>{DHC(H,sv,{lo:-.1,v:.46});DSTR(H,-.06,.06,.066,[.97,.96,.92]);[-1,1].forEach(s=>{FK.tube(H,[FK.HP(s*1.5,-.05,.03),FK.HP(s*1.45,-.35,.03),FK.HP(s*1.2,-.75,.015)],[.045,.055,.02],hex("#6b4128"),2,8,.5)});DCHIN(H);DGOG(H,.68)},
+ 4:(H,sv)=>{DHC(H,sv,{lo:-1.05,w:1.02,v:.4});/* σαγόνι */FK.shell(H,FK.HP,-1.12,1.12,26,()=>-1.12,u=>-.36+.05*Math.cos(u*1.5),8,(u,s)=>.07+.03*Math.cos(u*.9),sv,3);[-.16,-.05,.06].forEach((v,i)=>{const p=FK.HP(0,-.62-.1*i,.104);box(H,p[0],p[1],0,.012,.012,.16-.03*i,[.06,.06,.08],2)});DVIS(H,-.42,.44,1.06,.064,[.08,.12,.2],1);DSTR(H,-.055,.055,.066,[.96,.96,.97]);[-1,1].forEach(s=>DSTR(H,s*.1-.012,s*.1+.012,.066,[.96,.96,.97]));DHUB(H,[.15,.16,.19])},
+ 5:(H)=>DHEL[5](H,hex),
+ 6:(H)=>{const M=[.6,.63,.7],G=hex("#b8862f");FK.shell(H,FK.HP,-Math.PI,Math.PI,40,()=>.42,()=>1.57,8,()=>.055,M,3);FK.tube(H,[...Array(25)].map((_,i)=>FK.HP(i/24*2*Math.PI,.42,.055)),Array(25).fill(.026),G,3,7);DSTR(H,-.025,.025,.066,G);for(let i=0;i<12;i++)FK.el(H,...FK.HP(i/12*6.2832,.42,.082),.013,.013,.013,[.9,.9,.94],3,6);FK.tube(H,[FK.HP(0,.4,.065),FK.HP(0,.15,.06),FK.HP(0,-.02,.07)],[.02,.017,.012],G,3,7);[-1,1].forEach(s=>{cyl(H,FK.HP(s*1.5,.72,.03),FK.HP(s*1.5,.72,.1),.07,.062,G,3,14);FK.tube(H,[FK.HP(s*1.5,.72,.08),[.0,1.03,s*.42],[.02,1.17,s*.47],[.06,1.31,s*.43]],[.055,.052,.036,.004],[.95,.92,.83],2,12)})},
+ 7:(H,sv)=>{DHC(H,sv);[-1,1].forEach(s=>{const b=FK.HP(s*.95,.92,.03),t=[b[0]-.02,b[1]+.24,b[2]+s*.05];FK.tube(H,[b,b.map((v,i)=>v+(t[i]-v)*.5),t],[.105,.066,.004],sv,3,10,.7);const f=v=>[v[0]+.045,v[1]-.005,v[2]];FK.tube(H,[f(b),f(b.map((v,i)=>v+(t[i]-v)*.45)),f(b.map((v,i)=>v+(t[i]-v)*.82))],[.062,.04,.003],hex("#ff9fb8"),2,8,.6);[0,1,2].forEach(i=>{const p=FK.HP(s*.62,-.26-.07*i,.006);FK.tube(H,[p,[p[0]+.03,p[1]+.015-.02*i,p[2]+s*.09],[p[0]+.03,p[1]+.02-.04*i,p[2]+s*.18]],[.004,.004,.002],[.95,.95,.97],2,5)});FK.el(H,...FK.HP(s*.3,.72,.062),.012,.05,.03,[1,1,1],4,8);FK.el(H,...FK.HP(s*.3,.7,.072),.01,.038,.016,[.05,.05,.07],2,8)});FK.el(H,...FK.HP(0,.56,.066),.015,.016,.022,hex("#ff7fa3"),3,8);DCHIN(H)},
+ 8:(H)=>{const L=hex("#7a4a26");DHC(H,L,{t:.036,k:2,lo:-.75,w:.92,e:FK.sh(L,.6)});[-.5,.5].forEach(z=>{const R=[];for(let i=0;i<=8;i++)R.push([.02+.0*i-.0,0,0])});[-1,1].forEach(s=>{FK.el(H,-.0,.72,s*.31,.075,.1,.03,FK.sh(L,.85),2,10);FK.tube(H,[FK.HP(s*1.35,-.7,.03),[.09,.47,s*.17],[.12,.4,s*.13]],[.02,.016,.012],FK.sh(L,.7),2,6)});DSTR(H,-.012,.012,.041,FK.sh(L,.6),2);DGOG(H,.66)},
+ 9:(H)=>{const M=[.62,.65,.72],D=[.03,.03,.04],G=hex("#e0b441");FK.shell(H,FK.HP,-Math.PI,Math.PI,48,()=>-1.3,()=>1.57,16,()=>.06,M,3);FK.shell(H,FK.HP,-1.15,1.15,24,()=>-1.0,()=>.42,10,(u,s)=>.075+.05*Math.pow(Math.max(0,Math.cos(u)),3),FK.mx(M,[1,1,1],.15),3);[-1,1].forEach(s=>{const L=[];for(let i=0;i<=5;i++)L.push(FK.HP(s*(.12+.13*i),.12,.127-.006*i));FK.tube(H,L,[.01,.017,.018,.018,.017,.01],D,2,6);for(let i=0;i<3;i++)for(let j=0;j<3;j++)FK.el(H,...FK.HP(s*(.16+.14*i),-.34-.15*j,.112-.004*i),.01,.012,.012,D,2,6);DHUB(H,G,.76,.36)});FK.tube(H,[FK.HP(0,.4,.13),FK.HP(0,0,.132),FK.HP(0,-.9,.12)],[.014,.016,.01],G,3,7);DSTR(H,-.022,.022,.07,G);for(let k=0;k<5;k++)FK.tube(H,[[-.02,1.07,0],[-.1-.03*k,1.27-.02*k,(k-2)*.02],[-.3-.03*k,1.2-.05*k,(k-2)*.04],[-.42,.98-.06*k,(k-2)*.05]],[.03,.055,.05,.004],hex(k&1?"#b81f2c":"#e23b3b"),2,8)}};
+const DTMP=(H,c,r)=>[-1,1].forEach(s=>FK.tube(H,[[.285,.785,s*.175],[.17,.79,s*.262],[-.0,.785,s*.282]],[r||.009,r||.009,r||.008],c,3,6)),
+ DLEN=(H,pts,fr,ln,k,T)=>{[-1,1].forEach(s=>{const q=pts.map(p=>[p[0],p[1]*s]);drFlat(H,.762,s*.102,.302,q.map(p=>[p[0]*1.16,p[1]*1.14]),fr,3,.014);drFlat(H,.762,s*.102,.312,q,typeof ln==="function"?ln(s):ln,k||3,.01)});FK.tube(H,[[.306,.775,-.035],[.312,.782,0],[.306,.775,.035]],[.009,.009,.009],fr,3,6);DTMP(H,fr)},
+ DBAND=(H,c,k,o)=>{FK.shell(H,FK.HP,-.98,.98,24,u=>-.12+.1*(1-Math.min(1,Math.abs(u)/.3))*.8,()=>.36,6,(u,s)=>.05*Math.pow(Math.min(1,5*Math.min(s+.12,1.12-s)),.5),c,k);FK.tube(H,[...Array(15)].map((_,i)=>FK.HP(-.98+1.96*i/14,.37,.046)),Array(15).fill(.009),o||[.08,.08,.1],3,6);[-1,1].forEach(s=>FK.tube(H,[FK.HP(s*.97,.22,.04),[-.0,.79,s*.283]],[.014,.01],o||[.08,.08,.1],3,6))},
+ RR=(a,b,r)=>{const q=[];for(let i=0;i<20;i++){const t=i/20*6.2832;q.push([a*Math.sign(Math.sin(t))*Math.pow(Math.abs(Math.sin(t)),r),b*Math.sign(Math.cos(t))*Math.pow(Math.abs(Math.cos(t)),r)])}return q},
+ DGN={1:H=>DBAND(H,[.05,.06,.09],3,[.85,.12,.14]),2:H=>DBAND(H,hex("#7fc4ff"),3),3:H=>{FGL(H,"#3a2a1c",1)},4:H=>DLEN(H,RR(.07,.078,.85).map(p=>[p[0]-(p[1]>0?.006:0),p[1]]),hex("#d9ac45"),[.1,.14,.13],3),
+ 5:H=>DLEN(H,drHeart(1.1),hex("#e23b7a"),hex("#ff8fb8"),3),6:H=>DLEN(H,drStar(1.15),hex("#d9a52a"),hex("#ffe07a"),3),7:H=>DLEN(H,RR(.054,.078,.35),[.95,.95,.96],s=>s<0?[.1,.65,.95]:[.92,.12,.14],3),
+ 8:H=>DLEN(H,RR(.054,.077,.5).map(p=>[p[0]+(p[1]>0?.008:0),p[1]]),[.05,.05,.06],[.09,.11,.15],3),9:H=>{DBAND(H,[.04,.06,.1],3,[.14,.16,.22]);FK.tube(H,[...Array(15)].map((_,i)=>FK.HP(-.9+1.8*i/14,.13,.056)),Array(15).fill(.011),hex("#1ff0ff"),4,6)}};
+function drvFig(s){return{skin:s.sk,eye:s.ey,brow:s.hc,hair:s.hc,smile:1.1,b(B,H,PB,F){const{TB}=FK,su=hex(s.su),lum=su[0]*.3+su[1]*.6+su[2]*.1,D=[.09,.095,.12],L=lum>.7?hex("#2b3040"):[.96,.96,.97];FK.torso(B,su);
+  /* αγωνιστική στολή: φερμουάρ, πλαϊνά, λωρίδες, σήμα, γιακάς */
+  [-1,1].forEach(z=>{FK.strip(B,.0,.4,y=>z*(.34+.9*Math.max(0,y-.2)),y=>z*(.47+.9*Math.max(0,y-.2)),.012,L,2,10);FK.tube(PB,[[-.09,.392,z*.17],[.03,.386,z*.2],[.1,.355,z*.2]],[.014,.02,.012],D,2,7)});
+  FK.strip(B,.0,.41,()=>-.035,()=>.035,.012,D,2,8);for(let i=0;i<11;i++){const p=TB(0,.02+i*.035,.014);box(B,p[0],p[1],0,.006,.012,.016,[.75,.78,.85],3)}box(B,TB(0,.36,.02)[0],.36,0,.01,.035,.014,[.85,.87,.92],3);
+  {const p=TB(.72,.245,.018);FK.el(B,p[0],p[1],p[2],.012,.04,.04,[1,1,1],2,12);const q=TB(.72,.245,.028);FK.el(B,q[0]+.002,q[1],q[2],.008,.03,.03,hex("#19c6a1"),2,12);FK.el(B,q[0]+.008,q[1],q[2]+.004,.004,.012,.012,hex("#ffc857"),4,8)}
+  FK.strip(B,.225,.265,()=>-.98,()=>-.56,.014,[1,1,1],2,2);FK.strip(B,.235,.255,()=>-.92,()=>-.62,.018,hex("#ffc857"),2,2);
+  cyl(B,[0,.4,0],[0,.475,0],.135,.12,su,2,20);FK.tube(B,[...Array(13)].map((_,i)=>[Math.cos(i/12*6.2832)*.122,.475,Math.sin(i/12*6.2832)*.122]),Array(13).fill(.013),D,2,6);
+  const hf=DHN[s.he],W=hex(s.hc);if(s.he&&s.he!==5&&hf)hf(H,su);else{(DH2[s.h]||DH2.short)(H,W);if(s.he===5)hf(H,su)}if(s.gl&&!(s.he===4||s.he===9||s.he===2))(DGN[s.gl]||DGN[1])(H);
+  /* μανίκια με λωρίδα, γάντια οδήγησης */
+  const G="#23262f";[1,-1].forEach(z=>{const P=[[-.01,.315,z*.265],[.0,.2,z*.365],[.09,.12,z*.36],[.2,.13,z*.25]];FK.arm(PB,P,su,L,G,0,z);FK.tube(PB,[[-.03,.31,z*.352],[-.02,.2,z*.452],[.09,.11,z*.425]],[.011,.013,.009],L,2,7);const h=[.262,.133,z*.187];FK.el(PB,h[0]-.004,h[1]+.045,h[2],.03,.012,.03,su,2,8)})}}}
+/* συγκυβερνήτης AI */
+const FAI={ai:1,skin:"#cdd6e4",b(B,H,PB,F){const{HP,TB,tube,el}=FK,Wh=hex("#e6ecf5"),G2=hex("#8b99b3"),D=[.07,.08,.12],C=hex("#19e6c1");
+  FK.torso(B,Wh,5);[-1,1].forEach(s=>{FK.strip(B,.0,.36,()=>s*.85,()=>s*1.7,.008,hex("#33415e"),2,8);FK.strip(B,.0,.4,()=>s*.8,()=>s*.86,.014,C,4,8)});
+  {const c=TB(0,.2,.0);cyl(B,[c[0]-.01,.2,0],[c[0]+.02,.2,0],.085,.078,G2,3,24);cyl(B,[c[0]+.01,.2,0],[c[0]+.026,.2,0],.06,.056,D,3,24);el(B,c[0]+.022,.2,0,.016,.04,.04,C,4,14)}[-.16,.16].forEach(z=>FK.btn(B,z*3,.06,G2,.012,.01));
+  [.4,.425,.45,.475].forEach((y,i)=>cyl(B,[0,y,0],[0,y+.018,0],.1-(i&1)*.012,.1-(i&1)*.012,i&1?D:G2,3,20));
+  /* κεφάλι: στρογγυλεμένο κέλυφος, οθόνη που ακολουθεί την καμπύλη */
+  const P=(u,v,o)=>{const e=.72,q=(x)=>Math.sign(x)*Math.pow(Math.abs(x),e),cv=q(Math.cos(v));return[(.27+o)*cv*q(Math.cos(u)),.745+(.255+o)*q(Math.sin(v)),(.32+o)*cv*q(Math.sin(u))]},R=[];for(let i=0;i<=20;i++){const v=-Math.PI/2+Math.PI*i/20;R.push([...Array(36)].map((_,j)=>P(2*Math.PI*j/36,v,0)))}grid(H,R,true,()=>[5,Wh]);
+  FK.shell(H,P,-1.02,1.02,22,()=>-.62,()=>.66,12,(u,s)=>.006+.012*Math.min(1,6*Math.min(s,1-s),6*(1-Math.abs(u)/1.02)),D,3);tube(H,[...Array(33)].map((_,i)=>{const a=i/32*2*Math.PI;return P(1.03*Math.sign(Math.cos(a))*Math.pow(Math.abs(Math.cos(a)),.4),.02+.65*Math.sign(Math.sin(a))*Math.pow(Math.abs(Math.sin(a)),.4),.008)}),Array(33).fill(.013),G2,3,7);
+  [-1,1].forEach(s=>{FK.shell(H,P,s*.36-.12,s*.36+.12,8,u=>.12-.2*Math.sqrt(Math.max(0,1-Math.pow((u-s*.36)/.121,2))),u=>.12+.2*Math.sqrt(Math.max(0,1-Math.pow((u-s*.36)/.121,2))),6,()=>.024,C,4);const h=P(s*.36+.035,.2,.03);el(H,...h,.004,.016,.014,[1,1,1],4,7);
+   el(H,...P(s*.66,-.17,.018),.004,.018,.03,hex("#ff7fa8"),4,8);
+   cyl(H,[0,.745,s*.3],[0,.745,s*.36],.11,.1,G2,3,24);cyl(H,[0,.745,s*.355],[0,.745,s*.375],.07,.065,hex("#33415e"),3,20);el(H,0,.745,s*.372,.03,.03,.012,C,4,10)});
+  tube(H,[...Array(7)].map((_,i)=>{const u=-.2+.4*i/6;return P(u,-.3+.1*Math.pow(u/.2,2),.026)}),[.006,.01,.011,.011,.011,.01,.006],C,4,6);
+  tube(H,[[-.02,.99,.0],[-.03,1.08,.0],[-.05,1.16,0]],[.016,.011,.009],G2,3,8);el(H,-.055,1.19,0,.036,.036,.036,C,4,12);cyl(H,[-.02,.985,0],[-.02,1.005,0],.05,.04,G2,3,16);
+  /* χέρια με αρθρώσεις */[1,-1].forEach(z=>{const S=[-.01,.32,z*.285],E=z>0?[.03,.14,.38]:[.06,.25,-.43],W=z>0?[.2,.13,.27]:[.2,.46,-.45];el(PB,...S,.085,.085,.075,G2,3,14);tube(PB,[S,E],[.05,.045],Wh,5,12);el(PB,...E,.056,.056,.056,G2,3,12);tube(PB,[E,W],[.05,.058],Wh,5,12);const d=nrm(sub(W,E)),h=W.map((v,i)=>v+d[i]*.05);cyl(PB,W,h,.05,.05,D,3,14);const p=h.map((v,i)=>v+d[i]*.035);el(PB,...p,.05,.05,.05,G2,3,12);const w=nrm(crs(d,[1,0,0]));[-1,0,1].forEach(q=>tube(PB,[p.map((v,i)=>v+w[i]*q*.03),p.map((v,i)=>v+w[i]*q*.052+d[i]*.06),p.map((v,i)=>v+w[i]*q*.045+d[i]*.1)],[.017,.016,.011],Wh,5,8))})}};
+const FIG=FN;FIG.ai=FAI;
+function figure(id,lo){const F=FIG[id];if(!F)return null;FLO=lo?1:0;const B=new Geo(),H=new Geo(),PB=new Geo(),PH=new Geo();FK.plinth(PB);if(!F.ai)FK.head(H,F);F.b(B,H,PB,F);el0(PH);FLO=0;return{B,H,PB,PH}}
+const el0=g=>sphere(g,0,.2,0,.001,.001,.001,[0,0,0],2,3);
 /* ---------- αυτοκίνητα ---------- */
 const TY={
  rally:{L:4.0,W:1.78,yb:.36,belt:1.0,nose:.74,tail:.88,roof:1.47,cf:.62,cr:-1.42,wf:.78,wr:.42,R:.36,wx:1.3,n:4.5,tb:.12},
@@ -2628,7 +2688,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  /* υφή: αριθμός (κελί 0) + συνοδηγός (κελί 3) */
  const tc=document.createElement("canvas");tc.width=1024;tc.height=256;const x2=tc.getContext("2d");x2.fillStyle="#fff";x2.beginPath();x2.arc(128,128,120,0,7);x2.fill();x2.lineWidth=14;x2.strokeStyle="#111";x2.stroke();x2.fillStyle="#111";x2.font="bold 156px system-ui,Arial";x2.textAlign="center";x2.textBaseline="middle";x2.fillText(String(num||"7"),128,140);
  const tx=gl.createTexture(),upT=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};upT();gl.uniform1i(U.uTex,0);
- let CO=null,seat=null,hy=0,win=null;if(opt.co){const F=figure(opt.co);if(F)CO={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}let DR=null;if(opt.dr){const F=figure(opt.dr);if(F)DR={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}if(DR&&!CO){CO=DR;DR=null}
+ let CO=null,seat=null,hy=0,win=null;if(opt.co){const F=figure(opt.co,!!opt.drive);if(F)CO={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}let DR=null;if(opt.dr){const F=figure(opt.dr,!!opt.drive);if(F)DR={b:up(F.B),h:up(F.H),pb:up(F.PB),ph:up(F.PH)}}if(DR&&!CO){CO=DR;DR=null}
  const isG=GLBT[sel.t]!=null,SC=2.1*({"kick-scooter":.7,unicycle:.8}[sel.t]||1),FX={},st={live:true};let ready=!isG,GP=[];/* ρόδες ανά όχημα (βλ. wheelGeo): TYK = ελαστικό ή null για τις αρχικές */
   let TYK=null,tyLift=0;try{const u=!opt.sprite&&typeof upCfg==="function"&&upTy(sel.t)?upCfg(sel.t):null;TYK=u?u.ty:null}catch(e){}
   const WST=typeof WHST==="object"&&WHST[sel.t]||null,WGC={},CALC={"sedan-sports":[.85,.1,.1],"q-sport":[.95,.78,.1],"hatchback-sports":[.85,.1,.1],race:[.85,.1,.1],"suv-luxury":[.75,.6,.3],sedan:[.45,.47,.52],suv:[.45,.47,.52],truck:[.8,.3,.1]}[sel.t]||null,
@@ -2734,7 +2794,7 @@ function compReveal(cid){const C=COMP[cid];if(!C)return;const old=$$("cov");if(o
  d.querySelector("#cvsh").onclick=()=>{const w=COMP[cid].card&&COMP[cid].card[0];if(w&&WORLDS[w])shareCard(w)};if(!(C.card&&WORLDS[C.card[0]]&&qc(C.card[0]).b))d.querySelector("#cvsh").remove();
  try{sfx.done(3)}catch(e){}try{buzz(40)}catch(e){}
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<18;k++){const p=document.createElement("span");p.className="crp";p.textContent=["✨","⭐","🎉","🌟"][k%4];p.style.left=(3+k*5.4)+"%";p.style.animationDelay=(.5+(k%6)*.18)+"s";p.style.zIndex=3;d.appendChild(p);setTimeout(()=>p.remove(),4200)}
- let m=null;try{const h=$$("cvh");m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:cid,portrait:1,fsc:1,yaw:-.5,dist:3,pty:.5,minD:2,maxD:4.8,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}}});if(m){h.classList.add("on");m.st.vy=.22}}catch(e){}
+ let m=null;try{const h=$$("cvh");m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:cid,portrait:1,fsc:1,yaw:.8,dist:3,pty:.5,minD:2,maxD:4.8,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}}});if(m){h.classList.add("on");m.st.vy=.22}}catch(e){}
  const close=()=>{try{m&&m.destroy()}catch(e){}d.remove()};$$("cvc").onclick=close}
 /* ---- Συνοδηγοί φυσικοί ---- */
 const COMP={archimedes:{n:"Αρχιμήδης",g:"Αρχιμήδη",card:["okk",3],
@@ -2947,9 +3007,9 @@ const DRHE=[[0,"Χωρίς",0],[1,"Κράνος",0],[2,"Κράνος Pro",200],[
 const drGet=()=>{try{const p=pget();return p.dr?{...DRD,...p.dr}:null}catch(e){return null}};
 const drSpec=()=>{const d=drGet();if(!d)return null;const x=totXP(),s={...d};{const h=DRHE.find(z=>z[0]===s.he),g=DRGL.find(z=>z[0]===s.gl);if(!h)s.he=0;else if(x<h[2])s.he=1;if(!g)s.gl=0;else if(x<g[2])s.gl=0}const u=DRSU.find(z=>z[0]===s.su);if(u&&x<u[1])s.su=DRD.su;return s};
 const carDr=()=>{const s=drSpec();if(!s)return null;try{G3.reg("drv",s)}catch(e){return null}return"drv"};
-let COY=-.5;function g3CoView(h){if(!h)return;const c=carCo();if(!c){h.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#cfc9ee;text-align:center;padding:0 24px;font-size:15px">Μόνος στο τιμόνι.<br>Νίκησε έναν αρχηγό για να κερδίσεις συνοδηγό!</div>';return}
+let COY=.8;function g3CoView(h){if(!h)return;const c=carCo();if(!c){h.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#cfc9ee;text-align:center;padding:0 24px;font-size:15px">Μόνος στο τιμόνι.<br>Νίκησε έναν αρχηγό για να κερδίσεις συνοδηγό!</div>';return}
  try{const m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:c,portrait:1,fsc:1,yaw:COY,dist:3,pty:.5,minD:2,maxD:4.8,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}}});if(!m)return;h.classList.add("on");const sv=h.querySelector(":scope>svg");if(sv)sv.remove();const iv=setInterval(()=>{if(!document.body.contains(m.cv)){clearInterval(iv);return}COY=m.st.yaw},500)}catch(e){}}
-let DRY=-.5;function g3Drv(h){if(!h)return;try{const sp=drSpec()||{...DRD};G3.reg("drv",sp);const m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:"drv",portrait:1,fsc:1,yaw:DRY,dist:2.6,pty:.42,minD:1.8,maxD:4.5,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}},onReady:()=>{}});if(!m)return;h.classList.add("on");const sv=h.querySelector(":scope>svg");if(sv)sv.remove();const iv=setInterval(()=>{if(!document.body.contains(m.cv)){clearInterval(iv);return}DRY=m.st.yaw},500)}catch(e){}}
+let DRY=.8;function g3Drv(h){if(!h)return;try{const sp=drSpec()||{...DRD};G3.reg("drv",sp);const m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:"drv",portrait:1,fsc:1,yaw:DRY,dist:2.6,pty:.42,minD:1.8,maxD:4.5,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}},onReady:()=>{}});if(!m)return;h.classList.add("on");const sv=h.querySelector(":scope>svg");if(sv)sv.remove();const iv=setInterval(()=>{if(!document.body.contains(m.cv)){clearInterval(iv);return}DRY=m.st.yaw},500)}catch(e){}}
 let G3Y=-.65;function g3Into(h,still){if(!h)return;try{let m=null;const done=()=>{h.classList.add("on");const sv=h.querySelector(":scope>svg");if(sv)sv.remove()};
  m=G3.mount(h,carSel(),carC(),carNum(),{co:carCo()||null,dr:carDr(),yaw:G3Y,onTap:()=>{try{sfx.rev();buzz(40)}catch(e){}},onReady:done});if(!m)return;if(G3.GLBT[carSel().t]==null)done();
  const iv=setInterval(()=>{if(!document.body.contains(m.cv)){clearInterval(iv);return}G3Y=m.st.yaw},500)}catch(e){}}
