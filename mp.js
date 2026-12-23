@@ -1,7 +1,7 @@
 /* Multiplayer βόλτας: δωμάτιο με κωδικό πάνω σε Supabase Realtime (broadcast). Καμία εγγραφή στη βάση. */
 (function(){
 const COL=["#e5383b","#2a7de1","#f2b705","#2fae6a"],MAX=4,ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-const TRACKS=[[4,"🌲 Δάσος"],[5,"🏜️ Έρημος"],[6,"❄️ Χιόνι"],[3,"🏙️ Πόλη"],[9,"⛰️ Βουνό"]];
+const TRACKS=[[4,"🌲 Δάσος"],[5,"🏜️ Έρημος"],[6,"❄️ Χιόνι"],[3,"🏙️ Πόλη"],[9,"⛰️ Βουνό"],[200004,"⛰️ Κόκκινο ρέμα"],[200008,"⛰️ Αμμόλοφοι"],[200013,"⛰️ Χιονοδρομικό"],[200018,"⛰️ Λιμάνι"]];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const veh=v=>v&&typeof v.t==="string"&&/^[a-z0-9-]{2,24}$/.test(v.t)&&/^#[0-9a-f]{6}$/i.test(v.col)&&Array.isArray(v.a)?{t:v.t,col:v.col,a:v.a.filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,24}$/.test(x)).slice(0,12)}:null;
 const fmt=t=>Math.floor(t/60)+":"+(t%60<10?"0":"")+(t%60).toFixed(1);
