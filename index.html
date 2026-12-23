@@ -319,6 +319,40 @@ body.hb main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .gbar .frb{position:absolute;top:1px;right:calc(50% - 22px);margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:16px}
 .gbar.under{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.gbar .gb,.gbar .gb .lb,.gbar .gb .gi{transition:none}}
+.pkc{position:relative;width:100%;aspect-ratio:5/7.3;border-radius:7%/4.8%;padding:1.5%;background:linear-gradient(135deg,#fff1bd,#e7ab36 22%,#9a6412 48%,#ffe08a 62%,#c98a20 82%,#fff1bd);container-type:inline-size;color:#fff;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pkc-in{position:relative;width:100%;height:100%;border-radius:6%/4.1%;overflow:hidden;background:radial-gradient(90% 55% at 50% 38%,rgba(255,255,255,.34),transparent 70%),linear-gradient(165deg,var(--g1),var(--g2))}
+.pkc-ray{position:absolute;left:50%;top:38%;width:220%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 4deg,rgba(255,255,255,.10) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 46%);mask:radial-gradient(circle,#000 8%,transparent 46%)}
+.pkc-orb{position:absolute;left:50%;top:39%;width:84%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:.6cqw solid rgba(255,255,255,.22);box-shadow:inset 0 0 0 3cqw rgba(255,255,255,.05)}
+.pkc-orb:after{content:"";position:absolute;inset:11%;border-radius:50%;border:.35cqw dashed rgba(255,255,255,.28)}
+.pkc-img{position:absolute;left:50%;bottom:26.5%;width:99%;transform:translateX(-49%);pointer-events:none}
+.pkc-obj .pkc-img{width:92%;bottom:29%;transform:translateX(-50%)}
+.pkc-top{position:absolute;left:4.5%;right:4.5%;top:3%;display:flex;justify-content:space-between;align-items:center;gap:2cqw;font:700 3.7cqw/1.15 system-ui,sans-serif;z-index:2}
+.pkc-top span:first-child{text-shadow:0 1px 3px rgba(0,0,0,.55)}.pkc-num{background:rgba(8,12,28,.55);border-radius:99px;padding:1.1cqw 2.8cqw;white-space:nowrap}
+.pkc-pl{position:absolute;left:0;right:0;bottom:0;padding:9cqw 5cqw 4.4cqw;text-align:center;background:linear-gradient(to top,rgba(6,9,22,.97) 0,rgba(6,9,22,.92) 66%,transparent)}
+.pkc-pl h2{margin:0;font:800 8.2cqw/1.08 system-ui,sans-serif;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.pkc-pl p{margin:.8cqw 0 2.4cqw;font:600 4cqw/1.2 system-ui,sans-serif;color:#ffd98a}
+.pkc-f{display:block;font:600 4.3cqw/1.3 "STIX Two Text","Cambria Math",Georgia,serif;color:#fff;background:rgba(255,255,255,.09);border:.3cqw solid rgba(255,216,138,.4);border-radius:2.6cqw;padding:1.5cqw 2.5cqw}
+.pkc-boss .pkc-in{background:radial-gradient(80% 50% at 50% 38%,#ffe9a8,transparent 72%),linear-gradient(165deg,#c98a20,var(--g1) 55%,var(--g2))}
+.pkc-boss .pkc-ray{background:repeating-conic-gradient(from 4deg,rgba(255,240,190,.3) 0 7deg,transparent 7deg 20deg)}
+.pkc-em{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);display:none}
+.pkc-shn{position:absolute;inset:0;overflow:hidden;pointer-events:none}.pkc-shn i{position:absolute;top:-10%;bottom:-10%;left:-60%;width:60%;transform:translateX(var(--s,0)) skewX(-16deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.32) 45%,rgba(190,240,255,.2) 60%,transparent)}
+/* πίσω όψη */
+.pkb .pkc-in{background:radial-gradient(120% 60% at 50% 0,color-mix(in srgb,var(--g1) 75%,#101a36),#0c1328 70%);display:flex;flex-direction:column;padding:5cqw 5cqw 4cqw;font:400 var(--fs,4.4cqw)/1.42 system-ui,sans-serif;color:#e9eefb}
+.pkb-h{display:flex;align-items:center;gap:3cqw;margin-bottom:2.6cqw}.pkb-av{flex:none;width:17cqw;height:17cqw;border-radius:50%;overflow:hidden;background:linear-gradient(160deg,var(--g1),var(--g2));border:.7cqw solid #e7b34a;position:relative}.pkb-av img{position:absolute;width:190%;left:-42%;top:-14%}.pkc-obj .pkb-av img{width:112%;left:-6%;top:-4%}
+.pkb-h b{display:block;font:800 6cqw/1.1 system-ui,sans-serif;color:#fff}.pkb-h small{font-size:3.7cqw;color:#ffd98a}
+.pkb-t{font-weight:800;font-size:.86em;letter-spacing:.02em;color:#ffcf6b;margin:2.4cqw 0 .6cqw}.crv .pkb p,.pkb p{margin:0;font-size:1em;line-height:inherit;color:#e9eefb}
+.pkb-q{margin-top:3cqw;background:rgba(255,207,107,.12);border-radius:3cqw;padding:2.4cqw 3.2cqw 2.8cqw}.pkb-q .pkb-t{margin-top:0}
+.pkb-f{margin-top:auto;text-align:center;font:600 1.2em/1.3 "STIX Two Text","Cambria Math",Georgia,serif;color:#fff;border-top:.3cqw solid rgba(255,255,255,.16);padding-top:2.6cqw}
+/* λίστα */
+.pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}.pkg button{all:unset;cursor:pointer;display:block;border-radius:14px;transition:transform .15s}.pkg button:active{transform:scale(.96)}.pkg button:focus-visible{outline:3px solid #7fe3ff;outline-offset:3px}
+.pkg .pkc-f{display:none}.pkg .pkc-pl{padding-bottom:6cqw}.pkg .pkc-pl h2{font-size:9.6cqw}.pkg .pkc-pl p{font-size:5.2cqw;margin-bottom:0}.pkg .pkc-top{font-size:5.4cqw;justify-content:flex-end}.pkg .pkc-top span:first-child{display:none}.pkg .pkc-img{bottom:22%}.pkg .pkc-shn{display:none}
+.pkl{background:linear-gradient(135deg,#7a86a8,#3b4566 50%,#8a96b8)!important}.pkl .pkc-in{background:radial-gradient(80% 50% at 50% 38%,#33416e,#141b36)}.pkl .pkc-img{filter:brightness(0) opacity(.5)}.pkl .pkc-pl p{color:#b9c4e6}.pkl .pkc-orb,.pkl .pkc-ray{opacity:.4}
+/* προβολή */
+.crv.pkv{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,#26315f,#070a18 78%);touch-action:none;overscroll-behavior:none}
+.pkv-s{position:relative;width:min(86vw,360px,calc((100dvh - 190px)*.685));aspect-ratio:5/7.3;cursor:grab;touch-action:none}.pkv-s:active{cursor:grabbing}
+.pkv-s>*{position:absolute;inset:0;will-change:transform}.pkv-e{border-radius:7%/4.8%;background:linear-gradient(#c98a20,#7d4d0c 50%,#c98a20)}.pkv-g{border-radius:7%/4.8%;box-shadow:0 24px 50px rgba(0,0,0,.6)}
+.pkv-b{display:flex;gap:10px;width:min(92vw,360px)}.pkv-b button{font:700 16px system-ui,sans-serif;border:0;border-radius:14px;padding:14px;cursor:pointer;background:#223058;color:#fff}.pkv-b .m{flex:1;background:linear-gradient(#ffd873,#eda63a);color:#2a1a00}.pkv-h{font:500 14px system-ui,sans-serif;color:#b9c6ec;margin:0;text-align:center}
+.pkh{font-size:17px;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}.pkh small{font-weight:700;color:var(--gold,#ffcf6b);font-size:15px}.pkg img{max-width:none}.kart{display:block;width:104px;height:99px;object-fit:contain;margin:0 auto 2px}.cbig .kart{width:150px;height:143px}.crv.pkv{animation:crvin .3s both}
 /* ---- κάρτα φυσικού: immersive προβολή (μπροστά/πίσω, γέρνει με το δάχτυλο) ---- */
 .crv{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 35%,rgb(34,44,84),rgb(5,8,18));animation:crvin .35s both}
 @keyframes crvin{from{opacity:0}to{opacity:1}}
@@ -636,7 +670,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v174";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v175";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -1644,35 +1678,33 @@ let _emoQ=0;
 new MutationObserver(()=>{if(_emoQ)return;_emoQ=requestAnimationFrame(()=>{_emoQ=0;emojiSwap(document.body)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
 emojiSwap(document.body);
 const BADGE=e=>`<svg viewBox="0 0 100 100" role="img" aria-hidden="true"><polygon points="50,3 90,26 90,74 50,97 10,74 10,26" fill="#141A2B" stroke="#22D3EE" stroke-width="3"/><polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="none" stroke="#22D3EE" stroke-opacity=".35" stroke-width="1.5"/><text x="50" y="64" text-anchor="middle" font-size="40">${e}</text></svg>`;
-const art=(w,i,c)=>PORT[w+i]?face(PORT[w+i]):BADGE(c);
+const art=(w,i,c)=>KID[w+i]?`<img class="kart" src="cards/${KID[w+i]}.webp" alt="">`:BADGE(c);
 
 const cardHTML=(c,fresh,w,i)=>`<div class="qcard${fresh?" pop":""}"><div class="ce">${w?art(w,i,c[0]):c[0]}</div><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div>`;
 
-function cardReveal(w,i,back,isNew){const W=WORLDS[w],c=W.cards[i],x=CARDX[w+i]||["","",""],boss=i===3,gs=W.g.split(","),m=c[1].match(/^(.*?)\s*\((.*)\)\s*$/),nm=m?m[1]:c[1],yr=m?m[2]:"";
- const old=document.getElementById("crv");if(old)old.remove();
- const d=document.createElement("div");d.id="crv";d.className="crv";d.setAttribute("role","dialog");d.setAttribute("aria-label","Κάρτα: "+nm);
- d.classList.add("crl");d.style.setProperty("--g1",gs[0]);d.style.setProperty("--g2",gs[1]||gs[0]);d.style.setProperty("--gold",boss?"#ffd86b":"#ffc857");
- const bd=boss?"Αρχηγός":"Σημείο ελέγχου "+(i+1);
- d.innerHTML=`${isNew?'<div class="crn">🎉 Νέα κάρτα!</div>':""}<div class="crt" id="crt"><div class="cri" id="cri">${Array.from({length:17},(_,k)=>`<i class="cth" style="--z:${k-8}px"></i>`).join("")}
-  <div class="cfc"><div class="cfh"><span>${W.e} ${esc(W.n)}</span><span>${esc(bd)}</span></div><div class="cpt">${PORT[w+i]?faceR(PORT[w+i],false):(boss?badgeR(c[0]):art(w,i,c[0]))}</div><h2>${esc(nm)}</h2><p class="yrs">${esc(yr||(boss?"Νικητής!":""))}</p><div class="cfs"><span>Κάρτα ${i+1}/4</span><span>${boss?"★★★ Χρυσή":"★ Συλλεκτική"}</span></div><i class="shn"></i></div>
-  <div class="cbc"><div class="cbw">${PIMLOGO(220)}</div><div class="cbk">${PIMLOGO(26)}<span>Physics in Motion</span></div><h3>${i<3?"Ποιος / τι ήταν":"Τι κατέκτησες"}</h3><p>${esc(x[0])}</p><h3>Το ήξερες;</h3><p>${esc(x[1])}</p><h3>Η φυσική πίσω της</h3><div class="fm">${esc(x[2])}</div><div class="cbt">${esc(W.n)} · ${esc(bd)}</div></div></div></div>
-  ${st.get("crhint")?"":`<div class="crh" id="crh">👆 Πάτα την κάρτα για να τη γυρίσεις · σύρε για να τη γέρνεις</div>`}
-  <div class="crb"><button class="btn primary" id="crc">${isNew?"Συνέχεια":"Κλείσιμο"}</button></div>`;
- document.body.appendChild(d);st.set("crhint",1);
- if(isNew){try{sfx.done(3)}catch(e){}try{buzz(25)}catch(e){}if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<16;k++){const p=document.createElement("span");p.className="crp";p.textContent=["✨","⭐","🎉","🏁"][k%4];p.style.left=(4+k*6)+"%";p.style.animationDelay=(k%6)*.15+"s";d.appendChild(p);setTimeout(()=>p.remove(),3200)}}
- const t=$$("crt"),ci=$$("cri"),sh=d.querySelector(".shn");let sx=0,sy=0,mv=0,dn=0;
- const flip=()=>{ci.classList.toggle("crfl");try{buzz(10)}catch(e){}};
- const tilt=e=>{const r=t.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;t.classList.remove("crs");t.style.setProperty("--ry",(px*22).toFixed(1)+"deg");t.style.setProperty("--rx",(-py*22).toFixed(1)+"deg");if(sh){sh.style.setProperty("--mx",(px+.5)*100+"%");sh.style.setProperty("--my",(py+.5)*100+"%")}};
- const rest=()=>{t.classList.add("crs");t.style.setProperty("--ry","0deg");t.style.setProperty("--rx","0deg")};
- let dx=0;const face=()=>ci.classList.contains("crfl")?180:0;
- t.addEventListener("pointerdown",e=>{dn=1;mv=0;dx=0;sx=e.clientX;sy=e.clientY;try{t.setPointerCapture(e.pointerId)}catch(_){}if(e.pointerType==="mouse")tilt(e)});
- t.addEventListener("pointermove",e=>{if(dn){dx=e.clientX-sx;const dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)>8){mv=1;ci.style.transition="none"}if(mv){const a=Math.max(-175,Math.min(175,dx*.8));ci.style.transform="rotateY("+(face()+a)+"deg)";t.classList.remove("crs");t.style.setProperty("--ry","0deg");t.style.setProperty("--rx",Math.max(-12,Math.min(12,-dy*.12)).toFixed(1)+"deg")}}else if(e.pointerType==="mouse")tilt(e)});
- const up=()=>{if(!dn)return;dn=0;const m=mv;ci.style.transition="";ci.style.transform="";if(!m||Math.abs(dx*.8)>60)flip();rest()};
- t.addEventListener("pointerup",up);t.addEventListener("pointercancel",up);t.addEventListener("lostpointercapture",up);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up);window.addEventListener("blur",up);t.addEventListener("pointerleave",()=>{if(!dn)rest()});
+/* κάρτα: μπροστινή και πίσω όψη */
+const KE=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kFront=(c,lock)=>`<div class="pkc${c.boss?" pkc-boss":""}${c.obj?" pkc-obj":""}${lock?" pkl":""}" style="--g1:${c.g[0]};--g2:${c.g[1]}"><div class="pkc-in"><i class="pkc-ray"></i><i class="pkc-orb"></i><img class="pkc-img" src="${c.img}" alt="" draggable="false"><div class="pkc-top"><span>${c.e} ${KE(c.w)}</span><span class="pkc-num">${c.boss?"★★★":c.i+1+"/4"}</span></div><div class="pkc-pl"><h2>${lock?"Κλειδωμένη":KE(c.n)}</h2><p>${lock?KE(c.how):KE(c.y||"Νίκησες τον αρχηγό!")}</p>${lock?"":`<span class="pkc-f">${c.fh||KE(c.f)}</span>`}</div><div class="pkc-shn"><i></i></div></div></div>`;
+const kBack=c=>`<div class="pkc pkb${c.obj?" pkc-obj":""}" style="--g1:${c.g[0]};--g2:${c.g[1]}"><div class="pkc-in"><div class="pkb-h"><span class="pkb-av"><img src="${c.img}" alt="" draggable="false"></span><span><b>${KE(c.n)}</b><small>${KE(c.y||c.w)}</small></span></div><div class="pkb-t">${c.boss?"Τι κατέκτησες":c.obj?"Τι ήταν":"Η ιστορία"}</div><p>${KE(c.t)}</p><div class="pkb-q"><div class="pkb-t">💡 Το ήξερες;</div><p>${KE(c.d)}</p></div><div class="pkb-f">${c.fh||KE(c.f)}</div></div></div>`;
+/* προβολή κάρτας. Κάθε στιγμή υπάρχει μόνο ΜΙΑ όψη στην οθόνη και τη γωνία την ορίζει μόνο ο κώδικας: τίποτα δεν μπορεί να τρεμοπαίξει */
+function kView(L,at,done,isNew){const old=document.getElementById("crv");if(old)old.remove();const d=document.createElement("div");d.id="crv";d.className="crv pkv";d.setAttribute("role","dialog");d.setAttribute("aria-label","Κάρτα");d.innerHTML=(isNew?'<div class="crn">🎉 Νέα κάρτα!</div>':"")+'<div class="pkv-s" tabindex="0" aria-label="Πάτα για να γυρίσει"><div class="pkv-g"></div><div class="pkv-e"></div><div class="pkv-f"></div><div class="pkv-k"></div></div><p class="pkv-h">Πάτα την κάρτα ή σύρε την για να γυρίσει</p><div class="pkv-b"><button data-p aria-label="Προηγούμενη">‹</button><button class="m" data-c>'+(isNew?"Συνέχεια":"Κλείσιμο")+'</button><button data-n aria-label="Επόμενη">›</button></div>';document.body.appendChild(d);
+ const q=s=>d.querySelector(s),S=q(".pkv-s"),F=q(".pkv-f"),K=q(".pkv-k"),E=q(".pkv-e"),G=q(".pkv-g"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;let a=0,v=0,to=0,tx=0,rx=0,raf=0,last=0,side=-1,drag=null;
+ const paint=()=>{const m=((a%360)+360)%360,back=m>90&&m<270,r=back?m-180:m>180?m-360:m,rest=Math.abs(r)<.05&&Math.abs(rx)<.05;if(side!==+back){side=+back;F.style.visibility=back?"hidden":"visible";K.style.visibility=back?"visible":"hidden"}
+  const T=rest?"none":`perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${r.toFixed(2)}deg)`;(back?K:F).style.transform=T;E.style.transform=rest?"none":T+` translateX(${(-Math.sin(r*Math.PI/180)*7).toFixed(2)}px)`;G.style.transform=rest?"none":`scaleX(${Math.max(.05,Math.cos(r*Math.PI/180)).toFixed(3)})`;const i=(back?K:F).querySelector(".pkc-shn i");if(i)i.style.setProperty("--s",(r>0?r*8:r<0?300+r*8:0)+"%")};
+ const tick=n=>{raf=0;const dt=Math.min(.032,(n-last)/1000||.016);last=n;if(!drag){v+=((to-a)*90-v*15)*dt;a+=v*dt;rx+=(tx-rx)*Math.min(1,dt*10);if(Math.abs(to-a)<.05&&Math.abs(v)<1&&Math.abs(tx-rx)<.05){a=to;v=0;rx=tx;paint();return}}paint();go()},go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+ const flip=s=>{to=Math.round(to/180)*180+180*(s||1);if(calm){a=to;v=0;paint()}else{last=performance.now();go()}try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}};
+ const fit=()=>{const I=K.querySelector(".pkc-in");let f=4.7;do{I.style.setProperty("--fs",f+"cqw");f-=.15}while(I.scrollHeight>I.clientHeight+1&&f>3)};
+ const put=()=>{F.innerHTML=kFront(L[at]);K.innerHTML=kBack(L[at]);a=calm?0:-38;to=0;v=0;side=-1;fit();paint();last=performance.now();go()};
+ S.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,a,m:0,lx:e.clientX,lt:e.timeStamp,v:0};try{S.setPointerCapture(e.pointerId)}catch(_){}});
+ S.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.m&&Math.hypot(dx,dy)<7)return;drag.m=1;const k=e.timeStamp-drag.lt;if(k>0){drag.v=.6*drag.v+.4*((e.clientX-drag.lx)*.62/k*1000);drag.lx=e.clientX;drag.lt=e.timeStamp}a=drag.a+dx*.62;rx=Math.max(-14,Math.min(14,-dy*.08));go()});
+ const up=e=>{if(!drag)return;const D=drag;drag=null;if(!D.m){if(e.type==="pointerup")flip(1);return}v=Math.max(-900,Math.min(900,D.v));to=Math.round((a+v*.16)/180)*180;last=performance.now();go()};S.addEventListener("pointerup",up);S.addEventListener("pointercancel",up);
+ const mv=k=>{at=(at+k+L.length)%L.length;put()},close=()=>{cancelAnimationFrame(raf);document.removeEventListener("keydown",kd);d.remove();done&&done()},kd=e=>{if(e.key==="Escape")close();else if(e.key===" "||e.key==="Enter"&&document.activeElement===S){e.preventDefault();flip(1)}else if(e.key==="ArrowRight")mv(1);else if(e.key==="ArrowLeft")mv(-1)};document.addEventListener("keydown",kd);
+ q("[data-c]").onclick=close;q("[data-p]").onclick=()=>mv(-1);q("[data-n]").onclick=()=>mv(1);if(L.length<2){q("[data-p]").remove();q("[data-n]").remove()}put();if(isNew){try{sfx.done(3)}catch(e){}try{buzz(25)}catch(e){}if(!calm)for(let k=0;k<16;k++){const p=document.createElement("span");p.className="crp";p.textContent=["✨","⭐","🎉","🏁"][k%4];p.style.left=(4+k*6)+"%";p.style.animationDelay=(k%6)*.15+"s";d.appendChild(p);setTimeout(()=>p.remove(),3200)}}setTimeout(()=>{try{q("[data-c]").focus({preventScroll:true})}catch(e){}},400);return{flip,close}}
 
- const close=()=>{d.remove();document.removeEventListener("keydown",kd);if(back)back()};
- const kd=e=>{if(e.key==="Escape")close();else if(e.key===" "||e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();flip()}};document.addEventListener("keydown",kd);
- $$("crc").onclick=close;setTimeout(()=>{try{$$("crc").focus()}catch(e){}},400)}
+const KID={"bol0": "tartaglia", "bol1": "galileo", "bol2": "newton", "bol3": "trophy", "okk0": "kepler", "okk1": "huygens", "okk2": "sputnik", "okk3": "trophy", "krou0": "descartes", "krou1": "wallis", "krou2": "tsiolkovsky", "krou3": "trophy", "aer0": "boyle", "aer1": "charles", "aer2": "boltzmann", "aer3": "trophy", "thm0": "joule", "thm1": "carnot", "thm2": "clausius", "thm3": "trophy", "fld0": "coulomb", "fld1": "volta", "fld2": "cavendish", "fld3": "trophy"};
+const kCard=(w,i)=>{const W=WORLDS[w],c=W.cards[i],x=CARDX[w+i]||["","",""],gs=W.g.split(","),m=c[1].match(/^(.*?)\s*\((.*)\)\s*$/),k=KID[w+i]||"trophy";return{w:W.n,g:[gs[0],gs[1]||gs[0]],e:W.e,i,n:m?m[1]:c[1],y:m?m[2]:"",t:x[0],d:x[1],f:x[2],fh:"",img:"cards/"+k+".webp",boss:i===3,obj:/^(trophy|apollo|sputnik)$/.test(k),how:i===3?"Νίκησε τον αρχηγό":"Σημείο ελέγχου "+(i+1)+" με 2★",key:w+i}};
+const kMine=()=>Object.keys(WORLDS).flatMap(w=>cardsOn(w).map((on,i)=>on?kCard(w,i):null).filter(Boolean));
+function cardReveal(w,i,back,isNew){const L=isNew?[kCard(w,i)]:kMine(),at=Math.max(0,L.findIndex(c=>c.key===w+i));kView(L.length?L:[kCard(w,i)],at,back,isNew)}
 let entering=0,enterT=0;
 function enter(el,bg,cb){if(entering&&Date.now()-enterT<1500)return;entering=1;enterT=Date.now();let fired=0;const done=()=>{if(fired)return;fired=1;entering=0;cb()};setTimeout(done,1200);
  try{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();const r=el.getBoundingClientRect(),z=document.createElement("div");z.className="zoom";z.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;background:${bg}`;document.body.appendChild(z);buzz(15);
@@ -1851,9 +1883,9 @@ function cardView(w,i){if(cardsOn(w)[i]){cards();cardReveal(w,i,null,false);retu
   `<div class="cv" style="background:linear-gradient(135deg,${W.g})"><div class="cbig">${art(w,i,c[0])}</div><h1>${esc(c[1])}</h1><small>${esc(W.n)} · ${i<3?"Σημείο ελέγχου "+(i+1):esc(W.boss)}</small></div><div class="cs"><h3>${i<3?"Ποιος / τι ήταν":"Τι κατέκτησες"}</h3><p>${esc(x[0])}</p></div><div class="cs"><h3>Το ήξερες;</h3><p>${esc(x[1])}</p></div><div class="cs"><h3>Η φυσική πίσω της</h3><div class="fm">${esc(x[2])}</div></div><button class="btn primary" id="pl">▶ Παίξε: ${esc(LEVELS.find(l=>l.id===w).title)}</button>`:
   `<div class="cv lockv"><div class="cbig">❔</div><h1>Κλειδωμένη κάρτα</h1><small>${esc(W.n)}</small></div><div class="cs"><h3>Πώς την κερδίζεις</h3><p>${i<3?`Πέρασε το σημείο ελέγχου ${i+1} με τουλάχιστον 2 αστέρια.`:`Νίκησε τον αρχηγό: ${esc(W.boss)}.`}</p></div><button class="btn primary" id="pl">🗺️ Πήγαινε στον κόσμο</button>`);
  $$("bk").onclick=cards;$$("pl").onclick=()=>enter($$("pl"),UG(w),()=>on?start(LEVELS.find(l=>l.id===w),null):world(w))}
-function cards(){setBg("bol");$.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🃏 ${cardCount()}/${Object.keys(WORLDS).length*4}</span></div>${tgl("c")}<h1>Οι κάρτες μου</h1><p>Πάτα μια κάρτα για να δεις περισσότερα.</p><div class="cgrid">`+
- Object.keys(WORLDS).map(w=>{const on=cardsOn(w);return WORLDS[w].cards.map((c,i)=>`<button class="qcard cbtn${on[i]?"":" lock"}" data-cw="${w}" data-ci="${i}"><div class="ce">${on[i]?art(w,i,c[0]):"❔"}</div><b>${esc(on[i]?c[1]:WORLDS[w].n)}</b><small>${on[i]?esc(c[2]):"Κάρτα "+(i+1)+"/4"}</small></button>`).join("")}).join("")+"</div>";
- $.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{const w=b.dataset.cw,i=+b.dataset.ci;enter(b,UG(w),()=>cardView(w,i))});$$("bk").onclick=home;bindTgl()}
+function cards(){setBg("bol");$.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🃏 ${cardCount()}/${Object.keys(WORLDS).length*4}</span></div>${tgl("c")}<h1>Οι κάρτες μου</h1><p>Πάτα μια κάρτα για να τη γυρίσεις.</p>`+
+ Object.keys(WORLDS).map(w=>{const on=cardsOn(w);return`<h3 class="pkh"><span>${WORLDS[w].e} ${esc(WORLDS[w].n)}</span><small>${on.filter(Boolean).length}/4</small></h3><div class="pkg">`+WORLDS[w].cards.map((c,i)=>`<button data-cw="${w}" data-ci="${i}" aria-label="${esc(on[i]?c[1]:"Κλειδωμένη κάρτα")}">${kFront(kCard(w,i),!on[i])}</button>`).join("")+"</div>"}).join("");
+ $.querySelectorAll("[data-cw]").forEach(b=>b.onclick=()=>{const w=b.dataset.cw,i=+b.dataset.ci;if(cardsOn(w)[i])cardReveal(w,i,null,false);else enter(b,UG(w),()=>cardView(w,i))});$$("bk").onclick=home;bindTgl()}
 const ymd=(x=new Date())=>x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");
 const dnum=s=>{const[a,b,c]=s.split("-").map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
 const wkey=()=>{const x=new Date(),m=new Date(x);m.setDate(x.getDate()-(x.getDay()+6)%7);return ymd(m)};
