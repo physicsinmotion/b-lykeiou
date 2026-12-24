@@ -676,7 +676,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v197";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v198";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -3188,8 +3188,8 @@ function rideUp(t,back){const n=(CAR_TYPES.find(x=>x[0]===t)||[t,t])[1],B="../a-
   L.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{if(no((UPT.find(x=>x[0]===b.dataset.y)||[0,0,0,0])[3]))return;q.ty=part=b.dataset.y;view="car";sv();if(M&&M.tyre){M.tyre(q.ty);cam(1,350);clearTimeout(o._t);o._t=setTimeout(()=>{if(o.isConnected&&view==="car")cam(0,900)},1500)}})};
  $q("[data-x]").onclick=()=>{o.remove();back&&back()};list();stage();
  const mnt=()=>{try{const Y=M&&M.st?M.st.yaw:-.5;if(M){try{M.destroy()}catch(e){}M=null}D0=0;const pv=$q(".pv3s"),a=accOf(t).filter(z=>accFit(z,t)),done=()=>{pv.classList.add("on");const sv=pv.querySelector(":scope>svg");if(sv)sv.remove();setTimeout(()=>{if(M)D0=M.st.dist},60)};pv.innerHTML=CAR(carC(),1,{t,a});M=G3.mount(pv,{t,a},carC(),carNum(),{yaw:Y,onReady:done});if(M&&G3.GLBT[t]==null)done()}catch(e){}};mnt()}
-function rideFriends(){if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Έλα ξανά αύριο!");return}const go=()=>PIMMP.open({name:P.name,veh:{t:carSel().t,a:carSel().a,col:carC()},url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
- if(window.PIMMP)return go();const sc=document.createElement("script");sc.src="mp.js?v=6";sc.onload=()=>{sc.onload=sc.onerror=null;go()};sc.onerror=()=>alert("Δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}
+function rideFriends(){if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Έλα ξανά αύριο!");return}const go=()=>PIMMP.open({rpc:(fn,b)=>fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null),name:P.name,veh:{t:carSel().t,a:carSel().a,col:carC()},url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
+ if(window.PIMMP)return go();const sc=document.createElement("script");sc.src="mp.js?v=7";sc.onload=()=>{sc.onload=sc.onerror=null;go()};sc.onerror=()=>alert("Δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}
 function rideGo(seed,mp){
  if(!isGuest()&&totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
  if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Συνέχισε με κουίζ και έλα ξανά αύριο!");if(mp)try{mp.left()}catch(e){}return}

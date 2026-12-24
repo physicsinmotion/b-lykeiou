@@ -38,11 +38,19 @@ function panel(h){let d=el();if(!d){d=document.createElement("div");d.id="mp";do
 const q=s=>el().querySelector(s);
 function menu(msg){
   panel(`<h2>👥 Κούρσα με φίλους</h2><button class="p" id="mpn">Φτιάξε δωμάτιο</button><small>ή γράψε τον κωδικό του φίλου σου</small><input id="mpc" maxlength="4" autocomplete="off" autocapitalize="characters"><button id="mpj">Μπες στο δωμάτιο</button><small style="color:#ff8a80">${msg?esc(msg):""}</small><button id="mpx">Κλείσιμο</button>`);
-  q("#mpn").onclick=()=>join(Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),true);
+  q("#mpn").onclick=create;
   q("#mpj").onclick=()=>{const c=q("#mpc").value.trim().toUpperCase();if(c.length!==4)return menu("Ο κωδικός έχει 4 χαρακτήρες.");join(c,false)};
   q("#mpx").onclick=quit}
+/* όριο δωματίων που παίζουν ταυτόχρονα (βάση: ride_flags.mp_max). Αν η βάση δεν απαντήσει, το δωμάτιο ανοίγει κανονικά */
+const room=(c,act)=>{try{return R&&R.opts.rpc?R.opts.rpc("mp_room",{p_code:c,p_act:act}):Promise.resolve(null)}catch(_){return Promise.resolve(null)}};
+async function create(){const r=R;let off=false;panel(`<h2>Ετοιμάζω το δωμάτιο…</h2><button id="mpx">Άκυρο</button>`);q("#mpx").onclick=()=>{off=true;menu()};
+  for(let k=0;k<4;k++){const c=Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),a=await Promise.race([room(c,"open"),new Promise(f=>setTimeout(()=>f(null),5000))]);
+    if(off||R!==r){if(a&&a.ok)try{r.opts.rpc("mp_room",{p_code:c,p_act:"close"})}catch(_){}return}
+    if(a&&a.why==="full")return menu("Είναι γεμάτοι οι χώροι αυτή τη στιγμή. Ξαναπροσπάθησε σε λίγο.");
+    if(a&&a.why==="taken")continue;return join(c,true)}
+  menu("Δεν άνοιξε δωμάτιο. Ξαναπροσπάθησε σε λίγο.")}
 function quit(){if(!R)return;const r=R;leave();R=null;const d=el();if(d)d.remove()}
-function leave(){if(!R||!R.sk)return;R.sk.send("bye",{id:R.id});R.sk.close();clearInterval(R.iv);R.sk=null;R.race=null}
+function leave(){if(!R||!R.sk)return;if(R.host&&(!R.race||Object.values(R.race.P).every(p=>p.id===R.id||p.gone||p.t!=null)))room(R.code,"close");R.sk.send("bye",{id:R.id});R.sk.close();clearInterval(R.iv);R.sk=null;R.race=null}
 function join(code,host){
   Object.assign(R,{code,host,roster:host?[R.id]:[],seen:{},seed:R.seed||4,race:null,state:"wait",t0:Date.now()});R.seen[R.id]={name:R.name,veh:R.veh,at:Date.now()};
   panel(`<h2>Σύνδεση…</h2><button id="mpx">Άκυρο</button>`);q("#mpx").onclick=()=>{leave();menu()};
@@ -51,6 +59,7 @@ function join(code,host){
 function hello(){R.sk&&R.sk.send("hi",{id:R.id,name:R.name,veh:R.veh})}
 function roster(){R.sk&&R.sk.send("roster",{list:R.roster.map(id=>[id,(R.seen[id]||{}).name||"?",(R.seen[id]||{}).veh]),seed:R.seed,busy:!!R.race})}
 function tickRoom(){if(!R||!R.sk||R.state!=="ok")return;const now=Date.now();
+  if((R.host||R.race)&&now-(R.pg||now-1e6)>20000){R.pg=now;room(R.code,"ping")}
   if(R.race){if(R.host)hostCheck();return}
   hello();
   if(R.host){R.seen[R.id].at=now;R.roster=R.roster.filter(id=>id===R.id||now-(R.seen[id]||{at:0}).at<7000);roster();lobby()}
