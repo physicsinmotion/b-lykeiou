@@ -81,7 +81,7 @@ function recv(ev,m){if(!R||!R.sk)return;const now=Date.now(),r=R.race;
   else if(!r)return;
   else if(ev==="ready"&&r.P[m.id]){r.P[m.id].ready=true;if(R.host){if(r.go)R.sk.send("go",{n:r.n});else hostCheck()}}
   else if(ev==="go"&&m.n===r.n){R.hostSeen=now;doGo()}
-  else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}Object.assign(p,{x:m.x,y:m.y,z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
+  else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}Object.assign(p,{x:m.x,y:m.y,j:Math.max(0,Math.min(12,+m.j||0)),z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
   else if(ev==="fin"&&r.P[m.id]){r.P[m.id].t=+m.t;results()}}
 function order(){return Object.values(R.race.P).sort((a,b)=>a.t!=null&&b.t!=null?a.t-b.t:a.t!=null?-1:b.t!=null?1:a.gone-b.gone||b.pr-a.pr)}
 function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)return;
@@ -89,19 +89,19 @@ function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)r
 /* όσα καλεί η βόλτα */
 function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
   return{
-    color:me().col,
+    color:me().col,sd:Math.floor((+R.race.n||0)/7)%2147483646+1,
     grid(s,T){const r=R&&R.race;if(!r)return;const n=Object.keys(r.P).length,lat=(me().k-(n-1)/2)*3,N=T.nrm[s.idx];s.x+=N[0]*lat;s.z+=N[1]*lat},
     ready(cb){const r=R.race;if(!r)return;r.onGo=cb;me().ready=true;
       const say=()=>{if(!R||R.race!==r||r.go){clearInterval(r.rv);return}R.sk.send("ready",{id:R.id});if(R.host)hostCheck()};say();r.rv=setInterval(say,1000);
       if(!R.host&&r.go)cb()},
-    tick(s,running,y,dt){const r=R&&R.race;if(!r||!R.sk)return;const now=Date.now(),p=me();p.pr=s.prog;
-      if(running&&now-r.last>=300){r.last=now;const f=v=>Math.round(v*10)/10;R.sk.send("p",{id:R.id,x:f(s.x),y:f(y),z:f(s.z),h:Math.round(s.h*100)/100,vx:f(s.vx),vz:f(s.vz),pr:Math.round(s.prog)})}
+    tick(s,running,y,dt,j){const r=R&&R.race;if(!r||!R.sk)return;const now=Date.now(),p=me();p.pr=s.prog;
+      if(running&&now-r.last>=300){r.last=now;const f=v=>Math.round(v*10)/10;R.sk.send("p",{id:R.id,x:f(s.x),y:f(y+(j||0)),j:f(j||0),z:f(s.z),h:Math.round(s.h*100)/100,vx:f(s.vx),vz:f(s.vz),pr:Math.round(s.prog)})}
       const k=1-Math.exp(-10*dt);
       for(const o of Object.values(r.P)){if(o.id===R.id||o.x==null)continue;const age=Math.min(.45,(now-o.at)/1000),tx=o.x+(o.t!=null?0:o.vx*age),tz=o.z+(o.t!=null?0:o.vz*age);
         if(Math.hypot(tx-o.sx,tz-o.sz)>30){o.sx=tx;o.sz=tz}else{o.sx+=(tx-o.sx)*k;o.sz+=(tz-o.sz)*k}let dh=o.h-o.sh;dh-=2*Math.PI*Math.round(dh/(2*Math.PI));o.sh+=dh*k}
       let b=document.getElementById("mpb");const root=document.getElementById("rideov");if(!root)return;if(!b){b=document.createElement("div");b.id="mpb";root.appendChild(b)}
       b.style.display=running?"":"none";if(now-(r.ui||0)>400){r.ui=now;b.innerHTML=order().map((o,k)=>`<div><span class="mpdot" style="background:${o.col}"></span>${k+1}. ${esc(o.name)}${o.gone?" ✖":o.t!=null?" 🏁":""}</div>`).join("")}},
-    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
+    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,j:o.sj=(o.sj||0)+((o.j||0)-(o.sj||0))*.2,pr:o.pr,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
     finish(t){const r=R&&R.race;if(!r)return;me().t=t;R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100});setTimeout(()=>R&&R.sk&&R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100}),1200);results()},
     results,
     left(){const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;

@@ -1330,7 +1330,7 @@ function start(opts){
   /* γύροι: όσοι χρειάζονται για αγώνα περίπου 50–90 δευτερολέπτων (υπολογίζονται πιο κάτω, από τον χρόνο ενός γύρου) */
   T.laps=1;
   /* v342: δάσος → μακρύτερο γυάλινο τούνελ κάτω από το νερό, με κατηφόρα και ανηφόρα */
-  if(T.env===0&&!T.hill&&!opts.stage&&!T.brake&&(window.PIM_AQ!=null?window.PIM_AQ:Math.random()<.45)){T.tun=[T.tun[0]-16,T.tun[1]+16];const a=T.tun[0],b=T.tun[1],R=44,D=7;
+  if(T.env===0&&!T.hill&&!opts.stage&&!T.brake&&(window.PIM_AQ!=null?window.PIM_AQ:(opts.mp?rnd((opts.mp.sd||1)>>>0)():Math.random())<.45)){T.tun=[T.tun[0]-16,T.tun[1]+16];const a=T.tun[0],b=T.tun[1],R=44,D=7;
     T.dip={a,b,R,D,h:i=>{const u=((i%N)+N)%N;return u<=a-R||u>=b+R?0:u<a?-D*smt((u-a+R)/R):u>b?-D*smt((b+R-u)/R):-D}}}
   zoneInit(T,typeof opts.seed==="number"?opts.seed:Math.floor(Math.random()*1e9),!!opts.stage||!!T.brake||!!T.mtn||!!T.hill);
   if(T.mtn){const Hh=T.mtn.H;T.hy=i=>{i=clamp(i,0,N-1);const a=Math.floor(i),b=Math.min(N-1,a+1);return Hh[a]+(Hh[b]-Hh[a])*(i-a)};T.cw=W+1.9;mtnDrop(T)}
@@ -1686,8 +1686,16 @@ function start(opts){
         [[a-R,a],[b,b+R]].forEach(([i0,i1])=>[-1,1].forEach(sd=>{band(i0,i1,i=>[[sd*(W+2.95),-.3],[sd*17,-.3]],[0,1,0],27);band(i0,i1,i=>[[sd*(W+2.9),T.hy(i)],[sd*(W+2.9),Math.max(T.hy(i)+1.1,-.28)]],[sd,0,0],28)}));AQG=g}
     out.push({id:"aqgl",g:AQG,x:0,y:0,z:0,h:Math.PI/2})};
   let dipFn0=null;
+  /* πού πατάει στον δρόμο ένα όχημα που δεν οδηγάς εσύ: κοντινότερο σημείο γύρω από το c0, ύψος, κλίση, απόσταση από τον άξονα */
+  const onRoad=(x,z,h,c0,m)=>{let bi=0,bd=1e18;const c=Math.round(c0);for(let d=-m;d<=m;d++){const q=T.mtn?clamp(c+d,0,N-1):((c+d)%N+N)%N,e=(T.pts[q][0]-x)**2+(T.pts[q][1]-z)**2;if(e<bd){bd=e;bi=q}}
+    if(bd>1600)for(let q=0;q<N;q++){const e=(T.pts[q][0]-x)**2+(T.pts[q][1]-z)**2;if(e<bd){bd=e;bi=q}}
+    const t=T.tan[bi],n=T.nrm[bi],dx=x-T.pts[bi][0],dz=z-T.pts[bi][1],f=bi+clamp((dx*t[0]+dz*t[1])/T.SP,-1,1),dr=Math.sin(h)*t[0]+Math.cos(h)*t[1];
+    return{i:bi,l:dx*n[0]+dz*n[1],y:T.hy(f),p:clamp((T.hy(f+1.5)-T.hy(f-1.5))/(3*T.SP),-.5,.5)*dr}};
   const trItems=()=>{const out=[];const ph=Math.floor(trT*3);
-    drv.cars=traf.map(c=>({y:c.k?c.k.y:T.hy(c.ti),x:c.x,z:c.z,h:c.h,col:tcols[c.col],ty:c.col,st:clamp((c.tl-c.lat)*.08,-.3,.3),wa:trT*c.v/.42}));if(opts.mp)drv.cars=drv.cars.concat(opts.mp.cars(trT));;
+    drv.cars=traf.map(c=>({y:c.k?c.k.y:T.hy(c.ti),x:c.x,z:c.z,h:c.h,col:tcols[c.col],ty:c.col,st:clamp((c.tl-c.lat)*.08,-.3,.3),wa:trT*c.v/.42}));if(opts.mp)drv.cars=drv.cars.concat(opts.mp.cars(trT).map(c=>{
+      /* ο αντίπαλος πατάει στον δρόμο που βλέπεις εσύ: ύψος, κλίση, και όχι μέσα στο βουνό ή στον τοίχο του τούνελ */
+      const c0=s.idx-s.prog+(c.pr>-1e8?c.pr:0),q=onRoad(c.x,c.z,c.h,c0,45);if(T.mtn||(T.dip&&q.i>T.tun[0]-T.dip.R&&q.i<T.tun[1]+T.dip.R)){const L=W+1,ex=q.l>L?q.l-L:q.l<-L?q.l+L:0;c.x-=T.nrm[q.i][0]*ex;c.z-=T.nrm[q.i][1]*ex}
+      c.gy=q.y;c.y=q.y+(c.j||0);c.p=c.j>.05?.06:q.p;return c}));;
     ;
     peds.forEach(p=>{const sj=((Math.floor(p.s))%N+N)%N;if((sj>=T.tun[0]-(T.dip?48:10)&&sj<=T.tun[1]+(T.dip?48:10))||T.inZ(sj,6))return;const q=posAt(p.s,p.lat);if(Math.hypot(q.x-s.x,q.z-s.z)>130)return;const hh=Math.atan2(q.tx*p.dir,q.tz*p.dir),f0=p.v>0?Math.floor(((trT*p.v/1.4/1.04+p.ph0)%1)*10)%10:10,pg=pedGet(p.ch|0,f0);if(pg){out.push({id:pg.id,g:pg.g,x:q.x,y:0,z:q.z,h:hh});return}const sw=(ph+p.col)%2,id="pd"+p.col+sw,cc=[[.8,.2,.2],[.2,.45,.8],[.85,.7,.2]][p.col];if(!PG[id])PG[id]=pedGeo(cc,sw?1:-1);out.push({id,g:PG[id],x:q.x,y:Math.abs(Math.sin(trT*5+p.col))*.03,z:q.z,h:hh})});
     ;
@@ -2249,7 +2257,7 @@ function start(opts){
     /* v362: η θέση ζωγραφίζεται ανάμεσα στα βήματα φυσικής, για ομαλή κίνηση σε οθόνες 90/120 Hz */
     if(s._x){s.x-=s._x[0];s.z-=s._x[1];s.h-=s._x[2];s._x=null}
     if(!$("rv-rot").classList.contains("on")){
-      if(opts.mp){opts.mp.tick(s,running,(T.mtn||T.dip)?T.hy(s.idx):0,dt);drv.ghost=null}
+      if(opts.mp){opts.mp.tick(s,running,(T.mtn||T.dip)?T.hy(s.idx):0,dt,s.air&&s.jy!=null?Math.max(0,s.jy-T.hy(s.idx)):0);drv.ghost=null}
       flyStep(dt);acc+=dt;let n=0;
       while(acc>=1/60&&n<4){acc-=1/60;n++;prv=[s.x,s.z,s.h];
         const i=auto?autoInput(s,T,.5):inp;if(auto)i.go=inp.go;
@@ -2328,7 +2336,7 @@ function start(opts){
     /* σκόνη χωματόδρομου από τις πίσω ρόδες */
     if(DIRT&&v>3&&running&&!(s.air>0)){const hz=Math.max(.45,bb.z1*.72),f=clamp(v/s.vm,0,1);dAcc+=dt*(12+34*f+(s.skid?18:0));while(dAcc>=1){dAcc-=1;const q=Math.random()<.5?-1:1,d=Math.random()*.2;spawnPuff(s.x+sn*bb.x0*.95+cs*hz*q,s.z+cs*bb.x0*.95-sn*hz*q,(T.env|0)===0?[.5+d*.3,.38+d*.25,.24+d*.2]:[.74+d*.3,.55+d*.3,.33+d*.25],(T.env|0)===0?.28+.2*f:.42+.3*f,.55+.3*f);const u=puffs[puffs.length-1];u.vx=s.vx*.55+(Math.random()-.5)*2.4;u.vz=s.vz*.55+(Math.random()-.5)*2.4;u.vy=.5+Math.random()*1.1+f*.6;u.gr=2.4+Math.random()*2;u.max=.8+Math.random()*.7}}
     /* φάντασμα */
-    if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=(s.t+(s._x?acc:0))/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;let gy=0;if(T.mtn){let bd=1e18;const c=drv.gi||8;for(let d=-30;d<=30;d++){const q=clamp(c+d,0,N-1),m=(T.pts[q][0]-gx)**2+(T.pts[q][1]-gz)**2;if(m<bd){bd=m;drv.gi=q}}gy=T.hy(drv.gi)}drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
+    if(drv.ghost&&best&&best.rec&&best.rec.length&&running&&s.started){const f=(s.t+(s._x?acc:0))/.05,i=Math.min(best.rec.length-1,Math.floor(f)),j=Math.min(best.rec.length-1,i+1),u=f-Math.floor(f),a=best.rec[i],b=best.rec[j];if(s.t>best.t+.5)drv.ghost=null;else{const gx=a[0]+(b[0]-a[0])*u,gz=a[1]+(b[1]-a[1])*u;if(drv.gi==null)drv.gi=T.mtn?8:N-6;const gp=onRoad(gx,gz,a[2],drv.gi,30);drv.gi=gp.i;const gy=gp.y;drv.ghost={x:gx,y:gy,z:gz,h:a[2]+wrapPi(b[2]-a[2])*u}}}
     if(drv.rival&&stg){const X=RV.d0+RV.u*s.t,q=stg.q0+X/T.SP,i0=Math.floor(q),f=q-i0,A=T.pts[i0%N],B2=T.pts[(i0+1)%N],tn=T.tan[i0%N],nr=T.nrm[i0%N],rv=drv.rival;
       rv.x=A[0]+(B2[0]-A[0])*f+nr[0]*RV.lat;rv.z=A[1]+(B2[1]-A[1])*f+nr[1]*RV.lat;rv.h=Math.atan2(tn[0],tn[1]);rv.u=(s.started&&!stg.done&&!stg.ph.startsWith("w")?RV.u:0);rv.dt+=dt}
     /* HUD */
