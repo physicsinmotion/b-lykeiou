@@ -24,7 +24,9 @@ const css=`#mp{position:fixed;inset:0;z-index:99990;background:rgba(6,10,22,.96)
 #mpb div{display:flex;align-items:center;gap:6px;white-space:nowrap}#mpb .mpdot{width:10px;height:10px}
 #mpres{margin:6px auto;max-width:420px}#mpres div{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(18,32,58,.92);border-radius:10px;padding:6px 12px;margin:3px 0;font:700 15px system-ui,sans-serif}#mpres .mpdot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
 #mpod{position:absolute;left:0;top:0;bottom:0;width:56%;pointer-events:none;animation:none!important}#mpod .g3c{position:absolute;inset:0;width:100%;height:100%}#mpod b{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;font:800 13px/1.15 system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000;max-width:24%}#mpod b i{font:900 20px/1 system-ui,sans-serif;color:#ffc857}#mpod b span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rideov.mp #rv-end.pod{background:rgba(6,10,22,.88);padding-left:56%;align-items:center}#rideov.mp #rv-end.pod:not(.gz) #rv-md{display:none}#rideov.mp #rv-end.pod #mpres{width:min(300px,100%)}#rideov.mp #rv-end.pod.gz{padding-left:20px}#rv-end.pod.gz #mpod{display:none}
+#rideov.mp #rv-end{background:radial-gradient(120% 90% at 28% 38%,#2c3a78 0%,#141c3f 48%,#080c1c 100%);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+#rideov.held>:not(#rv-end):not(#rv-rot):not(style){display:none!important}
+#rideov.mp #rv-end.pod{padding-left:56%;align-items:center}#rideov.mp #rv-end.pod:not(.gz) #rv-md{display:none}#rideov.mp #rv-end.pod #mpres{width:min(300px,100%)}#rideov.mp #rv-end.pod.gz{padding-left:20px}#rv-end.pod.gz #mpod{display:none}
 #rideov.mp :is(#rv-ag,#rv-nt2,#rv-nt3,#rv-iw){display:none!important}#rideov.mp #rv-et{display:block!important;font-size:22px}#rideov.mp #rv-end :is(.rvcards,.rvthr,.rvchips){display:none!important}`;
 /* βάθρο στον τερματισμό: ανεβαίνουν όσοι έχουν τερματίσει, με τη σειρά τους */
 let POD=null;
