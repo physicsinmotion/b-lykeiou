@@ -3,7 +3,10 @@
 const COL=["#e5383b","#2a7de1","#f2b705","#2fae6a"],MAX=4,ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const TRACKS=[[4,"🌲 Δάσος"],[5,"🏜️ Έρημος"],[6,"❄️ Χιόνι"],[3,"🏙️ Πόλη"],[9,"⛰️ Βουνό"],[200004,"⛰️ Κόκκινο ρέμα"],[200008,"⛰️ Αμμόλοφοι"],[200013,"⛰️ Χιονοδρομικό"],[200018,"⛰️ Λιμάνι"]];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const veh=v=>v&&typeof v.t==="string"&&/^[a-z0-9-]{2,24}$/.test(v.t)&&/^#[0-9a-f]{6}$/i.test(v.col)&&Array.isArray(v.a)?{t:v.t,col:v.col,a:v.a.filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,24}$/.test(x)).slice(0,12)}:null;
+const veh=v=>v&&typeof v.t==="string"&&/^[a-z0-9-]{2,24}$/.test(v.t)&&/^#[0-9a-f]{6}$/i.test(v.col)&&Array.isArray(v.a)?{t:v.t,col:v.col,a:v.a.filter(x=>typeof x==="string"&&/^[a-z0-9-]{1,24}$/.test(x)).slice(0,12),dr:drv(v.dr,v.col)}:null;
+/* ο οδηγός κάθε παίκτη, για το βάθρο. Όποιος δεν έχει φτιάξει δικό του παίρνει έναν με στολή στο χρώμα του αμαξιού του */
+const drv=(d,col)=>{const H=/^#[0-9a-f]{6}$/i,o={h:"short",hc:"#3b2f2f",sk:"#e8b78e",ey:"#4a2f1d",su:H.test(col)?col:"#d8323a",he:0,gl:0};if(!d||typeof d!=="object")return o;
+  if(/^(short|long|curly|pony|spiky|bald)$/.test(d.h))o.h=d.h;["hc","sk","ey","su"].forEach(k=>{if(H.test(d[k]))o[k]=d[k]});["he","gl"].forEach(k=>{const n=d[k]|0;if(n>=0&&n<=9)o[k]=n});return o};
 const fmt=t=>Math.floor(t/60)+":"+(t%60<10?"0":"")+(t%60).toFixed(1);
 let R=null;
 const css=`#mp{position:fixed;inset:0;z-index:99990;background:rgba(6,10,22,.96);color:#fff;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,env(safe-area-inset-top)) 14px 20px;font:600 15px system-ui,-apple-system,sans-serif}
@@ -20,7 +23,19 @@ const css=`#mp{position:fixed;inset:0;z-index:99990;background:rgba(6,10,22,.96)
 #mpb{position:absolute;left:max(10px,env(safe-area-inset-left));top:38px;z-index:40;background:rgba(6,10,22,.6);border-radius:12px;padding:6px 10px;font:700 13px system-ui,sans-serif;color:#fff;pointer-events:none;min-width:110px}
 #mpb div{display:flex;align-items:center;gap:6px;white-space:nowrap}#mpb .mpdot{width:10px;height:10px}
 #mpres{margin:6px auto;max-width:420px}#mpres div{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(18,32,58,.92);border-radius:10px;padding:6px 12px;margin:3px 0;font:700 15px system-ui,sans-serif}#mpres .mpdot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:6px}
+#mpod{position:absolute;left:0;top:0;bottom:0;width:56%;pointer-events:none;animation:none!important}#mpod .g3c{position:absolute;inset:0;width:100%;height:100%}#mpod b{position:absolute;left:0;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;font:800 13px/1.15 system-ui,sans-serif;color:#fff;text-shadow:0 1px 4px #000;max-width:24%}#mpod b i{font:900 20px/1 system-ui,sans-serif;color:#ffc857}#mpod b span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rideov.mp #rv-end.pod{background:rgba(6,10,22,.88);padding-left:56%;align-items:center}#rideov.mp #rv-end.pod:not(.gz) #rv-md{display:none}#rideov.mp #rv-end.pod #mpres{width:min(300px,100%)}#rideov.mp #rv-end.pod.gz{padding-left:20px}#rv-end.pod.gz #mpod{display:none}
 #rideov.mp :is(#rv-ag,#rv-nt2,#rv-nt3,#rv-iw){display:none!important}#rideov.mp #rv-et{display:block!important;font-size:22px}#rideov.mp #rv-end :is(.rvcards,.rvthr,.rvchips){display:none!important}`;
+/* βάθρο στον τερματισμό: ανεβαίνουν όσοι έχουν τερματίσει, με τη σειρά τους */
+let POD=null;
+function podium(){const end=document.getElementById("rv-end");if(!end||!R||!R.race||typeof G3==="undefined")return;const L=order().filter(p=>p.t!=null).slice(0,4),n=Math.min(4,Object.keys(R.race.P).length);
+  const items=L.map(p=>({key:p.id,name:p.name,dr:(p.veh||{}).dr||drv(null,p.col)}));
+  if(POD&&POD.end===end){POD.opt.pod=items;return}
+  const h=document.createElement("div");h.id="mpod";h.innerHTML="<b></b><b></b><b></b><b></b>";end.appendChild(h);const lab=[...h.querySelectorAll("b")];end.classList.add("pod");
+  const wide=n>3,opt={pod:items,podN:n,nofloor:1,still:1,portrait:1,yaw:Math.PI/2-.12,dist:(wide?4.95:4.2)*Math.max(1,(wide?1.22:1)*(h.clientHeight||300)/(h.clientWidth||360)),minD:3.5,maxD:9,onLab(P){lab.forEach((b,i)=>{const it=opt.pod[i],on=i<3?i<Math.max(n,1):wide;const tx=on?(i<3?i+1:"4")+(it?"|"+it.name:""):"";if(b._t!==tx){b._t=tx;b.innerHTML=on?`<i>${i+1}</i>${it?`<span>${esc(it.name)}</span>`:""}`:""}b.style.transform=`translate(${P[i][0].toFixed(1)}px,${P[i][1].toFixed(1)}px) translate(-50%,-50%)`})}};
+  let m=null;try{m=G3.mount(h,{t:"rally",a:[]},"#d8323a","7",opt)}catch(e){}
+  if(!m){h.remove();end.classList.remove("pod");return}m.st.tg=[0,1.02,wide?-.46:0];m.st.pitch=.1;POD={m,opt,end}}
+function podEnd(){if(POD){try{POD.m.destroy()}catch(_){}POD=null}}
 function sock(code,onMsg,onState){
   const topic="realtime:pimmp-"+code;let ws,ref=1,hb,dead=false,ok=false,tries=0;
   const raw=(t,ev,pl)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:t,event:ev,payload:pl,ref:String(++ref),join_ref:"1"}))};
@@ -95,7 +110,7 @@ function recv(ev,m){if(!R||!R.sk)return;const now=Date.now(),r=R.race;
   else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];p.live=true;if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}try{sample(r,p,m,now)}catch(_){}Object.assign(p,{x:m.x,y:m.y,j:Math.max(0,Math.min(12,+m.j||0)),z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
   else if(ev==="fin"&&r.P[m.id]){r.P[m.id].t=+m.t;results()}}
 function order(){return Object.values(R.race.P).sort((a,b)=>a.t!=null&&b.t!=null?a.t-b.t:a.t!=null?-1:b.t!=null?1:a.gone-b.gone||b.pr-a.pr||a.g-b.g)}
-function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)return;const my=R.race.P[R.id];if(my.t!=null&&R.race.onPlace)R.race.onPlace(order().indexOf(my)+1,Object.keys(R.race.P).length);
+function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)return;const my=R.race.P[R.id];if(my.t!=null&&R.race.onPlace){R.race.onPlace(order().indexOf(my)+1,Object.keys(R.race.P).length);podium()}
   b.innerHTML=order().map((p,k)=>`<div><span><span class="mpdot" style="background:${p.col}"></span>${k+1}. ${esc(p.name)}</span><span>${p.t!=null?fmt(p.t):p.gone?"έφυγε":"τρέχει…"}</span></div>`).join("")}
 /* Πρόβλεψη κίνησης αντιπάλου. Ανάμεσα σε δύο μηνύματα το όχημα συνεχίζει ΠΑΝΩ ΣΤΟΝ ΔΡΟΜΟ (μήκος u, απόσταση από τον άξονα l), όχι σε ευθεία.
    Κάθε νέο μήνυμα δεν το πηδάει στη σωστή θέση: η διαφορά σβήνει ομαλά σε ~0,4 s. Το ρολόι του αποστολέα αφαιρεί τα σκαμπανεβάσματα του δικτύου. */
@@ -141,7 +156,7 @@ function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
     cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,j:o.sj=(o.sj||0)+((o.j||0)-(o.sj||0))*.2,pr:o.pr,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:o.st||0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
     finish(t,cb){const r=R&&R.race;if(!r)return;t=Math.round(t*100)/100;me().t=t;r.onPlace=cb;R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100});setTimeout(()=>R&&R.sk&&R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100}),1200);results()},
     results,
-    left(){const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;
+    left(){podEnd();const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;
       if(!done){leave();const d=el();if(d)d.remove();R=null;return}
       R.race=null;R.hostSeen=Date.now();R.t0=Date.now();R.roster.forEach(id=>R.seen[id]&&(R.seen[id].at=Date.now()));const d=el();if(d){d.style.display="";d.dataset.k=""}lobby()}
   }}
