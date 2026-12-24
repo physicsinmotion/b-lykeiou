@@ -81,27 +81,45 @@ function recv(ev,m){if(!R||!R.sk)return;const now=Date.now(),r=R.race;
   else if(!r)return;
   else if(ev==="ready"&&r.P[m.id]){r.P[m.id].ready=true;if(R.host){if(r.go)R.sk.send("go",{n:r.n});else hostCheck()}}
   else if(ev==="go"&&m.n===r.n){R.hostSeen=now;doGo()}
-  else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}Object.assign(p,{x:m.x,y:m.y,j:Math.max(0,Math.min(12,+m.j||0)),z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
+  else if(ev==="p"&&r.P[m.id]){const p=r.P[m.id];if(p.x==null){p.sx=m.x;p.sz=m.z;p.sh=m.h}try{sample(r,p,m,now)}catch(_){}Object.assign(p,{x:m.x,y:m.y,j:Math.max(0,Math.min(12,+m.j||0)),z:m.z,h:m.h,vx:m.vx,vz:m.vz,pr:m.pr,at:now})}
   else if(ev==="fin"&&r.P[m.id]){r.P[m.id].t=+m.t;results()}}
 function order(){return Object.values(R.race.P).sort((a,b)=>a.t!=null&&b.t!=null?a.t-b.t:a.t!=null?-1:b.t!=null?1:a.gone-b.gone||b.pr-a.pr)}
 function results(){const b=document.getElementById("mpres");if(!b||!R||!R.race)return;
   b.innerHTML=order().map((p,k)=>`<div><span><span class="mpdot" style="background:${p.col}"></span>${k+1}. ${esc(p.name)}</span><span>${p.t!=null?fmt(p.t):p.gone?"έφυγε":"τρέχει…"}</span></div>`).join("")}
+/* Πρόβλεψη κίνησης αντιπάλου. Ανάμεσα σε δύο μηνύματα το όχημα συνεχίζει ΠΑΝΩ ΣΤΟΝ ΔΡΟΜΟ (μήκος u, απόσταση από τον άξονα l), όχι σε ευθεία.
+   Κάθε νέο μήνυμα δεν το πηδάει στη σωστή θέση: η διαφορά σβήνει ομαλά σε ~0,4 s. Το ρολόι του αποστολέα αφαιρεί τα σκαμπανεβάσματα του δικτύου. */
+const wr=a=>a-2*Math.PI*Math.round(a/(2*Math.PI));
+function road(T,i){const N=T.pts.length;let a=Math.floor(i),f=i-a,b=a+1;if(T.mtn){a=Math.max(0,Math.min(N-1,a));b=Math.max(0,Math.min(N-1,b))}else{a=((a%N)+N)%N;b=((b%N)+N)%N}
+  const L=(p,q)=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f],t=L(T.tan[a],T.tan[b]),n=L(T.nrm[a],T.nrm[b]);return{p:L(T.pts[a],T.pts[b]),t,n,k:((T.tan[b][0]-T.tan[a][0])*n[0]+(T.tan[b][1]-T.tan[a][1])*n[1])/T.SP}}
+function sample(r,o,m,now){const T=r.T,ts=+m.ts||0;let at=now;
+  if(ts){const d=now-ts;o.off=o.off==null?d:Math.min(d,o.off+4);at=Math.min(now,ts+o.off)}
+  if(o.S&&at<=o.S.at)return;
+  const q={at,x:m.x,z:m.z,h:m.h,vx:+m.vx||0,vz:+m.vz||0,a:0,on:false},P=o.S;q.v=Math.hypot(q.vx,q.vz);
+  if(T){const N=T.pts.length,c=Math.round((r.i0||0)+(+m.pr||0));let bi=c,bd=1e18;for(let d=-40;d<=40;d++){const i=c+d;if(T.mtn&&(i<0||i>N-1))continue;const e=T.pts[((i%N)+N)%N],w=(e[0]-m.x)**2+(e[1]-m.z)**2;if(w<bd){bd=w;bi=i}}
+    let g=road(T,bi),u=bi+((m.x-g.p[0])*g.t[0]+(m.z-g.p[1])*g.t[1])/T.SP;g=road(T,u);const l=(m.x-g.p[0])*g.n[0]+(m.z-g.p[1])*g.n[1],f=1-g.k*l;
+    if(Math.abs(l)<(T.W||5.5)+4&&f>.45&&Math.hypot(m.x-g.p[0]-g.n[0]*l,m.z-g.p[1]-g.n[1]*l)<3){q.on=true;q.u=u;q.l=l;q.vu=(q.vx*g.t[0]+q.vz*g.t[1])/f;q.vl=q.vx*g.n[0]+q.vz*g.n[1];q.dh=wr(m.h-Math.atan2(g.t[0],g.t[1]))}}
+  if(P){const dt=(at-P.at)/1000;if(dt>.05&&dt<1.2){q.a=Math.max(-14,Math.min(9,(q.v-P.v)/dt));q.w=Math.max(-2.5,Math.min(2.5,wr(m.h-P.h)/dt));if(q.on&&P.on)q.wd=Math.max(-1.5,Math.min(1.5,(q.dh-P.dh)/dt))}}
+  const old=o.S?pose(r,o,now):null;o.S=q;const n=pred(r,q,now);o.e=old&&Math.hypot(old.x-n.x,old.z-n.z)<30?{x:old.x-n.x,z:old.z-n.z,h:wr(old.h-n.h),t:now}:null}
+function pred(r,q,now){let g=Math.max(0,(now-q.at)/1000);g=g<.5?g:.5+.5*(1-Math.exp(-(g-.5)/.5));const v=Math.max(q.v,.01),g2=Math.min(g,.4);
+  let k=g+(q.a*g2*(g-g2/2))/v;if(q.a<0&&v<-q.a*.4&&g>v/-q.a)k=v/(-2*q.a);k=Math.max(0,k);
+  if(q.on&&r.T){const T=r.T,u=q.u+q.vu*k/T.SP,W=(T.W||5.5)+1,l0=q.l+q.vl*.25*(1-Math.exp(-g/.25)),l=Math.abs(q.l)>W?l0:Math.max(-W,Math.min(W,l0)),d=road(T,u);
+    return{x:d.p[0]+d.n[0]*l,z:d.p[1]+d.n[1]*l,h:Math.atan2(d.t[0],d.t[1])+q.dh+(q.wd||0)*.15*(1-Math.exp(-g/.15))}}
+  return{x:q.x+q.vx*k,z:q.z+q.vz*k,h:q.h+(q.w||0)*Math.min(g,.25)}}
+function pose(r,o,now){const n=pred(r,o.S,now),e=o.e;if(e){const t=(now-e.t)/1000*8,f=(1+t)*Math.exp(-t);n.x+=e.x*f;n.z+=e.z*f;n.h+=e.h*f}return n}
 /* όσα καλεί η βόλτα */
 function hooks(){const me=()=>R&&R.race&&R.race.P[R.id];
   return{
     color:me().col,sd:Math.floor((+R.race.n||0)/7)%2147483646+1,
-    grid(s,T){const r=R&&R.race;if(!r)return;const n=Object.keys(r.P).length,lat=(me().k-(n-1)/2)*3,N=T.nrm[s.idx];s.x+=N[0]*lat;s.z+=N[1]*lat},
+    grid(s,T){const r=R&&R.race;if(!r)return;r.T=T;r.i0=s.idx-(s.prog||0);const n=Object.keys(r.P).length,lat=(me().k-(n-1)/2)*3,N=T.nrm[s.idx];s.x+=N[0]*lat;s.z+=N[1]*lat},
     ready(cb){const r=R.race;if(!r)return;r.onGo=cb;me().ready=true;
       const say=()=>{if(!R||R.race!==r||r.go){clearInterval(r.rv);return}R.sk.send("ready",{id:R.id});if(R.host)hostCheck()};say();r.rv=setInterval(say,1000);
       if(!R.host&&r.go)cb()},
     tick(s,running,y,dt,j){const r=R&&R.race;if(!r||!R.sk)return;const now=Date.now(),p=me();p.pr=s.prog;
-      if(running&&now-r.last>=300){r.last=now;const f=v=>Math.round(v*10)/10;R.sk.send("p",{id:R.id,x:f(s.x),y:f(y+(j||0)),j:f(j||0),z:f(s.z),h:Math.round(s.h*100)/100,vx:f(s.vx),vz:f(s.vz),pr:Math.round(s.prog)})}
-      const k=1-Math.exp(-10*dt);
-      for(const o of Object.values(r.P)){if(o.id===R.id||o.x==null)continue;const age=Math.min(.45,(now-o.at)/1000),tx=o.x+(o.t!=null?0:o.vx*age),tz=o.z+(o.t!=null?0:o.vz*age);
-        if(Math.hypot(tx-o.sx,tz-o.sz)>30){o.sx=tx;o.sz=tz}else{o.sx+=(tx-o.sx)*k;o.sz+=(tz-o.sz)*k}let dh=o.h-o.sh;dh-=2*Math.PI*Math.round(dh/(2*Math.PI));o.sh+=dh*k}
+      if(running&&now-r.last>=(Object.keys(r.P).length>2?300:200)){r.last=now;const f=v=>Math.round(v*100)/100;R.sk.send("p",{id:R.id,ts:now,x:f(s.x),y:f(y+(j||0)),j:f(j||0),z:f(s.z),h:Math.round(s.h*100)/100,vx:f(s.vx),vz:f(s.vz),pr:Math.round(s.prog)})}
+      for(const o of Object.values(r.P)){if(o.id===R.id||!o.S)continue;const p=pose(r,o,now),h0=o.sh;o.sx=p.x;o.sz=p.z;o.sh=p.h;const w=dt>0&&h0!=null?wr(p.h-h0)/dt:0;o.st=(o.st||0)+(Math.max(-.45,Math.min(.45,w*2.6/Math.max(6,o.S.v)))-(o.st||0))*Math.min(1,dt*8)}
       let b=document.getElementById("mpb");const root=document.getElementById("rideov");if(!root)return;if(!b){b=document.createElement("div");b.id="mpb";root.appendChild(b)}
       b.style.display=running?"":"none";if(now-(r.ui||0)>400){r.ui=now;b.innerHTML=order().map((o,k)=>`<div><span class="mpdot" style="background:${o.col}"></span>${k+1}. ${esc(o.name)}${o.gone?" ✖":o.t!=null?" 🏁":""}</div>`).join("")}},
-    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,j:o.sj=(o.sj||0)+((o.j||0)-(o.sj||0))*.2,pr:o.pr,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
+    cars(t){const r=R&&R.race;if(!r)return[];return Object.values(r.P).filter(o=>o.id!==R.id&&o.x!=null&&!o.gone).map(o=>({x:o.sx,y:o.y||0,j:o.sj=(o.sj||0)+((o.j||0)-(o.sj||0))*.2,pr:o.pr,z:o.sz,h:o.sh,veh:o.veh,col:o.veh?o.veh.col:o.col,ty:o.k,st:o.st||0,wa:t*Math.hypot(o.vx,o.vz)/.42}))},
     finish(t){const r=R&&R.race;if(!r)return;me().t=t;R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100});setTimeout(()=>R&&R.sk&&R.sk.send("fin",{id:R.id,t:Math.round(t*100)/100}),1200);results()},
     results,
     left(){const r=R&&R.race;if(!r||!R.sk)return;clearInterval(r.rv);const done=me().t!=null;
