@@ -676,7 +676,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v200";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v201";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -710,9 +710,9 @@ const isGuest=()=>!!(P&&P.guest);
 function guestHome(){setBg("kin");document.body.classList.add("sg");clearTimer();rstop();{const o=$$("pov");if(o)o.remove()}
   $.innerHTML=`<div class="lg"><h1 class="sr">Physics in Motion</h1><div class="wm" aria-hidden="true">Physics in Motion</div>
   <div class="lgc"><p style="margin:0 0 10px;text-align:center;font-weight:800;font-size:18px">👤 Λειτουργία επισκέπτη</p>
-  <button class="btn primary" id="grd">🏁 Πάμε βόλτα</button><button class="btn" id="ggr" style="margin-top:8px">🚘 Γκαράζ</button><button class="btn" id="gex" style="margin-top:8px">✏️ Είσοδος με όνομα και κωδικό</button>
+  <button class="btn primary" id="grd">🏁 Πάμε βόλτα</button><button class="btn" id="gmp" style="margin-top:8px">👥 Κούρσα με φίλους</button><button class="btn" id="ggr" style="margin-top:8px">🚘 Γκαράζ</button><button class="btn" id="gex" style="margin-top:8px">✏️ Είσοδος με όνομα και κωδικό</button>
   <p class="lgh">Ως επισκέπτης δεν μπαίνεις σε κατατάξεις και η πρόοδός σου δεν συνδέεται με λογαριασμό. Με όνομα και κωδικό ανοίγουν τα κουίζ και κρατάς την πρόοδό σου. <a href="https://physicsinmotion.github.io/privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Απόρρητο και όροι χρήσης</a></p></div></div>`;
-  $$("grd").onclick=()=>rideMenu();$$("ggr").onclick=()=>avatarSheet(guestHome);$$("gex").onclick=()=>{P=st.get("profile",null);login()};rideRefresh(true)}
+  $$("grd").onclick=()=>rideMenu();$$("gmp").onclick=()=>rideFriends();$$("ggr").onclick=()=>avatarSheet(guestHome);$$("gex").onclick=()=>{P=st.get("profile",null);login()};rideRefresh(true)}
 function login(){setBg("bol");document.body.classList.add("sg");
   $.innerHTML=`<div class="lg"><div class="lgm"><svg viewBox="0 0 512 512" aria-hidden="true"><defs>
 <linearGradient id="lb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B0F1A"/><stop offset=".5" stop-color="#0e2f4a"/><stop offset="1" stop-color="#0e7490"/></linearGradient>
@@ -3212,7 +3212,11 @@ function rideUp(t,back){const n=(CAR_TYPES.find(x=>x[0]===t)||[t,t])[1],B="../a-
   L.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>{if(no((UPT.find(x=>x[0]===b.dataset.y)||[0,0,0,0])[3]))return;q.ty=part=b.dataset.y;view="car";sv();if(M&&M.tyre){M.tyre(q.ty);cam(1,350);clearTimeout(o._t);o._t=setTimeout(()=>{if(o.isConnected&&view==="car")cam(0,900)},1500)}})};
  $q("[data-x]").onclick=()=>{o.remove();back&&back()};list();stage();
  const mnt=()=>{try{const Y=M&&M.st?M.st.yaw:-.5;if(M){try{M.destroy()}catch(e){}M=null}D0=0;const pv=$q(".pv3s"),a=accOf(t).filter(z=>accFit(z,t)),done=()=>{pv.classList.add("on");const sv=pv.querySelector(":scope>svg");if(sv)sv.remove();setTimeout(()=>{if(M)D0=M.st.dist},60)};pv.innerHTML=CAR(carC(),1,{t,a});M=G3.mount(pv,{t,a},carC(),carNum(),{yaw:Y,onReady:done});if(M&&G3.GLBT[t]==null)done()}catch(e){}};mnt()}
-function rideFriends(){if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Έλα ξανά αύριο!");return}const go=()=>PIMMP.open({rpc:(fn,b)=>fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null),name:P.name,veh:{t:carSel().t,a:carSel().a,col:carC(),dr:drSpec()},url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
+/* κάθε επισκέπτης έχει δικό του αριθμό, για να ξεχωρίζουν στην κούρσα */
+const guestNm=()=>{let n=0;try{n=+localStorage.getItem("pim_gnum")||0;if(!n){n=10+Math.floor(Math.random()*990);localStorage.setItem("pim_gnum",n)}}catch(e){n=10+Math.floor(Math.random()*990)}return"Επισκέπτης "+n};
+/* επισκέπτης που δεν έχει διαλέξει χρώμα παίρνει ένα τυχαίο, για να μην είναι όλα τα αμάξια κόκκινα */
+const guestCol=()=>{try{if(isGuest()&&!st.get("prof:"+P.code,null))st.set("prof:"+P.code,{...pget(),col:["red","blue","yellow","green","orange","violet","sky","pink"][Math.floor(Math.random()*8)]})}catch(e){}};
+function rideFriends(){if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Έλα ξανά αύριο!");return}guestCol();const go=()=>PIMMP.open({rpc:(fn,b)=>fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(b),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null),name:isGuest()?guestNm():P.name,veh:{t:carSel().t,a:carSel().a,col:carC(),dr:drSpec()},url:LIVE_URL.replace(/^http/,"ws").replace(/\/rest\/v1\/rpc\/$/,"/realtime/v1/websocket")+"?apikey="+LIVE_KEY+"&vsn=1.0.0",start:(seed,mp)=>rideGo(seed,mp)});
  if(window.PIMMP)return go();const sc=document.createElement("script");sc.src="mp.js?v=9";sc.onload=()=>{sc.onload=sc.onerror=null;go()};sc.onerror=()=>alert("Δεν φορτώθηκε. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}
 function rideGo(seed,mp){
  if(!isGuest()&&totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
