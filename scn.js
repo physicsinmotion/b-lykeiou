@@ -30,7 +30,7 @@ function tools(G,ref){const K={get g(){return ref.g}};
   const SEG={0:"abcdef",1:"bc",2:"abged",3:"abgcd",4:"fgbc",5:"afgcd",6:"afgedc",7:"abc",8:"abcdefg",9:"abcdfg","-":"g"};
   K.text=(P,str,u0,y,f,s,c)=>{const w=s*.52,st=s*.13;let u=u0-(str.length*(w+st*2)-st*2)/2+w/2;for(const ch of str){const b=(x,yy,sx,sy)=>K.face([P(u+x-sx/2,y+yy-sy/2,f),P(u+x+sx/2,y+yy-sy/2,f),P(u+x+sx/2,y+yy+sy/2,f),P(u+x-sx/2,y+yy+sy/2,f)],c,20.3,sub(P(0,0,1),P(0,0,0)));
       if(ch==="m"){b(0,-s*.02,w*1.1,st);[-1,0,1].forEach(q=>b(q*w*.5,-s*.26,st,s*.48))}else if(ch==="%"){b(-w*.3,s*.3,st*1.7,st*1.7);b(w*.3,-s*.3,st*1.7,st*1.7);for(let q=-3;q<=3;q++)b(q*w*.13,q*s*.12,st*.9,s*.15)}
-      else if(ch==="/"){for(let q=-3;q<=3;q++)b(q*w*.13,q*s*.12,st*.9,s*.15)}else if(ch==="A"||ch==="B"){const g=ch==="A"?"abcefg":"cdefg";seg(g,b)}else if(SEG[ch])seg(SEG[ch],b);u+=w+st*2}
+      else if(ch==="/"){for(let q=-3;q<=3;q++)b(q*w*.13,q*s*.12,st*.9,s*.15)}else if(ch==="A")seg("abcefg",b);else if(ch==="B"){b(-w/2,0,st*1.5,s+st);[s/2,0,-s/2].forEach(q=>b(-w*.08,q,w*.84,st));b(w*.4,s/4,st*1.2,s*.34);b(w*.46,-s/4,st*1.2,s*.36)}else if(SEG[ch])seg(SEG[ch],b);u+=w+st*2}
     function seg(g,b){if(g.includes("a"))b(0,s/2,w,st);if(g.includes("g"))b(0,0,w,st);if(g.includes("d"))b(0,-s/2,w,st);if(g.includes("f"))b(-w/2,s/4,st,s/2);if(g.includes("b"))b(w/2,s/4,st,s/2);if(g.includes("e"))b(-w/2,-s/4,st,s/2);if(g.includes("c"))b(w/2,-s/4,st,s/2)}};
   return K}
 
