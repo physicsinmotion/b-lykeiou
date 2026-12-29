@@ -36,7 +36,7 @@ function tools(G,ref){const K={get g(){return ref.g}};
 
 /* ---------- σχέδιο: τι έχει κάθε πίστα. Ίδιο για όλους με το ίδιο seed ---------- */
 function plan(T,W){const N=T.pts.length,sd=typeof T.seed==="number"?T.seed:7,Q=rnd(Math.imul(sd+17,2654435761)),E=T.env|0,tun=T.tun,dm=T.dip?66:14;
-  const inZ=(i,m)=>T.inZ?T.inZ(i,m):false,free=(i,m)=>i>32+m&&i<N-34-m&&!(i>=tun[0]-dm-m&&i<=tun[1]+dm+m)&&!inZ(i,m+4)&&!(T.bridge!=null&&Math.abs(i-T.bridge)<16+m)&&!(T.sc&&i>T.sc.a-8-m&&i<T.sc.b+8+m)&&!(T.cliff&&i>T.cliff.a-8-m&&i<T.cliff.b+8+m);
+  const inZ=(i,m)=>T.inZ?T.inZ(i,m):false,free=(i,m)=>i>32+m&&i<N-34-m&&!(i>=tun[0]-dm-m&&i<=tun[1]+dm+m)&&!inZ(i,m+4)&&!(T.bridge!=null&&Math.abs(i-T.bridge)<16+m)&&!(T.sc&&i>T.sc.a-8-m&&i<T.sc.b+8+m)&&!(T.cliff&&i>T.cliff.a-8-m&&i<T.cliff.b+8+m)&&!(T.bkz||[]).some(b=>i>b.a-6-m&&i<b.b+6+m);
   const crv=(i,h)=>{let c=0;for(let q=-h;q<=h;q+=2)c=Math.max(c,Math.abs(T.curv[((i+q)%N+N)%N]));return c},busy=[],ok=(i,m,h,cm)=>free(i,m)&&crv(i,h)<cm&&busy.every(b=>Math.abs(b[0]-i)>b[1]+m);
   const find=(m,h,cm,u0,u1)=>{let b=null,bc=9;for(let t=0;t<160;t++){const i=Math.floor(N*(u0+Q()*(u1-u0)));if(!ok(i,m,h,1))continue;const c=crv(i,h);if(c<cm){busy.push([i,m]);return i}if(c<bc){bc=c;b=i}}if(b!=null&&bc<cm*1.7){busy.push([b,m]);return b}return null};
   const S={E,Q};
