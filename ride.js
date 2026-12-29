@@ -812,7 +812,7 @@ function lmClear(T,parts){parts.forEach(pt=>{if(pt.sky)return;const g=pt.g,I=g.i
   if(!near.length)return;const B={};near.forEach(i=>{const r=f(I[i]),b=B[r]||(B[r]=[1e9,-1e9,1e9,-1e9,-1e9]);for(let q=0;q<3;q++){const v=I[i+q]*3;b[0]=Math.min(b[0],P[v]);b[1]=Math.max(b[1],P[v]);b[2]=Math.min(b[2],P[v+2]);b[3]=Math.max(b[3],P[v+2]);b[4]=Math.max(b[4],P[v+1])}});
   const kill={};let any=false;for(const r in B){const b=B[r];if(b[4]<.25||b[1]-b[0]>9||b[3]-b[2]>9)continue;if(T.lmD((b[0]+b[1])/2,(b[2]+b[3])/2)<.4){kill[r]=1;any=true}}if(!any)return;const K=[],S=new Set(near);for(let i=0;i<I.length;i+=3)if(!(S.has(i)&&kill[f(I[i])]))K.push(I[i],I[i+1],I[i+2]);g.i=K})}
 /* νέο σκηνικό: προς το παρόν μόνο στους δοκιμαστικούς λογαριασμούς */
-const scnOn=()=>{try{return !!rideDev()}catch(_){return false}};
+const scnOn=()=>true;
 function buildWorld(T,G){
   if(T.mtn)return buildMountain(T,G);
   const RICH=!!window.SCN&&scnOn()&&!T.brake&&!T.stg;
