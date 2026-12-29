@@ -204,9 +204,9 @@ function bankPlan(T){
   for(let i=0;i<N;i++){let q=0;for(let d=-6;d<=6;d++)q+=T.curv[(i+d+N)%N];c[i]=q/13}
   const seg=[];for(let i=26;i<N-26;i++){if(Math.abs(c[i])<.0115)continue;const sg=Math.sign(c[i]);let j=i,mx=0;while(j<N-26&&c[j]*sg>.0095){mx=Math.max(mx,Math.abs(c[j]));j++}if(j-i>=11)seg.push({a:i,b:j,mx,sg,w:mx*(j-i)});i=j}
   seg.sort((p,q)=>q.w-p.w);T.bkz=[];
-  for(const z of seg){if(T.bkz.length>=5)break;const a=z.a-12,b=z.b+12;let ok=a>14&&b<N-14;for(let i=a;ok&&i<=b;i+=2){if((i>=T.tun[0]-dm&&i<=T.tun[1]+dm)||inZ(i,4)||(T.sc&&i>T.sc.a-12&&i<T.sc.b+12)||(T.cliff&&i>T.cliff.a-8&&i<T.cliff.b+8)||(T.bridge!=null&&Math.abs(i-T.bridge)<18))ok=false}
+  for(const z of seg){if(T.bkz.length>=((T.env|0)===3?2:5))break;const a=z.a-12,b=z.b+12;let ok=a>14&&b<N-14;for(let i=a;ok&&i<=b;i+=2){if((i>=T.tun[0]-dm&&i<=T.tun[1]+dm)||inZ(i,4)||(T.sc&&i>T.sc.a-12&&i<T.sc.b+12)||(T.cliff&&i>T.cliff.a-8&&i<T.cliff.b+8)||(T.bridge!=null&&Math.abs(i-T.bridge)<18))ok=false}
     if(!ok||T.bkz.some(q=>a<q.b+3&&b>q.a-3))continue;
-    const k=clamp(z.mx*6.5,.1,.2);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=a;i<=b;i++){A[i]=z.sg*k*sst((i-a)/14)*sst((b-i)/14);const P=T.pts[i];x0=Math.min(x0,P[0]);x1=Math.max(x1,P[0]);z0=Math.min(z0,P[1]);z1=Math.max(z1,P[1])}
+    const k=(T.env|0)===3?.07:clamp(z.mx*6.5,.1,.2);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=a;i<=b;i++){A[i]=z.sg*k*sst((i-a)/14)*sst((b-i)/14);const P=T.pts[i];x0=Math.min(x0,P[0]);x1=Math.max(x1,P[0]);z0=Math.min(z0,P[1]);z1=Math.max(z1,P[1])}
     T.bkz.push({a,b,k,sg:z.sg,mx:z.mx,x0:x0-30,x1:x1+30,z0:z0-30,z1:z1+30})}
   const h=(k,d)=>{if(!k)return 0;const m=Math.abs(k),u=k>0?-d:d;return u<=-BKE?0:u<=BKE?(u+BKE)*m:u<BKE+BKF?2*BKE*m*(1-sst((u-BKE)/BKF)):0};
   T.bk=(i,d)=>{const f=((i%N)+N)%N,a=Math.floor(f),t=f-a;return h(A[a]*(1-t)+A[(a+1)%N]*t,d)};
@@ -267,11 +267,11 @@ function step(s,inp,dt,T){
   if(s.rx){ /* οδήγηση 2.0: το αμάξι έχει βάρος, τα λάστιχα έχουν όριο, το κουμπί drift ελευθερώνει τις πίσω ρόδες */
     const av=Math.abs(vFo),hb=inp.hb&&inp.go&&road&&!s.air&&vFo>6?1:0,R0=2.05*clamp(vFo/7,-1,1)/(1+av/(21*Math.max(1,s.vm/44)))*(road?1:.75);s.hb=hb;
     s.hbA=(s.hbA||0)+(hb-(s.hbA||0))*Math.min(1,dt*(hb?13:3));
-    const bt=T.bkT?Math.abs(T.bkT(s.idx)):0;s.mu=(s.muB||24)*(s.sf||1)+bt*42;
-    let w=Math.abs(R0*s.steer)*(inp.brake>0&&vFo>10?1.14:1)*(inp.gas>0&&Math.abs(s.steer)>.75?.96:1);const lim=s.mu/Math.max(9,av);if(w>lim)w=lim+(w-lim)*.4;
+    const bt=T.bkT?Math.abs(T.bkT(s.idx)):0;s.mu=(s.muB||36)*(s.sf||1)+bt*42;
+    let w=Math.abs(R0*s.steer)*(inp.brake>0&&vFo>10?1.22:1.12);const lim=s.mu/Math.max(9,av);if(w>lim)w=lim+(w-lim)*.6;
     let tg=Math.sign(s.steer*R0)*(w+(Math.abs(R0*s.steer)*1.42-w)*s.hbA);
     const be=Math.atan2(-(s.lat||0),Math.max(4,vFo));if(tg*be>0)tg*=clamp(1.5-Math.abs(be)*1.75,0,1);
-    s.yr=(s.yr||0)+(tg-(s.yr||0))*Math.min(1,dt*(10-4*s.hbA));s.h+=s.yr*dt}
+    s.yr=(s.yr||0)+(tg-(s.yr||0))*Math.min(1,dt*(18-9*s.hbA));s.h+=s.yr*dt}
   else s.h+=s.steer*2.05*clamp(vFo/7,-1,1)/(1+Math.abs(vFo)/(21*Math.max(1,s.vm/44)))*(road?1:.75)*(drA?1.15:1)*dt;
   const sn=Math.sin(s.h),cs=Math.cos(s.h);
   let vF=s.vx*sn+s.vz*cs,vL=s.vx*cs-s.vz*sn;
@@ -292,7 +292,7 @@ function step(s,inp,dt,T){
   const slip=!!(T.ice&&!(s.air>0)&&T.ice.some(p=>(p.x-s.x)*(p.x-s.x)+(p.z-s.z)*(p.z-s.z)<p.r*p.r));s.onIce=slip;
   const hard=inp.brake>.5&&vF>16,grip=slip?.9:road?(hard?3.4:6.8)*(zk<0?1:[.85,.72,.4,.68][zk])*(s.wet?.66:1)*(s.sn?.68:1)*(s.air?.08:1)*(s.tyG||1):2.1*(s.offK||1);
   if(s.rx){const sf=slip?.16:road?(zk<0?1:[.85,.76,.45,.72][zk])*(s.wet?.74:1)*(s.sn?.8:1)*(s.air?.08:1)*(s.tyG||1):.4*(s.offK||1);s.sf=sf;
-    const h=s.hbA||0,av=Math.abs(vL),cap=(s.mu||24*sf)*(hard?.78:1)*(1-.66*h),dv=Math.min(av,Math.min(av*8.2*(1-.62*h)*(slip?.3:1),cap)*dt);vL-=sgn(vL)*dv;if(h>.2){vF+=dv*.45*h;vF-=vF*.16*h*dt}
+    const h=s.hbA||0,av=Math.abs(vL),cap=(s.mu||36*sf)*(hard?.78:1)*(1-.66*h),dv=Math.min(av,Math.min(av*9*(1-.66*h)*(slip?.3:1),cap)*dt);vL-=sgn(vL)*dv;if(h>.2){vF+=dv*.45*h;vF-=vF*.16*h*dt}
     const ba=Math.atan2(Math.abs(vL),Math.max(4,vF));if(h>.35&&ba>.13&&vF>7){s.dT=(s.dT||0)+dt;s.dA=Math.max(s.dA||0,ba)}
     else if(!s.hb&&s.dT>0){if(s.dT>.5&&!s.off){s.bst=Math.min(1.6,.35+s.dT*.55);s.bN=1}s.dT=0;s.dA=0}
     if(s.off&&s.dT)s.dT=0;
@@ -1567,7 +1567,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
 #rv-co{position:absolute;left:50%;top:76px;transform:translate(-50%,-8px);display:flex;align-items:center;gap:9px;max-width:min(80vw,520px);width:max-content;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(8,16,36,.86);border:2px solid #19e6c1;color:#fff;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:5;text-align:left}#rv-co.on{opacity:1;transform:translate(-50%,0)}#rv-co.hot{border-color:#ff9f1c}#rv-co>img,#rv-co>svg.p{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#1d2d55;flex:none}#rv-co .a{flex:none;width:32px;height:32px}#rv-co .x{font:800 16px/1.15 Roboto,"Segoe UI",system-ui,sans-serif}#rv-co .x small{display:block;font:700 11.5px/1.1 Roboto,"Segoe UI",system-ui,sans-serif;color:#19e6c1;margin-bottom:2px}#rv-co.hot .x small{color:#ffb65c}#rideov.rad #rv-ob{top:42%}#rideov.flyin #rv-co{visibility:hidden}@media(prefers-reduced-motion:reduce){#rv-co{transition:none}}
 #rideov.flyin :is(#rv-tm,#rv-dl,#rv-mm,#rv-fb,#rv-ps,#rv-sn,#rv-lz,#rv-jh,#rv-nw,#rv-nt,#rv-tt,#rv-warn,#rv-pb,#rv-pg,#rv-fire){visibility:hidden}
 @media(max-height:430px){#rv-end{padding-top:4px;padding-bottom:4px}#rv-md{width:52px;height:52px}#rv-end h1{font-size:19px;margin:0;line-height:1.2}#rv-end .rvbig{font-size:28px;line-height:1.1;margin:0}#rv-ei{margin:0;line-height:1.3}#rv-ei>.rvs{font-size:11px;margin:1px 0}.rvcards{margin-bottom:3px}#rv-end .rvc b{line-height:1.2}#rv-end .rvg{margin-top:3px}.rvchips{margin:0 0 6px}.rvchips>span{padding:2px 9px;font-size:11.5px}.rvc{padding:4px 9px;border-radius:13px}.rvc i{width:32px;height:32px}.rvc b{font-size:12.5px}#rv-in.fly .rvc b{font-size:12px}#rv-in.fly .rvc em{font-size:10.5px}}
-#rv-hb{display:flex;right:max(166px,calc(env(safe-area-inset-right,0px) + 156px));width:62px;height:70px;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-color:rgba(255,184,77,.95);background:linear-gradient(180deg,#8a5310,#2e1903)}#rideov:not(.rx) #rv-hb,#rideov.pc #rv-hb{display:none!important}#rv-hb b{padding:0;font-size:11px;position:relative}#rv-hb svg{position:relative}#rv-hb i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:linear-gradient(0deg,rgba(255,140,30,.75),rgba(255,214,102,.55))}#rv-hb.full{border-color:#7de3ff;box-shadow:0 0 16px #ffb84d}
+#rv-hb{display:flex;right:max(20px,calc(env(safe-area-inset-right,0px) + 10px));bottom:136px;width:68px;height:60px;border-radius:50%/46%;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-color:rgba(255,184,77,.95);background:linear-gradient(180deg,#8a5310,#2e1903)}#rideov:not(.rx) #rv-hb,#rideov.pc #rv-hb{display:none!important}#rv-hb b{padding:0;font-size:11px;position:relative}#rv-hb svg{position:relative}#rv-hb i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:linear-gradient(0deg,rgba(255,140,30,.75),rgba(255,214,102,.55))}#rv-hb.full{border-color:#7de3ff;box-shadow:0 0 16px #ffb84d}
 #rideov.flyin #rv-hb,#rideov.gridin #rv-hb{visibility:hidden!important}
 #rv-ch{position:absolute;left:max(16px,env(safe-area-inset-left,0px));top:52px;width:min(250px,34vw);padding:8px 12px 9px;border-radius:14px;background:rgba(8,16,36,.84);border:2px solid #19e6c1;opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .2s,border-color .2s;pointer-events:none;z-index:4;text-align:left}#rv-ch.on{opacity:1;transform:none}#rv-ch small{display:block;font:800 11px system-ui;letter-spacing:.06em;color:#19e6c1}#rv-ch b{display:block;font:800 15px/1.2 system-ui;margin:2px 0 0;color:#fff}#rv-ch em{display:block;font:600 12.5px/1.35 system-ui;font-style:normal;color:#cfe0ff;margin-top:4px}#rv-ch em:empty{display:none}
 #rv-ch .cb{position:relative;height:9px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:7px;overflow:hidden;display:none}#rv-ch.run .cb{display:block}#rv-ch .cb i{position:absolute;left:0;top:0;bottom:0;width:0;background:#19e6c1;border-radius:5px}#rv-ch .cb u{position:absolute;top:0;bottom:0;width:3px;background:#fff}
@@ -1839,7 +1839,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
   /* είσοδος */
   const lz=$("rv-lz"),jb=$("rv-jb"),jk=$("rv-jk"),jh=$("rv-jh");let jid=null,ox=0,oy=0;
   lz.addEventListener("pointerdown",e=>{if(jid!==null)return;jid=e.pointerId;lz.setPointerCapture(jid);e.preventDefault();ox=e.clientX;oy=e.clientY;jb.style.display="block";jb.style.left=ox+"px";jb.style.top=oy+"px";jk.style.transform="translate(0,0)";jh.style.opacity=0});
-  lz.addEventListener("pointermove",e=>{if(e.pointerId!==jid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const m=Math.hypot(dx,dy);if(m>55){dx*=55/m;dy*=55/m}jk.style.transform=`translate(${dx}px,${dy}px)`;const x=clamp(dx/55*1.15,-1,1);inp.steer=-Math.sign(x)*Math.pow(Math.abs(x),1.3)});
+  lz.addEventListener("pointermove",e=>{if(e.pointerId!==jid)return;let dx=e.clientX-ox,dy=e.clientY-oy;const m=Math.hypot(dx,dy);if(m>55){dx*=55/m;dy*=55/m}jk.style.transform=`translate(${dx}px,${dy}px)`;const x=clamp(dx/55*(T.rx?1.4:1.15),-1,1);inp.steer=-Math.sign(x)*Math.pow(Math.abs(x),T.rx?1.12:1.3)});
   const jup=e=>{if(e.pointerId!==jid)return;jid=null;inp.steer=0;jb.style.display="none";jh.style.opacity=1};lz.addEventListener("pointerup",jup);lz.addEventListener("pointercancel",jup);
   /* κάθε πετάλι μετράει τα δάχτυλα που το πατούν: σβήνει μόνο όταν σηκωθεί και το τελευταίο */
   const pad=(id,k)=>{const el=$(id),fg=new Set();el.addEventListener("pointerdown",e=>{e.preventDefault();if(e.isPrimary&&e.pointerType!=="mouse")fg.clear();fg.add(e.pointerId);inp[k]=1;el.classList.add("on");try{el.setPointerCapture(e.pointerId)}catch(_){}});const off=e=>{if(!fg.delete(e.pointerId)||fg.size)return;inp[k]=0;el.classList.remove("on")};["pointerup","pointercancel","lostpointercapture"].forEach(n=>el.addEventListener(n,off))};
@@ -2371,7 +2371,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
       if(opts.mp){opts.mp.tick(s,running,(T.mtn||T.dip)?T.hy(s.idx):0,dt,s.air&&s.jy!=null?Math.max(0,s.jy-T.hy(s.idx)):0,gstate==="grid"||gstate==="cd");drv.ghost=null}
       flyStep(dt);acc+=dt;let n=0;
       while(acc>=1/60&&n<4){acc-=1/60;n++;prv=[s.x,s.z,s.h];
-        const i=auto?autoInput(s,T,.5):inp;if(auto)i.go=inp.go;
+        const i=auto?autoInput(s,T,.5):T.rx&&inp.hb&&!inp.brake?Object.assign({},inp,{gas:1}):inp;if(auto)i.go=inp.go;
         const ev=running?step(s,i,1/60,T):step(s,{steer:0,gas:0,brake:0,go:false},1/60,T);
         if(s.hitG){const q=s.hitG;s.hitG=null;fling(q.g,q.vx,q.vz)}
         if(s.hitO){const o=s.hitO;s.hitO=null;const v=Math.hypot(s.hitVx,s.hitVz),hx=s.hitVx,hz=s.hitVz,lt=(Math.random()<.5?-1:1);
