@@ -263,24 +263,46 @@ function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:
 /* Ανατροπή (μόνο στη νέα οδήγηση): η τριβή τραβά τα λάστιχα προς τα μέσα χαμηλά, το κέντρο μάζας είναι ψηλά.
    Όταν η πλευρική επιτάχυνση περάσει το όριο T.tipA (από πλάτος και ύψος του οχήματος), σηκώνονται οι μέσα ρόδες. */
 /* όριο ανατροπής: μισό πλάτος προς ύψος κέντρου μάζας. Μηχανές, αιωρούμενα και ζώα δεν ανατρέπονται */
-function tipLim(t,b){if(/motor|scoot|cycle|hover|ship|speeder|ufo|horse|carpet|sled|boat|rocket/.test(t||""))return 0;const r=/kart/.test(t||"")&&!/golf/.test(t)?1.95:b.z1/(.42*(b.y1||1.4));return clamp(28+(r-1)*6.5,27.5,60)}
+function tipLim(t,b,T){if(T){const H=b.y1||1.4;T.tipD={hw:b.z1*.9,H,hc:H*.42}}if(/motor|scoot|cycle|hover|ship|speeder|ufo|horse|carpet|sled|boat|rocket/.test(t||""))return 0;const r=/kart/.test(t||"")&&!/golf/.test(t)?1.95:b.z1/(.42*(b.y1||1.4));return clamp(28+(r-1)*6.5,27.5,60)}
 function tipStep(s,dt,T,a,vF){
   s.tA=(s.tA||0)+(a-(s.tA||0))*Math.min(1,dt*9);const A=T.tipA+(T.bkT?Math.abs(T.bkT(s.idx))*42:0),p=s.tip||0;
   if(p<=0){if(Math.abs(s.tA)<A||vF<19||s.air>0||s.off)return 0;s.tS=sgn(s.tA);s.tV=0}
   const e=s.tA*s.tS,cp=Math.cos(p),sp=Math.sin(p);s.tV+=.5*((e-A)*cp+A*sp)*dt;if(e<A*.8&&p<.85)s.tV-=11*dt;s.tip=p+s.tV*dt;
   if(s.tip<=0){if(p>.1)s.tB=Math.min(1,-s.tV*.35);s.tip=0;s.tV=0;return 0}
   return s.tip>.95?1:0}
-function rollGo(s){const v=Math.hypot(s.vx,s.vz),k=v<20?1:v<29?2:v<36?4:6;s.rolT=1e-3;s.r0=s.tip;s.rK=k;s.rD=.5+.27*k;s.rV=v;s.rx0=s.vx;s.rz0=s.vz;s.rh0=s.h;s.rq=0;s.rolls=(s.rolls||0)+1;s.boost=false;s.skid=false;s.hbA=0;s.dT=0;s.bst=0;s.yr=0}
+/* Τούμπα = στερεό σώμα στο επίπεδο κύλισης: βαρύτητα, κρούσεις στις γωνίες (ρόδες, πόρτες, οροφή), τριβή που φρενάρει τη μεταφορά και δίνει περιστροφή.
+   Πόσες στροφές θα κάνει και πού θα σταθεί βγαίνει από την ταχύτητα και το σχήμα, δεν είναι έτοιμη κίνηση. p>0: προς τα έξω */
+const RLG=15;
+function rollGo(s,T){const D=T.tipD||{hw:.9,H:1.5,hc:.62},p=s.tip,c=Math.cos(p),n=Math.sin(p),ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h),l=D.hw*(1-c)+D.hc*n;
+  s.rV=Math.hypot(s.vx,s.vz);s.x+=ox*l;s.z+=oz*l;s.rY=D.hw*n+D.hc*c;s.rW=Math.max(1.6,s.tV);const du=s.rW*s.rY;s.vx+=ox*du;s.vz+=oz*du;s.rVy=s.rW*(D.hw*c-D.hc*n);
+  s.rolT=1e-3;s.rh0=s.h;s.rYw=s.tS*Math.max(1.3,Math.abs(s.yr||0)*1.15);s.rS=0;s.rE=0;s.rJ=0;s.rJt=0;s.rC=0;s.tp=s.tpv=0;s.rolls=(s.rolls||0)+1;s.boost=false;s.skid=false;s.hbA=0;s.dT=0;s.bst=0;s.yr=0;s.steer=0}
 function tumble(s,dt,T){
-  const{pts,tan,nrm}=T;s.rolT+=dt;if(s.started&&!s.done)s.t+=dt;
-  const u=Math.min(1,s.rolT/s.rD),e=1-Math.pow(1-u,1.7);s.tip=s.r0+(s.rK*Math.PI/2-s.r0)*e;s.h=s.rh0+s.tS*.75*e*(s.rK===4?.25:1);
-  const f=(1-u)*(1-u*.35)*.8+(s.rK===4?.2:0);s.vx=s.rx0*f;s.vz=s.rz0*f;s.x+=s.vx*dt;s.z+=s.vz*dt;s.vF=0;s.lat=0;s.steer=0;s.aL=0;
+  const{pts,tan,nrm}=T,D=T.tipD||{hw:.9,H:1.5,hc:.62},{hw,H,hc}=D;s.rolT+=dt;if(s.started&&!s.done)s.t+=dt;s.vF=0;s.lat=0;s.steer=0;s.aL=0;let ev=null;
+  if(s.rE>0){ /* ξαναστήνεται στις ρόδες */
+    s.rE+=dt;const u=Math.min(1,s.rE/.75),e=u*u*(3-2*u),q=s.rQ;s.tip=q[3]+(q[4]-q[3])*e;s.x=q[0]+(q[5]-q[0])*e;s.z=q[1]+(q[6]-q[1])*e;s.h=q[2]+q[7]*e;s.rY=q[8]+(hc-q[8])*e+Math.sin(Math.PI*u)*(H*.75);s.tp*=1-u;
+    if(u>=1){s.vx=s.vz=0;s.rolT=0;s.rE=0;s.tip=0;s.tV=0;s.tA=0;s.tB=.8;s.ld=0;s.pitch=s.roll=s.pv=s.rv=0;return"rollend"}return null}
+  const k2=(H*H+4*hw*hw)/12*1.15,B=D.B||(D.B=[[hw,-hc,1],[-hw,-hc,1],[hw*1.04,H*.12,0],[-hw*1.04,H*.12,0],[hw*.74,H-hc,0],[-hw*.74,H-hc,0]]),K=4,h=dt/K;let jm=0;s.rC=0;
+  for(let q=0;q<K;q++){
+    s.rVy-=RLG*h;s.rY+=s.rVy*h;s.tip+=s.rW*h;s.h+=s.rYw*h;s.x+=s.vx*h;s.z+=s.vz*h;s.rYw*=1-.5*h;s.rW*=1-(s.rolT>2.4&&s.rC?2.2:.12)*h;if(Math.abs(s.rW)>8.5)s.rW=sgn(s.rW)*8.5;
+    const sn=Math.sin(s.h),cs=Math.cos(s.h),ox=-s.tS*cs,oz=s.tS*sn;let vf=s.vx*sn+s.vz*cs,vo=s.vx*ox+s.vz*oz,pen=0;const c=Math.cos(s.tip),n=Math.sin(s.tip);
+    for(const b of B){const X=b[0]*c+b[1]*n,Y=-b[0]*n+b[1]*c,g=s.rY+Y;if(g>.015)continue;s.rC=1;if(g<pen)pen=g;
+      const vn=s.rVy-s.rW*X;if(vn>=0)continue;
+      const J=-(1+(vn<-1.6?(b[2]?.3:.22):0))*vn/(1+X*X/k2);s.rVy+=J;s.rW-=J*X/k2;s.rW*=1-Math.min(.12,J*.05);if(J>jm)jm=J;
+      const so=vo+s.rW*Y,sf=b[2]&&Math.abs(c)>.75?vf*.12:vf,sm=Math.hypot(so,sf);if(sm<1e-3)continue;
+      const mu=b[2]?.9:1,Jt=Math.min(mu*J,sm/(1+Y*Y/k2)),Jo=-Jt*so/sm,Jf=-Jt*sf/sm;vo+=Jo;vf+=Jf;s.rW+=Jo*Y/k2;s.tpv-=Jf*.05*Math.sign(c);s.rYw*=1-Math.min(.2,Jt*.05)}
+    if(pen<0)s.rY-=pen*.6;s.vx=sn*vf+ox*vo;s.vz=cs*vf+oz*vo;
+    s.tpv-=(s.tp*70+s.tpv*7)*h;s.tp=clamp(s.tp+s.tpv*h,-.2,.2);s.spin+=vf*h*.8}
   let best=1e9,bi=s.idx;for(let d=-40;d<=40;d++){const i=(s.idx+d+N)%N,q=(pts[i][0]-s.x)**2+(pts[i][1]-s.z)**2;if(q<best){best=q;bi=i}}
   let dd=bi-s.idx;if(dd>N/2)dd-=N;if(dd<-N/2)dd+=N;s.idx=bi;s.prog+=dd;
-  const d=(s.x-pts[bi][0])*nrm[bi][0]+(s.z-pts[bi][1])*nrm[bi][1],m=W+1.4;if(Math.abs(d)>m){const o=d-sgn(d)*m;s.x-=nrm[bi][0]*o;s.z-=nrm[bi][1]*o}s.ld=clamp(d,-m,m);s.off=false;
-  const q=Math.floor(s.tip/(Math.PI/2)+.02);let ev=null;if(q>s.rq){s.rq=q;ev="rollhit"}
-  if(s.rK===4&&u>=1){s.rolT=0;s.tip=0;s.tV=0;s.tA=0;s.tB=1;return"rollok"}
-  if(s.rolT>s.rD+.75){s.x=pts[bi][0];s.z=pts[bi][1];s.h=Math.atan2(tan[bi][0],tan[bi][1]);s.vx=s.vz=0;s.rolT=0;s.tip=0;s.tV=0;s.tA=0;s.ld=0;s.pitch=s.roll=s.pv=s.rv=0;return"rollend"}
+  const nx=nrm[bi][0],nz=nrm[bi][1],d=(s.x-pts[bi][0])*nx+(s.z-pts[bi][1])*nz,sd=sgn(d),iT=bi>=T.tun[0]&&bi<=T.tun[1];
+  let m=iT||T.dip?W+1:(d>0?T.wallR[bi]:T.wallL[bi])?W+.5:T.cliff&&bi>=T.cliff.a&&bi<=T.cliff.b?W+1:W+3.5;if(T.cw)m=Math.min(m,T.cw-1);
+  if(Math.abs(d)>m){const o=d-sd*m,vn=(s.vx*nx+s.vz*nz)*sd;s.x-=nx*o;s.z-=nz*o;if(vn>0){s.vx-=1.35*vn*nx*sd;s.vz-=1.35*vn*nz*sd;s.vx*=.85;s.vz*=.85;const os=(-s.tS*Math.cos(s.h)*nx+s.tS*Math.sin(s.h)*nz)*sd;s.rW-=vn*.35*os;jm=Math.max(jm,vn*.7)}}
+  s.ld=clamp(d,-m,m);s.off=false;
+  if(jm>1.5&&s.rolT-s.rJt>.07){s.rJ=Math.min(1,jm/7);s.rJt=s.rolT;ev="rollhit"}
+  const v=Math.hypot(s.vx,s.vz),c=Math.cos(s.tip);
+  if(s.rolT>.35&&c>.985&&s.rC&&Math.abs(s.rW)<1.3&&Math.abs(s.rVy)<1.2){s.rN=Math.round(s.tip/(2*Math.PI));const sn=Math.sin(s.h),cs=Math.cos(s.h);s.vF=s.vx*sn+s.vz*cs;s.lat=s.vx*cs-s.vz*sn;s.rolT=0;s.tip=0;s.tV=0;s.tA=0;s.tB=.8;return"rollok"}
+  if(s.rC&&v<1.4&&Math.abs(s.rW)<.35)s.rS+=dt;else s.rS=0;
+  if(s.rS>.35||s.rolT>6){const e=clamp(d,-W+2,W-2);s.rE=1e-3;s.rQ=[s.x,s.z,s.h,s.tip,Math.round(s.tip/(2*Math.PI))*2*Math.PI,pts[bi][0]+nx*e,pts[bi][1]+nz*e,wrapPi(Math.atan2(tan[bi][0],tan[bi][1])-s.h),s.rY];s.vx=s.vz=0}
   return ev}
 function step(s,inp,dt,T){
   const{pts,tan,nrm}=T;let ev=null;
@@ -331,7 +353,7 @@ function step(s,inp,dt,T){
     if(s.bst>0){s.bst-=dt;vF+=13*(1-Math.max(0,vF)/(vmax+9))*dt}}
   else vL*=Math.exp(-grip*(drA?[.62,.52,.42,.34,.27][(s.dk||3)-1]:1)*dt);
   s.aL+=((vF-vFo)/dt-s.aL)*Math.min(1,dt*8);
-  s.vx=sn*vF+cs*vL;s.vz=cs*vF-sn*vL;s.vF=vF;s.lat=vL;if(ev==="roll"){rollGo(s);return ev}
+  s.vx=sn*vF+cs*vL;s.vz=cs*vF-sn*vL;s.vF=vF;s.lat=vL;if(ev==="roll"){rollGo(s,T);return ev}
   s.x+=s.vx*dt;s.z+=s.vz*dt;
   const sp=Math.hypot(s.vx,s.vz);s.top=Math.max(s.top,sp);s.spin+=vF*dt/.42;
   /* πλησιέστερο σημείο */
@@ -2399,7 +2421,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
      ;
      const _n=performance.now(),_r=(_n-(fpsL||_n))/1000;fpsL=_n;if(!document.hidden&&_r<1){{const f=drv.fp||(drv.fp={n:0,t:0,w:0,a:[]});f.n++;f.t+=_r;f.w=Math.max(f.w,_r);if(f.t>=.6){const e=$("rv-fps"),v=f.n/f.t;if(e){if(running){f.a.push(v);if(f.a.length>400)f.a.shift()}const m=f.a.length?f.a.reduce((p,q)=>p+q,0)/f.a.length:v,lo=f.a.length?Math.min(...f.a):v;e.className=v>=45?"":v>=30?"m":"l";e.textContent=Math.round(v)+" fps · μέσο "+Math.round(m)+" · ελάχ. "+Math.round(lo)+" · γραφ. "+(drv.q|0)+" · ανάλ. "+Math.round(drv.rs*100)+"%"}f.n=f.t=f.w=0}}fpsT+=_r;fpsN++;{const q=_r*1000;fpsL2.n++;fpsL2.s+=q;fpsL2.v+=q*q}if(fpsT>=6){fpsAvg=fpsN/fpsT;fpsW++;fpsH.push(fpsAvg);gqStep();if(fpsW>=3&&drv.q>1&&fpsAvg<16&&!slowSent){slowSent=true;try{opts.onSlow&&opts.onSlow(fpsAvg)}catch(e){}}fpsN=0;fpsT=0}}
     /* v362: η θέση ζωγραφίζεται ανάμεσα στα βήματα φυσικής, για ομαλή κίνηση σε οθόνες 90/120 Hz */
-    if(s._t){s.y-=s._t[0];s.roll-=s._t[1];s.x-=s._t[2];s.z-=s._t[3];s._t=null}
+    if(s._t){s.y-=s._t[0];s.roll-=s._t[1];s.x-=s._t[2];s.z-=s._t[3];s.pitch-=s._t[4];s._t=null}
     if(s._x){s.x-=s._x[0];s.z-=s._x[1];s.h-=s._x[2];s._x=null}
     if(!$("rv-rot").classList.contains("on")){
       if(opts.mp){opts.mp.tick(s,running,(T.mtn||T.dip)?T.hy(s.idx):0,dt,s.air&&s.jy!=null?Math.max(0,s.jy-T.hy(s.idx)):0,gstate==="grid"||gstate==="cd");drv.ghost=null}
@@ -2426,9 +2448,9 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
         if(!STG&&!BRK&&T.pads&&running&&!s.off){for(const a of T.pads){let d=s.idx-a;if(d>N/2)d-=N;if(d<-N/2)d+=N;if(Math.abs(d)<=3&&(!s.padT||s.t-s.padT>3)){s.padT=s.t;s.nitro=Math.min(1,(s.nitro||0)+.5);const sn=Math.sin(s.h),cs=Math.cos(s.h);s.vx+=sn*5;s.vz+=cs*5;beep(880,.12);shk=Math.max(shk,.25);for(let k=0;k<4;k++)spawnPuff(s.x,s.z,[.2,.9,1],.5,.6)}}}
         if(T.rx&&T.tipA){if(s.tip>.14&&!s.rolT){if(!s.tW){s.tW=1;say("⚠️ Δύο ρόδες! Άσε λίγο το τιμόνι",1100);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}else if(!s.tip)s.tW=0;
           if(s.tB){shk=Math.max(shk,s.tB*.7);thump();s.tB=0}
-          if(ev==="roll"||ev==="rollhit"){shk=1;thump();try{navigator.vibrate&&navigator.vibrate(ev==="roll"?[70,40,70]:45)}catch(e){}for(let k=0;k<7;k++)spawnPuff(s.x+(Math.random()-.5)*2,s.z+(Math.random()-.5)*2,k%3?[.72,.68,.62]:[1,.75,.3],.7,.9);if(ev==="roll")say("🙃 Τούμπα!",1500)}
-          if(ev==="rollok")say("🤸 Ολόκληρη στροφή και πάλι στις ρόδες!",1800);
-          if(ev==="rollend"){camP=null;say("Έστριψες απότομα με "+Math.round(s.rV*3.6)+" km/h. Όσο πιο ψηλό το κέντρο μάζας, τόσο πιο εύκολα ανατρέπεσαι.",4200)}}
+          if(ev==="roll"||ev==="rollhit"){const q=ev==="roll"?.5:s.rJ;shk=Math.max(shk,q);thump();try{navigator.vibrate&&navigator.vibrate(Math.round(20+q*60))}catch(e){}for(let k=0;k<2+q*8;k++)spawnPuff(s.x+(Math.random()-.5)*2.4,s.z+(Math.random()-.5)*2.4,k%3?[.72,.68,.62]:[1,.75,.3],.7,.6+q*.5);if(ev==="roll")say("🙃 Τούμπα!",1500)}
+          if(ev==="rollok")say(s.rN>0?"🤸 Ολόκληρη στροφή και πάλι στις ρόδες!":"😮 Παραλίγο! Ξαναπάτησε στις ρόδες",1800);
+          if(ev==="rollend"){say("Έστριψες απότομα με "+Math.round(s.rV*3.6)+" km/h. Όσο πιο ψηλό το κέντρο μάζας, τόσο πιο εύκολα ανατρέπεσαι.",4200)}}
         if(ev==="finish"&&gstate!=="tut"&&!T.brake)finish();
         if(BRK&&gstate==="run")brkStep(1/60);if(STG&&gstate==="run")stgStep(1/60);
         {const dh=wrapPi(s.h-hPrev);hPrev=s.h;wR+=(dh*60-wR)*.12}
@@ -2462,7 +2484,8 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
       if(gstate==="cd"&&!NOX&&Math.random()<dt*(3+rev*30)){const sn=Math.sin(s.h),cs=Math.cos(s.h),e=(Math.random()<.5?-1:1)*Math.max(.25,bb.z1*.5),d=.5+Math.random()*.28;spawnPuff(s.x+sn*bb.x0*1.02+cs*e,s.z+cs*bb.x0*1.02-sn*e,[d,d,d+.02],.2+rev*.45,.26+rev*.22);const u=puffs[puffs.length-1],z=Math.sign(e)*rev*(1+Math.random()*2.2);u.y=.42;u.vy+=rev*1.1;u.vx+=cs*z-sn*(.4+rev*1.2);u.vz+=-sn*z-cs*(.4+rev*1.2);u.gr*=1+rev*.4}}
     {const o=s._b||(s._b=[0,0]);if(T.bk){const b=s.idx,al=clamp(((s.x-T.pts[b][0])*T.tan[b][0]+(s.z-T.pts[b][1])*T.tan[b][1])/T.SP,-1,1),d=(s.x-T.pts[b][0])*T.nrm[b][0]+(s.z-T.pts[b][1])*T.nrm[b][1],k=T.bkT(b+al),dr=Math.sin(s.h)*T.tan[b][0]+Math.cos(s.h)*T.tan[b][1],q=T.bk(b+al,d);o[0]=q;o[1]+=((Math.abs(d)<BKE?-Math.atan(k)*dr:0)-o[1])*Math.min(1,dt*14);s.bkY=q;
         const g=Math.abs(d)<BKE+1?-k:0;drv.bk=q>.004||Math.abs(k)>.004?[s.x,s.z,T.nrm[b][0]*g,T.nrm[b][1]*g,q,2*BKE*Math.abs(k)]:null}s.y+=o[0];s.roll+=o[1]}
-    if(s.tip>0){const p=s.tip,H=bb.y1||1.4,hw=bb.z1*.9,hc=H*.42,c=Math.cos(p),n=Math.sin(p),up=c>=0?c*hc:-c*(H-hc),bn=s.rolT>0&&s.rolT<s.rD?Math.abs(Math.sin(p*2))*.35*(1-s.rolT/s.rD):0,y=up+Math.abs(n)*(n>0?hw:hw)-hc*c+bn,l=s.rolT>0?-hc*n:0,ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h);s._t=[y,-s.tS*p,ox*l,oz*l];s.y+=y;s.roll-=s.tS*p;s.x+=s._t[2];s.z+=s._t[3]}
+    if(s.tip>0||s.rolT>0){const p=s.tip,D=T.tipD||{hw:.9,H:1.5,hc:.62},c=Math.cos(p),n=Math.sin(p),R=s.rolT>0,y=R?s.rY-D.hc*c:D.hw*n,l=R?-D.hc*n:D.hw*(1-c),ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h),tp=R?s.tp||0:0;s._t=[y,-s.tS*p,ox*l,oz*l,tp];s.y+=y;s.roll-=s.tS*p;s.x+=s._t[2];s.z+=s._t[3];s.pitch+=tp;
+      if(R&&s.rC&&!s.rE){const v=Math.hypot(s.vx,s.vz);if(v>3&&Math.random()<dt*(14+v)){const r=Math.random();spawnPuff(s.x+(Math.random()-.5)*2.4,s.z+(Math.random()-.5)*2.4,c<.5&&r<.45?[1,.72,.25]:[.62,.58,.54],c<.5&&r<.45?.35:.8,c<.5&&r<.45?.45:1)}}}
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.rolT>0?s.rh0:T.rx?s.h+clamp(sl,-1,1)*.62:s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(T.rx?4.2+Math.abs(sl)*2:3.5+Math.abs(sl)*3));
     ck+=((gstate==="cd"||gstate==="ld"||gstate==="in")?1-ck:-ck)*Math.min(1,dt*2.2);const v=Math.max(0,s.vF),kk=clamp((drv.len||4.2)/4.2,.9,2.4),inTn=s.idx>=T.tun[0]-14&&s.idx<=T.tun[1]+14,rl=ck2+=((s.rolT>0&&!inTn?1:0)-ck2)*Math.min(1,dt*3),dist=(4.7+v*.03)*kk*(1+.9*ck)*(1+.75*rl),hgt=Math.max((2.2+v*.007)*(.75+.32*kk),(bb.y1||1.4)*1.6+.9)*(1+.6*ck)*(1+.35*rl),fx=Math.sin(camH),fz=Math.cos(camH);
@@ -2518,11 +2541,11 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
     try{T.gq=drv.q|0;T.stg=!!opts.stage;parts=buildWorld(T,G3);if(T.rx&&T.ch)chGeo(T,parts,G3);try{lmBuild(T,G3,parts)}catch(e){console.error(e)}if(T.H)parts=tessHill(parts,T.H,T.hill,G3.Geo);if(T.bkz)bankGeo(T,parts,G3);if(T.rx)nightGeo(T,parts,G3)}catch(e){$("rv-lt").textContent="Σφάλμα φόρτωσης πίστας";console.error(e);return}
     drv.parts=parts;drv.rx=T.rx;drv.gls=!!T.dip;drv.rich=T.scn?1:0;try{if(drv.todS){drv.todS();if(drv.pal&&drv.pal.night)$("rv-wx").className=""}if(T.scn&&window.SCN)SLV=window.SCN.live(T,G3,{W,s,say,puffs,spawn:spawnPuff,shake:v=>{shk=Math.max(shk,v)},pos:posAt,aniG:aniOK()?k=>{const a=aniGet(ANISP[T.env|0][k]);if(!a)return null;a.ph=(a.ph+lastDt/(a.D.dur*.8))%1;const f0=a.fi;aniFrame(a,Math.floor(a.ph*a.D.n)%a.D.n);return{nm:a.nm,g:a.g,dirty:a.fi!==f0}}:null})}catch(e){console.error(e)}if(T.scn)try{medals()}catch(e){}try{trInit()}catch(e){console.error(e)}Object.assign(s,newState(T,cpNow()));{let w0="d";try{w0=localStorage.getItem("pim_ride_wx")||"d"}catch(_){}if(!wxOK(w0))w0="d";setWx(w0)}
     const sel=opts.sel||{t:"rally",a:[]};
-    const mnt=()=>{try{mount=G3.mount($("rv-h"),sel,opts.color||"#d8323a",opts.num||"7",{co:opts.co||null,dr:opts.dr||null,drive:drv,still:1,onReady:b=>{if(b){bb=b;drv.len=b.x1-b.x0;if(T.rx)T.tipA=tipLim((opts.sel||{}).t,b)}$("rv-ld").classList.remove("on");intro()}});
+    const mnt=()=>{try{mount=G3.mount($("rv-h"),sel,opts.color||"#d8323a",opts.num||"7",{co:opts.co||null,dr:opts.dr||null,drive:drv,still:1,onReady:b=>{if(b){bb=b;drv.len=b.x1-b.x0;if(T.rx)T.tipA=tipLim((opts.sel||{}).t,b,T)}$("rv-ld").classList.remove("on");intro()}});
       if(!mount){$("rv-lt").textContent="Η συσκευή δεν υποστηρίζει WebGL";return}
       if(G3.GLBT[sel.t]==null){$("rv-ld").classList.remove("on");intro()}}catch(e){$("rv-lt").textContent="Σφάλμα: "+e;console.error(e)}};
     if(STG&&STG.k===3&&!D2&&window.ARC){arcM=window.ARC.make(G3);drv.rival={x:0,z:0,h:0,u:0,dt:0};drv.extra=()=>{if(!drv.rival)return[];const d=drv.rival.dt;drv.rival.dt=0;return arcM.items(drv.rival,d)}}
-    mnt();if(drv.len)bb={x0:-drv.len/2,x1:drv.len/2,z1:.95*Math.max(.9,drv.len/4.2),y1:{jeep:2.05,"q-sport":1.2}[(opts.sel||{}).t]||1.55};if(T.rx&&T.tipA==null&&(drv.len||!T.tipA))T.tipA=tipLim((opts.sel||{}).t,bb);
+    mnt();if(drv.len)bb={x0:-drv.len/2,x1:drv.len/2,z1:.95*Math.max(.9,drv.len/4.2),y1:{jeep:2.05,"q-sport":1.2}[(opts.sel||{}).t]||1.55};if(T.rx&&T.tipA==null&&(drv.len||!T.tipA))T.tipA=tipLim((opts.sel||{}).t,bb,T);
     };
   G={close,state:s,inp,drv,T,setAuto:v=>{auto=v},finish};
   const need=[];if(scnOn()&&!T.brake&&!opts.stage&&!T.mtn&&!window.SCN)need.push("scn.js?v=5");if(!window.NAT)need.push("nat.js?v=203");{const e=T.env|0;if(!aniGet(ANISP[e][0]))need.push("ani"+e+".js?v=1")}if((T.env|0)===1&&!aniGet("snake"))need.push("anisn.js?v=1");if((T.env|0)>=3&&!(window.ANI&&window.ANI.P))need.push("peds.js?v=2");if((T.env|0)===3&&!T.brake&&!opts.stage&&!window.CIT)need.push("bld.js?v=1");if((T.env|0)===2&&!T.brake&&!opts.stage&&!window.HOL)need.push("hol.js?v=1");if((T.env|0)===0&&!T.brake&&!opts.stage&&!window.SEA)need.push("sea.js?v=1");if(STG&&STG.k===3&&!window.ARC)need.push("arc.js?v=204");
