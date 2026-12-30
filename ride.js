@@ -263,11 +263,11 @@ function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:
 /* Ανατροπή (μόνο στη νέα οδήγηση): η τριβή τραβά τα λάστιχα προς τα μέσα χαμηλά, το κέντρο μάζας είναι ψηλά.
    Όταν η πλευρική επιτάχυνση περάσει το όριο T.tipA (από πλάτος και ύψος του οχήματος), σηκώνονται οι μέσα ρόδες. */
 /* όριο ανατροπής: μισό πλάτος προς ύψος κέντρου μάζας. Μηχανές, αιωρούμενα και ζώα δεν ανατρέπονται */
-function tipLim(t,b){if(/motor|scoot|cycle|hover|ship|speeder|ufo|horse|carpet|sled|boat|rocket/.test(t||""))return 0;const r=/kart/.test(t||"")&&!/golf/.test(t)?1.95:b.z1/(.42*(b.y1||1.4));return clamp(22+(r-1)*9.5,21.5,60)}
+function tipLim(t,b){if(/motor|scoot|cycle|hover|ship|speeder|ufo|horse|carpet|sled|boat|rocket/.test(t||""))return 0;const r=/kart/.test(t||"")&&!/golf/.test(t)?1.95:b.z1/(.42*(b.y1||1.4));return clamp(28+(r-1)*6.5,27.5,60)}
 function tipStep(s,dt,T,a,vF){
   s.tA=(s.tA||0)+(a-(s.tA||0))*Math.min(1,dt*9);const A=T.tipA+(T.bkT?Math.abs(T.bkT(s.idx))*42:0),p=s.tip||0;
-  if(p<=0){if(Math.abs(s.tA)<A||vF<11||s.air>0||s.off)return 0;s.tS=sgn(s.tA);s.tV=0}
-  const e=s.tA*s.tS,cp=Math.cos(p),sp=Math.sin(p);s.tV+=.72*((e-A)*cp+A*sp)*dt;if(e<A*.55&&p<.75)s.tV-=9*dt;s.tip=p+s.tV*dt;
+  if(p<=0){if(Math.abs(s.tA)<A||vF<19||s.air>0||s.off)return 0;s.tS=sgn(s.tA);s.tV=0}
+  const e=s.tA*s.tS,cp=Math.cos(p),sp=Math.sin(p);s.tV+=.5*((e-A)*cp+A*sp)*dt;if(e<A*.8&&p<.85)s.tV-=11*dt;s.tip=p+s.tV*dt;
   if(s.tip<=0){if(p>.1)s.tB=Math.min(1,-s.tV*.35);s.tip=0;s.tV=0;return 0}
   return s.tip>.95?1:0}
 function rollGo(s){const v=Math.hypot(s.vx,s.vz),k=v<20?1:v<29?2:v<36?4:6;s.rolT=1e-3;s.r0=s.tip;s.rK=k;s.rD=.5+.27*k;s.rV=v;s.rx0=s.vx;s.rz0=s.vz;s.rh0=s.h;s.rq=0;s.rolls=(s.rolls||0)+1;s.boost=false;s.skid=false;s.hbA=0;s.dT=0;s.bst=0;s.yr=0}
