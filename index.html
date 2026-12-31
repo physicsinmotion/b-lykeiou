@@ -690,7 +690,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v218";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbyz3Oa8hhKuocMgJxVGkfZ0lKNZmGHJsvK5ZPo1ZOyoeE0semfrOLCX_0O46dY-ThYX/exec",RESULTS_KEY="pimB-2026",APPV="pimB-v219";
 /* ίδιο origin με την εφαρμογή της Α΄ (github.io): όλα τα κλειδιά με πρόθεμα pimB: για να μη μπλέκονται */
 const SKP="pimB:",st={get(k,d){try{return JSON.parse(localStorage.getItem(SKP+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(SKP+k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
@@ -2050,11 +2050,11 @@ function appSheet(){
  sheet("📱 Η εφαρμογή",body,bind,profile)}
 /* ---- 3D έκθεση αυτοκινήτου (μικρή WebGL μηχανή, χωρίς εξωτερικές βιβλιοθήκες) ---- */
 /* ⚡ ποιότητα γραφικών: a αυτόματα, 0 πλήρη, 1 μεσαία, 2 ελαφριά. Το «αυτόματα» θυμάται τι σηκώνει η συσκευή (14 μέρες) */
-const GQ=(()=>{const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},N={a:"αυτόματα",0:"πλήρη",1:"μεσαία",2:"ελαφριά"},
+const GQ=(()=>{const AK=matchMedia("(pointer:fine)").matches?"pim_gfxB":"pim_gfxA";const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}},s=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},N={a:"αυτόματα",0:"πλήρη",1:"μεσαία",2:"ελαφριά"},
  mode=()=>{const m=g("pim_gfx");return m==="0"||m==="1"||m==="2"?m:"a"},
- guess=()=>{const v=(g("pim_gfxA")||"").split("|"),t=+v[1]||0;if((v[0]==="1"||v[0]==="2")&&Date.now()-t<14*864e5)return +v[0];const m=navigator.deviceMemory||8,c=navigator.hardwareConcurrency||8;return m<=2?2:m<=3||(c<=4&&matchMedia("(pointer:coarse)").matches&&/Android/.test(navigator.userAgent))?1:0},
+ guess=()=>{const v=(g(AK)||"").split("|"),t=+v[1]||0;if((v[0]==="1"||v[0]==="2")&&Date.now()-t<14*864e5)return +v[0];const m=navigator.deviceMemory||8,c=navigator.hardwareConcurrency||8;return m<=2?2:m<=3||(c<=4&&matchMedia("(pointer:coarse)").matches&&/Android/.test(navigator.userAgent))?1:0},
  lv=()=>mode()==="a"?guess():+mode();
- return{mode,lv,auto:()=>mode()==="a",drop:q=>{q=Math.min(2,q);if(q>guess())s("pim_gfxA",q+"|"+Date.now())},set:m=>s("pim_gfx",m),next:()=>{const o=["a","0","1","2"];s("pim_gfx",o[(o.indexOf(mode())+1)%4])},name:()=>N[mode()]+(mode()==="a"?" ("+N[lv()]+")":"")}})();
+ return{mode,lv,auto:()=>mode()==="a",drop:q=>{q=Math.min(2,q);if(q>guess())s(AK,q+"|"+Date.now())},set:m=>s("pim_gfx",m),next:()=>{const o=["a","0","1","2"];s("pim_gfx",o[(o.indexOf(mode())+1)%4])},name:()=>N[mode()]+(mode()==="a"?" ("+N[lv()]+")":"")}})();
 const G3=(()=>{
 const hex=h=>{h=String(h||"#d8323a").replace("#","");return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
 /* ---------- γεωμετρία ---------- */
@@ -3013,7 +3013,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(st.live&&DV&&DV.lost)DV.lost()});
  function frameStep(now){if(!st.live)return;if(!opt.sprite&&!document.body.contains(cv)){destroy();return}
   if(DV&&DV.hold){requestAnimationFrame(frame);return}
-  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;const t=now/1000;if(DV){DV.ft=DV.ft*.93+raw*.07;if(now-DV.t0>1200){DV.t0=now;const rl=[.7,.6,.45][pq];if(DV.ft>27&&DV.rs>rl){DV.dn=(DV.dn||0)+1;DV.up=0;if(DV.dn>=3){DV.rs=Math.max(rl,DV.rs-.1);DV.dn=0}}else if(DV.ft<13&&DV.rs<DV.rsMax){DV.up=(DV.up||0)+1;DV.dn=0;if(DV.up>=8){DV.rs=Math.min(DV.rsMax,DV.rs+.05);DV.up=0}}else{DV.dn=0;DV.up=0}}DV.tick(dt)}if(CO){let tg=opt.sprite?(opt.hyS||.2):DV?-DV.s.steer*.7:st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
+  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;const t=now/1000;if(DV){DV.ft=DV.ft*.93+raw*.07;if(now-DV.t0>1200){DV.t0=now;const rl=DV.pc?[.65,.55,.45][pq]:[.7,.6,.45][pq];if(DV.ft>(DV.pc?24:27)&&DV.rs>rl){DV.dn=(DV.dn||0)+1;DV.up=0;if(DV.dn>=(DV.pc?2:3)){DV.rs=Math.max(rl,DV.rs-.1);DV.dn=0}}else if(DV.ft<13&&DV.rs<DV.rsMax){DV.up=(DV.up||0)+1;DV.dn=0;if(DV.up>=8){DV.rs=Math.min(DV.rsMax,DV.rs+.05);DV.up=0}}else{DV.dn=0;DV.up=0}}DV.tick(dt)}if(CO){let tg=opt.sprite?(opt.hyS||.2):DV?-DV.s.steer*.7:st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
   {const q=DV?DV.q|0:GQ.lv();if(q!==pq)useQ(q)}if(DV&&pq>1&&DV.rs>.75)DV.rs=.75;
   const dpr=Math.min(DV||!pq?2:pq>1?1.25:1.6,window.devicePixelRatio||1)*(DV?DV.rs:1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!st.drag){st.idle+=dt;st.yaw+=st.vy;st.vy*=.92;if(st.idle>2.2&&!opt.still)st.yaw+=dt*.32*Math.min(1,(st.idle-2.2))}
@@ -3292,7 +3292,7 @@ function rideGo(seed,mp){
  const run=()=>{try{RIDE.start({up:BR?null:upCfg(),mp,profile:{code:P.code},seed:sd===dS?200001+htDay():sd,trackName:tn,rank:rk,drift:rideSpec(carSel().t).d,top:Math.round(((BR?null:upCfg())||{}).top||rideSpec(carSel().t).top),spec:rideSpec(carSel().t),xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:typeof engProf==="function"?engProf(carSel().t):null,engL:()=>typeof engLayFor==="function"?engLayFor(carSel().t):null,sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,coLv:coLv(carCo()),dr:carDr(),
   gl:rideGL(),onFinish:r=>{if(r.drift>0)medBump("dr",Math.min(1500,Math.round(r.drift)));const dy=new Date().toISOString().slice(0,10),k="rd:"+P.code+":"+dy,g=r.med==="🥇"?30:r.med==="🥈"?20:10,out=[];let xp=0;if(!st.get(k,0)){st.set(k,1);xp+=g;out.push("+"+g+" XP")}const sk=rideStarKey(sd,dS);if(sk){const o=st.get("rstar:"+P.code,{})||{};if((o[sk]||0)<r.stars){o[sk]=r.stars;st.set("rstar:"+P.code,o)}}const gk="rg:"+P.code+":"+dy;if(r.goal&&!st.get(gk,0)){st.set(gk,1);xp+=15;out.push("🎯 +15 XP"+(fuelAdd(1)?" · ⛽ +1":""))}const sk2="rs:"+P.code+":"+dy;if(r.syl&&!st.get(sk2,0)){st.set(sk2,1);xp+=10;out.push("🎓 +10 XP")}const fk="r3:"+P.code+":"+dy;if(r.stars>=3&&!st.get(fk,0)){st.set(fk,1);if(fuelAdd(1))out.push("⭐⭐⭐ ⛽ +1")}const lg=rideGLupd(r.goal,!!st.get(gk,0));if(lg)out.push(lg);if(xp){st.set("bonus:"+P.code,bonusXP()+xp);try{sfx.streak()}catch(e){}}return out.join(" · ")}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
  const pre=f=>f();
- if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=65";sc.onload=()=>{sc.onload=sc.onerror=null;pre(run)};sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=66";sc.onload=()=>{sc.onload=sc.onerror=null;pre(run)};sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};

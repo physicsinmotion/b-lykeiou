@@ -259,21 +259,24 @@ function makeTrack(seed){
 }
 /* ============ ΦΥΣΙΚΗ (καθαρή, δοκιμάζεται και στο node) ============ */
 function carPerf(rank,wet,dk){const r=clamp(rank||0,-5,29);return{vm:26+r*30/29,ac:21+r*.35,wet:wet?1:0,dk:dk||3}}
-function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{rx:T&&T.rx?1:0,tyB:cp.tyB||1,tyG:cp.tyG||1,offK:cp.offK||1,real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,dk:cp.dk||3,x:T.pts[q][0],z:T.pts[q][1],y:0,fallT:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0,tip:0,rolT:0,tV:0,tA:0,tB:0,tW:0,_t:null}}
+function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?(T.mtn?8:N-6):q0;return{rx:T&&T.rx?1:0,tyB:cp.tyB||1,tyG:cp.tyG||1,offK:cp.offK||1,real:T&&T.brake?1:0,vm:cp.vm,ac:cp.ac,wet:cp.wet,dk:cp.dk||3,x:T.pts[q][0],z:T.pts[q][1],y:0,fallT:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:T.mtn?q:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0,tip:0,rolT:0,tV:0,tA:0,tB:0,tW:0,tG:0,_t:null}}
 /* Ανατροπή (μόνο στη νέα οδήγηση): η τριβή τραβά τα λάστιχα προς τα μέσα χαμηλά, το κέντρο μάζας είναι ψηλά.
    Όταν η πλευρική επιτάχυνση περάσει το όριο T.tipA (από πλάτος και ύψος του οχήματος), σηκώνονται οι μέσα ρόδες. */
+const TIPX=.42;
 /* όριο ανατροπής: μισό πλάτος προς ύψος κέντρου μάζας. Μηχανές, αιωρούμενα και ζώα δεν ανατρέπονται */
 function tipLim(t,b,T){if(T){const H=b.y1||1.4;T.tipD={hw:b.z1*.9,H,hc:H*.42}}if(/motor|scoot|cycle|hover|ship|speeder|ufo|horse|carpet|sled|boat|rocket/.test(t||""))return 0;const r=/kart/.test(t||"")&&!/golf/.test(t)?1.95:b.z1/(.42*(b.y1||1.4));return clamp(28+(r-1)*6.5,27.5,60)}
 function tipStep(s,dt,T,a,vF){
-  s.tA=(s.tA||0)+(a-(s.tA||0))*Math.min(1,dt*9);const A=T.tipA+(T.bkT?Math.abs(T.bkT(s.idx))*42:0),p=s.tip||0;
-  if(p<=0){if(Math.abs(s.tA)<A||vF<19||s.air>0||s.off)return 0;s.tS=sgn(s.tA);s.tV=0}
-  const e=s.tA*s.tS,cp=Math.cos(p),sp=Math.sin(p);s.tV+=.5*((e-A)*cp+A*sp)*dt;if(e<A*.8&&p<.85)s.tV-=11*dt;s.tip=p+s.tV*dt;
+  s.tA=(s.tA||0)+(a-(s.tA||0))*Math.min(1,dt*9);s.tG=Math.max(0,(s.tG||0)-dt);const A=T.tipA+Math.max(0,vF-38)*.12+(T.bkT?Math.abs(T.bkT(s.idx))*42:0),p=s.tip||0;
+  /* μετράει μόνο η στροφή που ξεπερνά πολύ αυτό που ζητά ο δρόμος: πόσο έχει γυρίσει το όχημα πέρα από την πορεία του δρόμου */
+  const ra=(s.idx+Math.round(clamp(vF*.22,2,14)))%N,ex=wrapPi(s.h-Math.atan2(T.tan[ra][0],T.tan[ra][1]))*sgn(s.tA),hard=ex>TIPX&&Math.abs(s.steer)>.85;
+  if(p<=0){if(!hard||Math.abs(s.tA)<A||vF<19||s.air>0||s.off||s.tG>0)return 0;s.tS=sgn(s.tA);s.tV=0}
+  const e=s.tA*s.tS,cp=Math.cos(p),sp=Math.sin(p);s.tV+=1.9*((e-A)*cp+A*sp)*dt;if((e<A*.8||!hard)&&p<.8)s.tV-=(Math.abs(s.steer)>.6&&s.steer*(s.yr||0)>0?5:11)*dt;s.tip=p+s.tV*dt;
   if(s.tip<=0){if(p>.1)s.tB=Math.min(1,-s.tV*.35);s.tip=0;s.tV=0;return 0}
   return s.tip>.95?1:0}
 /* Τούμπα = στερεό σώμα στο επίπεδο κύλισης: βαρύτητα, κρούσεις στις γωνίες (ρόδες, πόρτες, οροφή), τριβή που φρενάρει τη μεταφορά και δίνει περιστροφή.
    Πόσες στροφές θα κάνει και πού θα σταθεί βγαίνει από την ταχύτητα και το σχήμα, δεν είναι έτοιμη κίνηση. p>0: προς τα έξω */
 const RLG=15;
-function rollGo(s,T){const D=T.tipD||{hw:.9,H:1.5,hc:.62},p=s.tip,c=Math.cos(p),n=Math.sin(p),ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h),l=D.hw*(1-c)+D.hc*n;
+function rollGo(s,T){s.tG=20;const D=T.tipD||{hw:.9,H:1.5,hc:.62},p=s.tip,c=Math.cos(p),n=Math.sin(p),ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h),l=D.hw*(1-c)+D.hc*n;
   s.rV=Math.hypot(s.vx,s.vz);s.x+=ox*l;s.z+=oz*l;s.rY=D.hw*n+D.hc*c;s.rW=Math.max(1.6,s.tV);const du=s.rW*s.rY;s.vx+=ox*du;s.vz+=oz*du;s.rVy=s.rW*(D.hw*c-D.hc*n);
   s.rolT=1e-3;s.rh0=s.h;s.rYw=s.tS*Math.max(1.3,Math.abs(s.yr||0)*1.15);s.rS=0;s.rE=0;s.rJ=0;s.rJt=0;s.rC=0;s.tp=s.tpv=0;s.rolls=(s.rolls||0)+1;s.boost=false;s.skid=false;s.hbA=0;s.dT=0;s.bst=0;s.yr=0;s.steer=0}
 function tumble(s,dt,T){
@@ -1853,7 +1856,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
     if(T.bkz)out.forEach(o=>{if(o.y<5)o.y+=T.bkXZ(o.x,o.z)});
     return out};
   if(!T.brake)drv.extra=trItems;
-  drv.rs=clamp(drv.rs,.6,1);
+  drv.rs=clamp(drv.rs,.6,1);drv.pc=matchMedia("(pointer:fine)").matches&&!/Android|iPhone|iPad/.test(navigator.userAgent);
   let wx="d";const isR=()=>wx==="r"||wx==="m",isN=()=>wx==="n"||wx==="m";const XPv=opts.xp||0,WXU={d:0,r:300,n:600};
   let gold=30,silver=38,best=null,bestT=0,rec=[],recT=0,ghostI=0,ut=[],utA=0;
   const bkey=()=>"pim_ride:"+(P.code||"x")+":"+(T.seed||0)+":"+Math.round(opts.top||RK)+":"+wx+(T.laps>1?":L"+T.laps:"")+":v2"+(T.rx?"x":"");
@@ -2400,6 +2403,8 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
     /* σταθερά 30 καρέ = όριο του κινητού (εξοικονόμηση μπαταρίας), όχι βάρος */
     const m=fpsL2.n?fpsL2.s/fpsL2.n:0,cap=fpsAvg>28.8&&fpsAvg<31&&fpsL2.n>60&&fpsL2.v/fpsL2.n-m*m<16;fpsL2.n=fpsL2.s=fpsL2.v=0;if(cap){gqLo=0;return}
     const lim=drv.q?27:36;if(fpsAvg<lim)gqLo+=fpsAvg<lim*.65?2:1;else gqLo=0;
+    /* σε υπολογιστή πρώτα πέφτει λίγο η ανάλυση και μόνο αν δεν φτάσει, τα εφέ */
+    if(gqLo>=2&&drv.pc&&drv.rs>[.66,.6][drv.q]){gqLo=1;return}
     if(gqLo>=2){gqLo=0;gqSt().drop(drv.q+1);gqAp();const ob=$("rv-ob");if(ob&&gstate==="run"){ob.textContent="⚡ Ελαφρύτερα γραφικά για ομαλή κίνηση";ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),2200)}}};
   const fpsL2={n:0,s:0,v:0};
   $("rv-gq").onclick=()=>{gqSt().next();gqLo=0;gqAp()};gqAp();
@@ -2485,7 +2490,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
     {const o=s._b||(s._b=[0,0]);if(T.bk){const b=s.idx,al=clamp(((s.x-T.pts[b][0])*T.tan[b][0]+(s.z-T.pts[b][1])*T.tan[b][1])/T.SP,-1,1),d=(s.x-T.pts[b][0])*T.nrm[b][0]+(s.z-T.pts[b][1])*T.nrm[b][1],k=T.bkT(b+al),dr=Math.sin(s.h)*T.tan[b][0]+Math.cos(s.h)*T.tan[b][1],q=T.bk(b+al,d);o[0]=q;o[1]+=((Math.abs(d)<BKE?-Math.atan(k)*dr:0)-o[1])*Math.min(1,dt*14);s.bkY=q;
         const g=Math.abs(d)<BKE+1?-k:0;drv.bk=q>.004||Math.abs(k)>.004?[s.x,s.z,T.nrm[b][0]*g,T.nrm[b][1]*g,q,2*BKE*Math.abs(k)]:null}s.y+=o[0];s.roll+=o[1]}
     if(s.tip>0||s.rolT>0){const p=s.tip,D=T.tipD||{hw:.9,H:1.5,hc:.62},c=Math.cos(p),n=Math.sin(p),R=s.rolT>0,y=R?s.rY-D.hc*c:D.hw*n,l=R?-D.hc*n:D.hw*(1-c),ox=-s.tS*Math.cos(s.h),oz=s.tS*Math.sin(s.h),tp=R?s.tp||0:0;s._t=[y,-s.tS*p,ox*l,oz*l,tp];s.y+=y;s.roll-=s.tS*p;s.x+=s._t[2];s.z+=s._t[3];s.pitch+=tp;
-      if(R&&s.rC&&!s.rE){const v=Math.hypot(s.vx,s.vz);if(v>3&&Math.random()<dt*(14+v)){const r=Math.random();spawnPuff(s.x+(Math.random()-.5)*2.4,s.z+(Math.random()-.5)*2.4,c<.5&&r<.45?[1,.72,.25]:[.62,.58,.54],c<.5&&r<.45?.35:.8,c<.5&&r<.45?.45:1)}}}
+      if(R&&s.rC&&!s.rE){const v=Math.hypot(s.vx,s.vz);if(v>3&&Math.random()<dt*(8+v*.6)){const r=Math.random();spawnPuff(s.x+(Math.random()-.5)*2.4,s.z+(Math.random()-.5)*2.4,c<.5&&r<.45?[1,.72,.25]:[.62,.58,.54],c<.5&&r<.45?.35:.8,c<.5&&r<.45?.45:1)}}}
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.rolT>0?s.rh0:T.rx?s.h+clamp(sl,-1,1)*.62:s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(T.rx?4.2+Math.abs(sl)*2:3.5+Math.abs(sl)*3));
     ck+=((gstate==="cd"||gstate==="ld"||gstate==="in")?1-ck:-ck)*Math.min(1,dt*2.2);const v=Math.max(0,s.vF),kk=clamp((drv.len||4.2)/4.2,.9,2.4),inTn=s.idx>=T.tun[0]-14&&s.idx<=T.tun[1]+14,rl=ck2+=((s.rolT>0&&!inTn?1:0)-ck2)*Math.min(1,dt*3),dist=(4.7+v*.03)*kk*(1+.9*ck)*(1+.75*rl),hgt=Math.max((2.2+v*.007)*(.75+.32*kk),(bb.y1||1.4)*1.6+.9)*(1+.6*ck)*(1+.35*rl),fx=Math.sin(camH),fz=Math.cos(camH);
