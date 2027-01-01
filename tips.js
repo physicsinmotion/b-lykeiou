@@ -8,6 +8,7 @@ const T={
  lg:["💎","Όσα περισσότερα XP μαζέψεις μέσα στην εβδομάδα, τόσο ανεβαίνεις λίγκα."],
  med:["🏅","Κάθε μετάλλιο έχει χάλκινο, ασημένιο και χρυσό. Η μπάρα δείχνει πόσο σου λείπει."],
  fr:["🤝","Στείλε τον κωδικό φίλου σου. Αν παίζετε και οι δύο κάθε μέρα, χτίζετε κοινό Strike. Βλέπουν μόνο όνομα, όχημα, XP και Strike."],
+ rd:["🏁","Κάθε βόλτα θέλει 1 ⛽. Γεμίζει με τον χρόνο ή με ένα μικρό τεστ."],
  pf:["📊","Βλέπεις πού είσαι δυνατός και τι χρειάζεται επανάληψη."],
  gar:["🚗","Με τα XP ξεκλειδώνουν νέα οχήματα, κράνη και αξεσουάρ."]};
 const css=`#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8000;display:flex;gap:12px;align-items:center;max-width:460px;margin:0 auto;padding:14px;border-radius:18px;background:#221d4a;border:1.5px solid #ffc857;box-shadow:0 14px 34px #000a;color:#fff;font-size:15px;line-height:1.35;animation:tipin .45s cubic-bezier(.2,1.4,.4,1) both}
@@ -23,7 +24,7 @@ function where(){
  const pov=document.getElementById("pov");
  if(pov){const h=pov.querySelector("h2");return h&&/γκαράζ/i.test(h.textContent)?["gar",h]:["",null]}
  const h=$.querySelector("h1"),t=h?h.textContent:"",top=$.querySelector(".top");
- const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":"";
+ const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":/Βόλτα/.test(t)&&$.querySelector(".rpg")?"rd":"";
  return[k,h&&k?h:null]}
 function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;

@@ -2378,7 +2378,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
   const graph=tab=>{const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz","gr");const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10;graphTo(q,typeof tab==="string"?tab:"u",ut,Math.max(.1,lastT),Lr/tr,Lr)};
   $("rv-gb").onclick=()=>graph();
 
-  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();softReset();$("rv-end").classList.remove("on","anim");countdown()};
+  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>"+(opts.onFuel?"<br><button id=\"rv-ft\" style=\"margin-top:8px;padding:10px 16px;border:0;border-radius:12px;background:#ffc857;color:#1a1405;font:800 15px system-ui\">⛽ Γέμισε με τεστ 5 ερωτήσεων</button>":"");const q=$("rv-ft");if(q)q.onclick=()=>{close();opts.onFuel()};return}fu();softReset();$("rv-end").classList.remove("on","anim");countdown()};
   const softReset=()=>{coHide();if(T.rx)chReset();CZ.forEach(q=>q.f=0);coF=coT=coH=coS=0;Object.assign(s,newState(T,cpNow()));s.obsHit=0;s.ocd=null;s.jy=null;s.air=0;s.jh=0;s.ld=0;try{trInit()}catch(e){}inp.go=false;inp.gas=0;inp.brake=0;inp.steer=0;rec=[];recT=0;ghostI=0;ut=[];utA=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
     const b=best&&best.rec&&best.rec.length?best:null;drv.ghost=b?{x:b.rec[0][0],y:0,z:b.rec[0][1],h:b.rec[0][2]}:null};
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
