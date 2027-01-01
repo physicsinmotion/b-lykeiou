@@ -5,7 +5,7 @@ const T={
  world:["❤️","Το 1ο σημείο είναι χωρίς χρόνο και ζωές. Μετά μπαίνουν ζωές και χρόνος. Κάθε 4 σερί σωστές παίρνεις μία ζωή πίσω."],
  cards:["🃏","Εδώ μαζεύονται οι κάρτες από τους αρχηγούς. Πάτα μία για να τη διαβάσεις."],
  chal:["🏆","10 ίδιες ερωτήσεις για όλους κάθε μήνα. Μετράει η καλύτερη προσπάθειά σου."],
- lg:["💎","Όσα περισσότερα XP μαζέψεις μέσα στην εβδομάδα, τόσο ανεβαίνεις λίγκα."],
+ lg:["💎","Όσα περισσότερα XP μαζέψεις μέσα στην εβδομάδα, τόσο ανεβαίνεις League."],
  med:["🏅","Κάθε μετάλλιο έχει χάλκινο, ασημένιο και χρυσό. Η μπάρα δείχνει πόσο σου λείπει."],
  fr:["🤝","Στείλε τον κωδικό φίλου σου. Αν παίζετε και οι δύο κάθε μέρα, χτίζετε κοινό Strike. Βλέπουν μόνο όνομα, όχημα, XP και Strike."],
  rd:["🏁","Κάθε βόλτα θέλει 1 ⛽. Γεμίζει με τον χρόνο ή με ένα μικρό τεστ."],
@@ -24,7 +24,7 @@ function where(){
  const pov=document.getElementById("pov");
  if(pov){const h=pov.querySelector("h2");return h&&/γκαράζ/i.test(h.textContent)?["gar",h]:["",null]}
  const h=$.querySelector("h1"),t=h?h.textContent:"",top=$.querySelector(".top");
- const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Η λίγκα μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":/Βόλτα/.test(t)&&$.querySelector(".rpg")?"rd":"";
+ const k=$.querySelector(".whero")?"world":/^Αποστολή/.test(t)?"quest":/^Οι κάρτες μου/.test(t)?"cards":/^Challenge/.test(t)&&document.getElementById("bd")?"chal":/^Το League μου/.test(t)?"lg":/^Τα μετάλλιά μου/.test(t)?"med":/Φίλοι/.test(t)?"fr":/^Η πρόοδός μου/.test(t)?"pf":/Βόλτα/.test(t)&&$.querySelector(".rpg")?"rd":"";
  return[k,h&&k?h:null]}
 function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;
