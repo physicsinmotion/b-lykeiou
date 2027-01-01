@@ -17,8 +17,8 @@ const css=`#tip{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-
 @keyframes tipin{from{transform:translateY(130%);opacity:0}to{transform:none;opacity:1}}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 const hide=()=>{const e=document.getElementById("tip");if(e)e.remove()};
-let cur="";
-function show(k){hide();const d=document.createElement("div");d.id="tip";d.dataset.k=k;d.setAttribute("role","status");d.innerHTML=`<span>${T[k][0]}</span><p>${T[k][1]}</p><button type="button">Οκ</button>`;const gh=k==="gar"&&document.querySelector("#pov h2");if(gh){d.className="in";gh.after(d)}else document.body.appendChild(d);const g=document.querySelector(".gbar");if(!gh&&g&&g.offsetHeight)d.style.bottom=(window.innerHeight-g.getBoundingClientRect().top+10)+"px";d.querySelector("button").onclick=e=>{e.stopPropagation();hide()};d.onclick=e=>e.stopPropagation();st.set("tip:"+P.code+":"+k,1)}
+let cur="",open="";
+function show(k){hide();const d=document.createElement("div");d.id="tip";d.dataset.k=k;d.setAttribute("role","status");d.innerHTML=`<span>${T[k][0]}</span><p>${T[k][1]}</p><button type="button">Οκ</button>`;const gh=where()[1];if(gh){d.className="in";open=k;(gh.closest(".whero")||gh).after(d)}else document.body.appendChild(d);const g=document.querySelector(".gbar");if(!gh&&g&&g.offsetHeight)d.style.bottom=(window.innerHeight-g.getBoundingClientRect().top+10)+"px";d.querySelector("button").onclick=e=>{e.stopPropagation();open="";hide()};d.onclick=e=>e.stopPropagation();st.set("tip:"+P.code+":"+k,1)}
 function where(){
  const pov=document.getElementById("pov");
  if(pov){const h=pov.querySelector("h2");return h&&/γκαράζ/i.test(h.textContent)?["gar",h]:["",null]}
@@ -29,9 +29,9 @@ function check(){
  try{if(!P||document.getElementById("gar")||document.getElementById("tour"))return;
   const [k,host]=where();
   if(k&&host)$.querySelectorAll("details.how").forEach(d=>d.remove());
-  if(k&&host&&!host.querySelector(".tipq")){const b=document.createElement("button");b.type="button";b.className="tipq";b.textContent="?";b.setAttribute("aria-label","Τι είναι εδώ;");b.onclick=e=>{e.stopPropagation();document.getElementById("tip")?hide():show(k)};
+  if(k&&host&&!host.querySelector(".tipq")){const b=document.createElement("button");b.type="button";b.className="tipq";b.textContent="?";b.setAttribute("aria-label","Τι είναι εδώ;");b.onclick=e=>{e.stopPropagation();if(document.getElementById("tip")){open="";hide()}else show(k)};
    host.appendChild(b)}
-  if(k===cur)return;cur=k;hide();
+  if(k===cur){if(k&&open===k&&k!=="gar"&&!document.getElementById("tip"))show(k);return}cur=k;open="";hide();
   if(k&&!st.get("tip:"+P.code+":"+k,0))show(k);
  }catch(e){}}
 let t=0;const later=()=>{if(!t)t=setTimeout(()=>{t=0;check()},250)};
