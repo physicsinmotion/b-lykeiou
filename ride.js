@@ -647,13 +647,15 @@ function zoneInit(T,sd,off){T.zs=[];T.jz=null;T.wb=null;T.inZ=(i,m)=>{m=m||0;ret
 function genObs(T,sd){const R=rnd((Math.imul(sd|0,2246822519)^0x9E3779B9)>>>0),{pts,tan,nrm,curv,tun}=T,gr=[],ci=[];
   const bad=i=>(i>=tun[0]-(T.dip?56:18)&&i<=tun[1]+(T.dip?56:18))||(T.inZ&&T.inZ(i,16)),E=T.env|0,kinds=E===2?["cone","barrel","tyres","crate","jersey","drift","crate"]:E===1?["cone","barrel","tyres","crate","rock","rock","crate"]:E>=3?["cone","barrel","crate","jersey","barrel","jersey","tyres"]:["cone","barrel","tyres","crate","rock","jersey","tyres"],RR={cone:1.55,barrel:1.2,tyres:1.25,crate:1.0,rock:1.25,drift:1.6,jersey:1,car:1};
   let i=96+Math.floor(R()*22),prev=0,g=0;
-  while(i<N-90&&gr.length<(T.hard?24:13)){if(bad(i)||Math.abs(curv[i])>(T.hard?.04:.02)){i+=5;continue}
-    const kind=kinds[Math.floor(R()*kinds.length)];let lat=(R()*2-1)*(W-2.7);if(prev*lat>0&&R()<.75)lat=-lat*(.55+R()*.45);prev=lat;
+  while(i<N-90&&gr.length<(T.hard?24:10)){if(bad(i)||Math.abs(curv[i])>(T.hard?.04:.02)){i+=5;continue}
+    let kind=kinds[Math.floor(R()*kinds.length)],lat=(R()*2-1)*(W-2.7);if(prev*lat>0&&R()<.75)lat=-lat*(.55+R()*.45);
+    /* κανονικές πίστες: τα εμπόδια μένουν στην άκρη (στις στροφές στην εξωτερική), μόνο 1 στα 5 πιο μέσα και τότε μαλακό, σε ευθεία */
+    if(!T.hard){const cv=curv[i],mid=g%5===3&&Math.abs(cv)<.005,sd=Math.abs(cv)>.006?-Math.sign(cv):prev>0?-1:prev<0?1:R()<.5?-1:1;if(mid&&kind!=="crate")kind="cone";lat=sd*(mid?2.6+R()*.6:kind==="jersey"?4.4+R()*.3:4.9+R()*.8)}prev=lat;
     const P=pts[i],Nr=nrm[i],Tn=tan[i],x=P[0]+Nr[0]*lat,z=P[1]+Nr[1]*lat;gr.push({kind,i,lat,x,z,tx:Tn[0],tz:Tn[1],nx:Nr[0],nz:Nr[1]});
     if(kind==="car")[-1.35,0,1.35].forEach(o=>ci.push({x:x+Tn[0]*o,z:z+Tn[1]*o,r:1,i,g}));
     else if(kind==="jersey")[-1.15,1.15].forEach(o=>ci.push({x:x+Nr[0]*o,z:z+Nr[1]*o,r:.95,i,g}));
     else ci.push({x,z,r:RR[kind],i,g});
-    g++;i+=Math.floor(T.hard?22+R()*18:46+R()*34)}
+    g++;i+=Math.floor(T.hard?22+R()*18:58+R()*36)}
   T.og=gr;T.obs=ci;
   /* ζόρικη: πάγος ή λάδια στον δρόμο */
   T.ice=null;if(T.hard){T.ice=[];let j=120;while(j<N-80&&T.ice.length<9){if(bad(j)||gr.some(o=>Math.abs(o.i-j)<9)){j+=5;continue}const lat=(R()*2-1)*(W-3.5);T.ice.push({i:j,x:pts[j][0]+nrm[j][0]*lat,z:pts[j][1]+nrm[j][1]*lat,r:4.2});j+=Math.floor(48+R()*30)}}}
