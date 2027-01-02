@@ -1492,7 +1492,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
 #rv-mb{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;backdrop-filter:blur(2.5px);-webkit-backdrop-filter:blur(2.5px);-webkit-mask-image:radial-gradient(ellipse at 50% 58%,transparent 36%,#000 100%);mask-image:radial-gradient(ellipse at 50% 58%,transparent 36%,#000 100%)}#rv-mb.on{opacity:1}
 .gq1 #rv-mb,.gq1 #rv-td{display:none!important}.gq1 .rvo,.gq1 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.gq2 #rv-wx.n{mix-blend-mode:normal;background:rgba(12,16,52,.52)}.gq2 #rv-wx.o{animation:none}
 #rv-fu{left:max(18px,env(safe-area-inset-left,0px));top:88px;right:auto;font-size:12px}
-#rv-fb{right:calc(max(16px,env(safe-area-inset-right,0px)) + 156px)}#rv-fb.on{background:rgba(25,230,193,.55);border-color:#19e6c1}
+#rv-fb{right:calc(max(16px,env(safe-area-inset-right,0px)) + 156px)}#rideov.ckp #rv-dl{visibility:hidden}#rideov.ckp #rv-rn{-webkit-mask:linear-gradient(#000 44%,transparent 54%);mask:linear-gradient(#000 44%,transparent 54%)}#rideov.ckp #rv-tm{margin-left:-86px}#rv-vc{display:none;right:calc(max(16px,env(safe-area-inset-right,0px)) + 236px)}#rv-vc.on,#rv-fb.on{background:rgba(25,230,193,.55);border-color:#19e6c1}
 #rv-ib{display:flex;gap:22px;align-items:center;justify-content:center;max-width:100%}#rv-ic{height:min(80vh,330px);width:min(80vh,330px);flex:none;border-radius:16px}
 #rv-ii{text-align:left;max-width:300px}#rv-it{font-size:22px;font-weight:800}#rv-is,#rv-im2{font-size:13px;opacity:.9;margin:3px 0}
 .rvw{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:7px 10px;font:700 13px system-ui;margin:6px 6px 0 0}.rvw.on{background:#19e6c1;color:#04251f;border-color:#19e6c1}.rvw.lk{opacity:.55}
@@ -1639,7 +1639,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
 <div class="hd" id="rv-tm"><b id="rv-t">0:00.0</b><small id="rv-b"></small><div id="rv-pr"><i></i><b>🏁</b></div><div id="rv-lp"></div></div>
 <canvas class="hd" id="rv-dl" width="260" height="260"></canvas>
 <div class="hd" id="rv-warn">⚠ ΕΚΤΟΣ ΠΙΣΤΑΣ</div><canvas id="rv-mm" width="256" height="256"></canvas>
-<button class="rvb" id="rv-x" aria-label="Έξοδος">✕</button><button class="rvb" id="rv-sn" aria-label="Ήχος">🔊</button><button class="rvb" id="rv-ps" aria-label="Παύση">⏸</button><button class="rvb" id="rv-fb" aria-label="Διανύσματα">↗ u,α</button><div class="rvb" id="rv-fu"></div>
+<button class="rvb" id="rv-x" aria-label="Έξοδος">✕</button><button class="rvb" id="rv-sn" aria-label="Ήχος">🔊</button><button class="rvb" id="rv-ps" aria-label="Παύση">⏸</button><button class="rvb" id="rv-fb" aria-label="Διανύσματα">↗ u,α</button><button class="rvb" id="rv-vc" aria-label="Κάμερα μέσα στο αμάξι">🎥</button><div class="rvb" id="rv-fu"></div>
 <div id="rv-cd"></div>
 <div id="rv-kb"><span><u>W</u><u>↑</u>γκάζι</span><span><u>S</u><u>↓</u>φρένο</span><span><u>A</u><u>D</u>στρίψιμο</span><span><u>N</u>nitro</span>${T.rx?"<span><u>Space</u>drift</span>":""}</div><div id="rv-lz"><div id="rv-jb"><div id="rv-jk"></div></div></div><div id="rv-jh">◀ ▶</div>
 <div class="rvp" id="rv-fire">💥<small>ΠΥΡ</small></div><div id="rv-nw"><div id="rv-nbw"><i></i></div><div class="rvp" id="rv-nb"><svg viewBox="0 0 24 32" width="22" height="28"><path d="M12 1c1 6 8 9 8 17a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 4 1-5-1-8 2-13z" fill="#7de3ff"/><path d="M12 14c.5 3 4 4.5 4 8a4 4 0 01-8 0c0-2 1-3 2-4 0 1.5.5 2 1 2 .5-2.5-.5-4 1-6z" fill="#fff"/></svg><b>NITRO</b></div></div>
@@ -1909,7 +1909,7 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
   const keys={},kb=()=>{const l=keys.ArrowLeft||keys.a||keys.A,r=keys.ArrowRight||keys.d||keys.D;if(l||r||keys._w)inp.steer=(l?1:0)-(r?1:0);keys._w=!!(l||r);
     if(keys.ArrowUp||keys.w||keys.W)inp.gas=1;else if(!$("rv-pg").classList.contains("on"))inp.gas=0;
     if(T.rx){if(keys[" "])inp.hb=1;else if(!$("rv-hb").classList.contains("on"))inp.hb=0}if(keys.ArrowDown||keys.s||keys.S||(keys[" "]&&!T.rx))inp.brake=1;else if(!$("rv-pb").classList.contains("on"))inp.brake=0};
-  const KN=e=>{const c=e.code||"";return /^Key[A-Z]$/.test(c)?c[3].toLowerCase():c==="Space"?" ":c==="Escape"?"Escape":c.startsWith("Arrow")?c:(e.key||"")},kd=e=>{const k=KN(e);if(k==="Escape"){setP(!paused);return}if(k==="p"){if(opts.wxAll)auto=!auto;return}if(k==="f"){fire();return}if(k==="n"||k==="Shift"){inp.nitro=1;return}keys[k]=true;kb();if(k===" "||k.startsWith("Arrow"))e.preventDefault()},ku=e=>{const k=KN(e);keys[k]=false;if(k==="n"||k==="Shift")inp.nitro=0;kb()};
+  const KN=e=>{const c=e.code||"";return /^Key[A-Z]$/.test(c)?c[3].toLowerCase():c==="Space"?" ":c==="Escape"?"Escape":c.startsWith("Arrow")?c:(e.key||"")},kd=e=>{const k=KN(e);if(k==="Escape"){setP(!paused);return}if(k==="p"){if(opts.wxAll)auto=!auto;return}if(k==="f"){fire();return}if(k==="c"){ckSet(!ckOn);return}if(k==="n"||k==="Shift"){inp.nitro=1;return}keys[k]=true;kb();if(k===" "||k.startsWith("Arrow"))e.preventDefault()},ku=e=>{const k=KN(e);keys[k]=false;if(k==="n"||k==="Shift")inp.nitro=0;kb()};
   addEventListener("keydown",kd);addEventListener("keyup",ku);
   /* υπολογιστής (ποντίκι και πληκτρολόγιο): χωρίς πετάλια και joystick. Αν κάποιος αγγίξει οθόνη αφής, ξαναβγαίνουν */
   if(isPC()){root.classList.add("pc");root.addEventListener("touchstart",()=>root.classList.remove("pc"),{once:true,passive:true})}
@@ -1974,6 +1974,24 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
   const sizeFv=()=>{fv.width=innerWidth;fv.height=innerHeight};sizeFv();addEventListener("resize",sizeFv);
   const setFv=v=>{fvOn=v;fv.className=v?"on":"";$("rv-fb").classList.toggle("on",v);if(!v)fc.clearRect(0,0,fv.width,fv.height);try{localStorage.setItem("pim_ride_fv",v?"1":"0")}catch(_){}};
   $("rv-fb").onclick=()=>setFv(!fvOn);setFv(fvOn);
+  /* 🎥 κάμερα μέσα στο αμάξι (δοκιμαστικό: μόνο στους δοκιμαστικούς λογαριασμούς και στα 4 αμάξια που έχουν εσωτερικό) */
+  const CKT=["sedan-sports","q-sport","hatchback-sports","q-pickup"],ckOK=(rxOn()||(typeof rideDev==='function'&&rideDev()))&&CKT.indexOf((opts.sel||{}).t)>=0;let ckOn=false,ckC=null,ckLd=false;
+  const ckSet=v=>{if(!ckOK)return;if(v&&!window.CAB){if(ckLd)return;ckLd=true;const q=document.createElement("script");q.src="cab.js?v=1";q.onload=()=>{ckLd=false;ckSet(true)};q.onerror=()=>{ckLd=false};document.head.appendChild(q);return}
+    if(v&&!ckC){const C=drv.cabX={cam:null,nt:0,rain:0,mir:null,mapC:$("rv-mm"),clk:13},K=window.CAB.make(drv,opts.sel.t,G3.M4);ckC={K,C,pt:0,rl:0,v:{e:[0,0,0],t:[0,0,1],up:[0,1,0]}};
+      drv.cabO={vs:window.CAB.vs,fs:window.CAB.fs,tex:window.CAB.tex,items:t=>K.items(t),view:()=>ckC.v}}
+    ckOn=v;$("rv-vc").classList.toggle("on",v);root.classList.toggle("ckp",v);try{localStorage.setItem("pim_ride_ck",v?"1":"0")}catch(_){}};
+  if(ckOK){$("rv-vc").style.display="flex";$("rv-vc").onclick=()=>ckSet(!ckOn);try{if(localStorage.getItem("pim_ride_ck")==="1")ckSet(true)}catch(_){}}
+  /* κάθε καρέ: μάτια του οδηγού, ίδια γωνία για κόσμο και εσωτερικό */
+  const ckCam=(dt,v,am,tt)=>{const on=ckOn&&ckC&&(gstate==="run"||gstate==="cd")&&!(s.rolT>0)&&!(s.fallT>0);drv.hideCar=on;drv.cab=on?drv.cabO:null;drv.mir=null;if(!on)return false;
+    const sh=Math.sin(s.h),ch=Math.cos(s.h),{C,K,v:V}=ckC,E=window.CAB.EYE,a=K.a,gy=s.jy||0,nt=isN()?1:0,pl=drv.pal||{},ev=drv.env||{};
+    let sl=0;if(T.mtn||T.dip){const q=(s.idx+4)%N;sl=(T.hy(q)-T.hy(s.idx))/(4*T.SP);if(Math.abs(sl)>.6)sl=0}ckC.sl=(ckC.sl||0)+(sl-(ckC.sl||0))*Math.min(1,dt*6);
+    ckC.pt+=(clamp(-(s.aL||0)*.0022,-.03,.035)-ckC.pt)*Math.min(1,dt*5);ckC.rl+=(clamp((s.yr||0)*v*.0012,-.035,.035)-ckC.rl)*Math.min(1,dt*5);
+    const lk=clamp(-Math.atan2(s.lat||0,Math.max(4,v))*.35+s.steer*.1,-.35,.35),jx=Math.sin(tt*37)*am*.35,jy=Math.sin(tt*43)*am*.35,an=s.h+lk,sa=Math.sin(an),ca=Math.cos(an),dn=-1.02;
+    cam.e=[s.x+ch*(E[0]+jx)+sh*E[2],E[1]+jy+gy,s.z-sh*(E[0]+jx)+ch*E[2]];cam.t=[cam.e[0]+sa*8,cam.e[1]+dn+ckC.sl*8+ckC.pt*-3,cam.e[2]+ca*8];
+    V.e=[ch*(E[0]+jx)+sh*E[2],E[1]+jy*1.6,-sh*(E[0]+jx)+ch*E[2]];V.t=[V.e[0]+sa*8,V.e[1]+dn,V.e[2]+ca*8];V.up=[0,1,0];
+    V.uLs=drv.ls||[.45,.8,.4];V.uFog=pl.fog||(drv.ss?[1,.63,.38]:ev.fog)||[.74,.86,.97];V.uSkT=pl.skt||(drv.ss?[.4,.27,.6]:ev.skt)||[.2,.43,.86];V.uSun=pl.sun||(drv.ss?[1,.82,.46]:ev.sun)||[1,.85,.55];V.uTnt=pl.tint&&!nt?[pl.tint[0],pl.tint[1],pl.tint[2],1]:[1,1,1,0];V.nt=nt;V.rn=isR()?.6:0;
+    Object.assign(a,{h:s.h,pitch:ckC.pt,roll:ckC.rl,steer:s.steer,vx:s.vx,vz:s.vz,vF:s.vF,vm:s.vm,rpm:s.rpm||.15,aL:s.aL,w:s.yr||0});C.nt=nt;C.rain=isR()?.7:0;C.clk=nt?23.2:drv.ss?19.4:13.1;C.halos=null;
+    if(!(drv.q>1)){const m=ckC.m||(ckC.m={fov:.36}),y=1.75+gy;m.e=[s.x-sh*1.9,y,s.z-ch*1.9];m.t=[s.x-sh*22,y-.9-ckC.sl*20,s.z-ch*22];m.fogK=1;drv.mir=C.mir=m}else C.mir=null;V.uCab=C.cabL||[0,0,0];return true};
   const proj=(X,Y,Z)=>{const e=cam.e,t=cam.t;let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];const zl=Math.hypot(zx,zy,zz)||1;zx/=zl;zy/=zl;zz/=zl;
     let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
     const dx=X-e[0],dy=Y-e[1],dz=Z-e[2],cx=dx*xx+dz*xz,cy=dx*yx+dy*yy+dz*yz,cz=dx*zx+dy*zy+dz*zz;if(cz>-.1)return null;
@@ -2499,11 +2517,12 @@ html.rvns body,html.rvns body :not(input):not(textarea){-webkit-user-select:none
     cam.e=[camP[0]+(Math.sin(tt*37)*am),camP[1]+Math.sin(tt*43)*am,camP[2]+Math.sin(tt*31)*am];
     cam.t=[s.x+Math.sin(camH)*8+ox*.1,.6+(s.jy||0)*jk-(T.mtn?.7:0),s.z+Math.cos(camH)*8+oz*.1];
     if(camMode===2&&!(s.rolT>0)){const L=drv.len||4.2,hx=Math.sin(s.h),hz=Math.cos(s.h);cam.e=[s.x+hx*L*.1+Math.sin(tt*37)*am,(1.05*(.7+.3*kk))+(s.jy||0)+Math.sin(tt*43)*am,s.z+hz*L*.1+Math.sin(tt*31)*am];cam.t=[s.x+hx*30,.85+((T.dip||T.mtn)?(s.jy||0):0),s.z+hz*30]}
+    const ckA=ckCam(dt,v,am,tt);
     if(T.bk&&s.bkY!=null){drv.cbY=(drv.cbY||0)+(s.bkY-(drv.cbY||0))*Math.min(1,dt*7);cam.e[1]+=drv.cbY;cam.t[1]+=drv.cbY}
     if(s.rolT>0&&inTn){let j=s.idx,q=1e9;for(let d=-14;d<=4;d++){const i=(s.idx+d+N)%N,e=(T.pts[i][0]-cam.e[0])**2+(T.pts[i][1]-cam.e[2])**2;if(e<q){q=e;j=i}}const n=T.nrm[j],l=(cam.e[0]-T.pts[j][0])*n[0]+(cam.e[2]-T.pts[j][1])*n[1],o=l-clamp(l,-W+.5,W-.5);cam.e[0]-=n[0]*o;cam.e[2]-=n[1]*o}
     if(s.fallT>0){cam.e=camP.slice();cam.t=[s.x,s.fy+.6,s.z];cam.up=[0,1,0]}
-    {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro];if(camMode===2&&s.tip>0&&!(s.rolT>0)){const q=-s.tS*Math.tan(Math.min(1,s.tip));cam.up[0]+=Math.cos(s.h)*q;cam.up[2]-=Math.sin(s.h)*q}if(T.bkT){const b=T.nrm[s.idx];drv.cbR=(drv.cbR||0)+(T.bkT(s.idx)-(drv.cbR||0))*Math.min(1,dt*5);cam.up[0]+=b[0]*drv.cbR*.55;cam.up[2]+=b[1]*drv.cbR*.55}}
-    const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+(s.bst>0?.12:0)+.12*ck;cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
+    {let dh=wrapPi(s.h-(drv.ph==null?s.h:drv.ph));drv.ph=s.h;const yr=dt>0?clamp(dh/dt,-2,2):0;drv.roll=(drv.roll||0)+(clamp(yr*.055,-.075,.075)*clamp(v/s.vm*1.6,0,1)-(drv.roll||0))*Math.min(1,dt*5);const ro=ckA||camMode===2?drv.roll*.5:drv.roll;cam.up=[Math.cos(s.h)*ro,1,-Math.sin(s.h)*ro];if((ckA||camMode===2)&&s.tip>0&&!(s.rolT>0)){const q=-s.tS*Math.tan(Math.min(1,s.tip));cam.up[0]+=Math.cos(s.h)*q;cam.up[2]-=Math.sin(s.h)*q}if(T.bkT){const b=T.nrm[s.idx];drv.cbR=(drv.cbR||0)+(T.bkT(s.idx)-(drv.cbR||0))*Math.min(1,dt*5);cam.up[0]+=b[0]*drv.cbR*.55;cam.up[2]+=b[1]*drv.cbR*.55}}
+    const tf=.8+.3*clamp(v/s.vm,0,1)+(s.boost?.16:0)+(s.bst>0?.12:0)+.12*ck;if(ckA)cam.fov=1.08+.12*clamp(v/s.vm,0,1)+(s.boost||s.bst>0?.07:0);else cam.fov+=(tf-cam.fov)*Math.min(1,dt*3);
     /* v367: πανοραμική σαν drone: ξεκινά από το αμάξι και ανεβαίνει ώσπου να φανεί όλη η πίστα */
     if(gstate==="in"&&!STG&&!BRK){const V=droneV||(droneV=droneFit()),now=performance.now(),tt=(now-(flyT||(flyT=now)))/1000,u=clamp((tt-.7)/6.5,0,1),ease=x=>x*x*x*(x*(x*6-15)+10),k=ease(u),ky=ease(Math.pow(u,.75)),
         az=V.az+.1*Math.sin(Math.max(0,tt-7.2)*.16),E=[V.t[0]-Math.sin(az)*V.D*V.ce,V.t[1]+V.D*V.se,V.t[2]-Math.cos(az)*V.D*V.ce];
